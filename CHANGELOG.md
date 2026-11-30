@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.23.10 — 30 November 2026
 
 - The browser tab shows the Sonnenpfad "S" brandmark, and "Add to Home Screen" (iPhone, Android) gets a matching app icon and the name "Sonnenpfad" (web app manifest). Legal pages and the admin area use the same icon.
 
