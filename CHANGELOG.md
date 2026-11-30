@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The browser tab shows the Sonnenpfad "S" brandmark, and "Add to Home Screen" (iPhone, Android) gets a matching app icon and the name "Sonnenpfad" (web app manifest). Legal pages and the admin area use the same icon.
+
 ## 0.23.9 — 24 November 2026
 
 - Fixed: server routes ignored the season and counted deciduous trees as shade all year. From November to March only evergreen trees cast shade now, as in the shade map (example Stuttgart-Mitte, 24 November: shade share of the direct route 59 % instead of 94 %).

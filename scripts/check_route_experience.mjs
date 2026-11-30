@@ -152,3 +152,15 @@ console.log('Route experience checks passed: camera clipping, opaque persistent 
  assert.match(app,/Math\.abs\(result\.length-shortest\.length\)<1\)notes\.push\(tr\(preference==='sun'\?'noSunnierRoute':'noShadierRoute'\)\)/);
  console.log('Shade display passed: leaf season, metres in the sun, same-as-direct note.');
 }
+
+// App icons: favicon in the tab and an icon for "add to home screen", all from the brandmark.
+{
+ const read=file=>fs.readFileSync(new URL('../dist/'+file,import.meta.url)),png=file=>{const b=read(file);assert.equal(b.toString('latin1',1,4),'PNG',file);return [b.readUInt32BE(16),b.readUInt32BE(20)];};
+ assert.deepEqual(png('app-icons/apple-touch-icon.png'),[180,180]);assert.deepEqual(png('app-icons/icon-192.png'),[192,192]);assert.deepEqual(png('app-icons/icon-512.png'),[512,512]);assert.deepEqual(png('app-icons/favicon-32.png'),[32,32]);
+ assert(read('app-icons/favicon.svg').toString().includes('#143959')&&read('favicon.ico').length>1000);
+ const manifest=JSON.parse(read('manifest.webmanifest'));assert.equal(manifest.short_name,'Sonnenpfad');assert.deepEqual(manifest.icons.map(i=>i.sizes),['192x192','512x512']);for(const icon of manifest.icons)read(icon.src.slice(1));
+ const html=read('index.html').toString();for(const tag of ['href="/app-icons/favicon.svg"','rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png"','rel="manifest" href="/manifest.webmanifest"','name="apple-mobile-web-app-title" content="Sonnenpfad"'])assert(html.includes(tag),tag);
+ assert(!html.includes('rel="icon" type="image/svg+xml" href="data:'),'the old inline icon is gone');
+ for(const page of ['datenschutz.html','impressum.html','admin/index.html','admin/login.html'])assert(read(page).toString().includes('/app-icons/favicon.svg'),page);
+ console.log('App icons passed: favicon, home-screen icons and manifest.');
+}
