@@ -40,3 +40,8 @@ assessmentContext.result.snapDistances=[90.4,3];vm.runInNewContext('renderRouteA
 assessmentContext.$=id=>id==='route-assessment'?assessmentBox:{value:'vision'};assessmentContext.result.quality.surfaceKnown=1;vm.runInNewContext('renderRouteAssessment();',assessmentContext);assert(noteText().includes('Ampeln ohne Angaben werden nicht abgewertet'),noteText());
 console.log('Concise result UI passed: removed diagnostics, minute/hour formatting and retained constraint warnings.');
 
+// Phones: tapping a path must show its detail card (it was hidden by a stale rule), pinned above the bottom panel.
+const phoneCss=fs.readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
+assert(!/\.feature-detail\{display:none/.test(phoneCss)&&!/,\.feature-detail\{display:none/.test(phoneCss),'feature detail hidden on phones');
+assert(phoneCss.includes('.feature-detail{position:fixed!important;transform:none!important'),'phone detail card not pinned');
+console.log('Phone detail card visible and pinned above the bottom panel.');
