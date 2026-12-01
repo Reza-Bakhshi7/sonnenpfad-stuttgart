@@ -8,6 +8,8 @@
 - Phones: the mobility profiles show their names (two columns) instead of icons alone.
 - The last chosen mobility profile is remembered on the device (not "custom"); a shared link still uses its own profile. Privacy page updated.
 - Phones: the bottom panel has three heights (closed, open, full screen); each drag on the handle moves one step.
+- Route card: a shade or sun route names the direct route for comparison ("Direct route: 18 min · 1.26 km · 52 % in shade").
+- Phones: switch Direct / Shade / Sun right in the route card (while the sun is up); the 3D preview is a plain link instead of a large button.
 
 ## 0.23.10 — 30 November 2026
 

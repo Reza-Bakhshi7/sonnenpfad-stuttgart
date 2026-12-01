@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {validateStyleMin} from '@maplibre/maplibre-gl-style-spec';
 import {createBasemapStyle} from './basemap-style.mjs';
-import {durationMetric,singleSelectedGeometry,profileScale} from './route-experience.mjs';
+import {durationMetric,singleSelectedGeometry,profileScale,formatWalkDuration} from './route-experience.mjs';
 const source=fs.readFileSync(new URL('./app.source.mjs',import.meta.url),'utf8'),mobile=fs.readFileSync(new URL('./mobile-experience.mjs',import.meta.url),'utf8');
 assert.deepEqual(durationMetric(183),{text:'3:03',unit:'h:min'});assert.deepEqual(durationMetric(59),{text:'59',unit:'min'});assert.equal(durationMetric(NaN).text,'—');
 const a=[[[0,0],[1,0],[1,1],[0,1],[0,0]]],b=[[[3,0],[4,0],[4,1],[3,1],[3,0]]];assert.deepEqual(singleSelectedGeometry({type:'MultiPolygon',coordinates:[a,b]},[3.5,.5]),{type:'Polygon',coordinates:b});
@@ -24,7 +24,7 @@ console.log('Failed routes clear stale mobile result state.');
 
 // The actual result renderer must work after diagnostic-only DOM nodes are removed.
 const resultElements=new Map();const element=id=>{if(['snap-note','elevation-scale'].includes(id))throw Error('Removed diagnostic node accessed');if(!resultElements.has(id))resultElements.set(id,{textContent:'',nextElementSibling:{},style:{}});return resultElements.get(id);};
-const resultContext={tr:(key,vars,language)=>trBase(key,vars,language??resultContext.lang),OSM_VALUES,result:{minutes:11,length:1000,shade:.7,ascent:20,descent:10},shortest:null,currentSun:{altitude:30},lang:'de',preference:'balanced',durationMetric,document:{body:{classList:{remove(){}}}},finishPickMode(){},effectiveWeather:()=>null,$:element,t:x=>x,renderRouteAssessment(){}};
+const resultContext={tr:(key,vars,language)=>trBase(key,vars,language??resultContext.lang),OSM_VALUES,result:{minutes:11,length:1000,shade:.7,ascent:20,descent:10},shortest:null,currentSun:{altitude:30},lang:'de',preference:'balanced',durationMetric,document:{body:{classList:{remove(){}}}},finishPickMode(){},effectiveWeather:()=>null,$:element,t:x=>x,renderRouteAssessment(){},renderResultPreference(){},formatWalkDuration};
 const resultCode=source.slice(source.indexOf('function showResult(){'),source.indexOf('function fitRoute(){'));vm.runInNewContext(resultCode+';showResult();',resultContext);assert.equal(element('duration').textContent,'= 11');assert.equal(element('duration').nextElementSibling.textContent,'Gehzeit · min');assert.equal(element('route-type').textContent,'balanced');
 resultContext.result.minutes=183;vm.runInNewContext('showResult();',resultContext);assert.equal(element('duration').textContent,'= 3:03');
 
@@ -59,3 +59,9 @@ assert(/\?query\.get\('profile'\):\[[^\]]+\]\.slice\(0,-1\)\.includes\(savedProf
 assert(mobileSource.includes("sheet.classList.add('full')")&&phoneCss.includes('.sidebar-body.expanded.full{max-height:calc(100dvh'),'no full sheet height');
 assert(fs.readFileSync(new URL('../dist/datenschutz.html',import.meta.url),'utf8').includes('zuletzt gewählte Mobilitätsprofil'),'privacy page misses the remembered profile');
 console.log('Phase 2 phone flow: named profiles, remembered profile, three sheet heights, privacy note.');
+// Phase 3: the shade route names the direct route for comparison; the direct route itself does not.
+resultContext.result={minutes:14,length:1180,shade:.78,ascent:5,descent:5};resultContext.shortest={minutes:12,length:1000,shade:.4};resultContext.preference='shade';vm.runInNewContext('showResult();',resultContext);
+assert.equal(element('route-compare').hidden,false);assert.equal(element('route-compare').textContent,'Direkter Weg: 12 min · 1 km · 40 % im Schatten');
+resultContext.preference='balanced';vm.runInNewContext('showResult();',resultContext);assert.equal(element('route-compare').hidden,true);
+assert(appSource.includes('function renderResultPreference(shadeActive)')&&phoneCss.includes('.result-pref button[aria-pressed=true]'),'no way-of-walking switch in the phone result');
+console.log('Phase 3 result: direct-route comparison and way-of-walking switch.');

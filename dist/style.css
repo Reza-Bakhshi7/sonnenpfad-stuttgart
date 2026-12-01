@@ -287,6 +287,8 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
 @media(max-width:360px){.metrics strong{font-size:18px!important}.time-panel .clock>span{font-size:8px}.time-panel.mobile-time-open .clock>span{display:none}.preview-controls{gap:4px}}
 
 @media(max-width:800px){#mobile-dock>.sidebar-body.expanded{max-height:min(64dvh,calc(100dvh - 145px - env(safe-area-inset-top)))}}
+#result-pref{display:none}@media(max-width:800px){#result-pref:not([hidden]){display:flex}}
+.route-compare{margin:6px 0 0;color:#40566a}
 /* Phone, more map: time and slider in one row; no time bar while choosing places; basemap as an icon (native picker); info links in one row. */
 @media(max-width:800px){
  #mobile-dock>.time-panel:not(.mobile-time-open){display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;padding:4px 12px!important}
@@ -305,6 +307,12 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
  /* Profiles with their names: icons alone are guesswork on a touch screen. */
  .sidebar-body .profile-icons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .sidebar-body .profile-icons button{width:auto!important;height:44px!important;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;text-align:left}
+ .result-title:has(#result-pref:not([hidden])) #route-type{display:none}
+ .result-pref{display:flex;gap:3px;padding:3px;border-radius:9px;background:#edf3f7}
+ .result-pref button{min-height:34px;padding:0 10px;border:0;border-radius:7px;background:none;color:#143959;font-size:13px;font-weight:650}
+ .result-pref button[aria-pressed=true]{background:#143959;color:#fff}
+ .route-compare{margin:6px 0 0;color:#40566a}
+ .sidebar-body #route-preview{width:auto;margin:6px 0;padding:8px 0;border:0;background:none;color:var(--blue);font-size:13px}
  .sidebar-body .profile-icons button .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:13px;line-height:1.2}
 }
 body.is-exploring .maplibregl-canvas-container.maplibregl-interactive:active{cursor:default}

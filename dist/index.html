@@ -12,10 +12,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Sonnenpfad">
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-<link rel="stylesheet" href="./style.css?v=b59a7e3ae7a717ca">
+<link rel="stylesheet" href="./style.css?v=24cf2f05c41cd8f1">
 <link rel="modulepreload" href="./vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="./vendor/maplibre-gl-shared.mjs">
-<script type="module" src="./app-v7.mjs?v=6dbc8060ec0f7463">
+<script type="module" src="./app-v7.mjs?v=f329032cf0f3e0c5">
 </script>
 </head>
 <body>
@@ -192,6 +192,7 @@
 <h3 data-i="yourRoute">Dein Weg</h3>
 <span id="route-type">
 </span>
+<div id="result-pref" class="result-pref" role="group" hidden></div>
 </div>
 <div class="metrics">
 <div>
@@ -217,6 +218,7 @@
 <span id="detour">
 </span>
 </div>
+<p id="route-compare" class="micro route-compare" hidden></p>
 <p id="preview-routing-note" class="micro preview-routing-note" hidden></p>
 <div id="route-assessment" class="route-assessment" aria-live="polite"></div>
 <button id="route-preview" class="route-preview" type="button" disabled>▶ 3D-Routenvorschau</button>
