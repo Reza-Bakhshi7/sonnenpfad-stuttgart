@@ -45,3 +45,9 @@ const phoneCss=fs.readFileSync(new URL('../dist/style.css',import.meta.url),'utf
 assert(!/\.feature-detail\{display:none/.test(phoneCss)&&!/,\.feature-detail\{display:none/.test(phoneCss),'feature detail hidden on phones');
 assert(phoneCss.includes('.feature-detail{position:fixed!important;transform:none!important'),'phone detail card not pinned');
 console.log('Phone detail card visible and pinned above the bottom panel.');
+// Phones, more map: one-row time bar, no time bar while choosing places, basemap as an icon, wrapping legend.
+assert(phoneCss.includes('#mobile-dock>.time-panel:not(.mobile-time-open)>.time-top{display:contents}'),'time bar not one row');
+assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}'),'time bar shown while choosing places');
+assert(/\.map-tools #basemap\{width:36px!important[^}]*color:transparent!important/.test(phoneCss),'basemap not an icon on phones');
+assert(phoneCss.includes('.theme-legend .legend-items{flex-wrap:wrap'),'legend does not wrap');
+console.log('Phone map space: one-row time bar, hidden while choosing places, basemap icon, wrapping legend.');

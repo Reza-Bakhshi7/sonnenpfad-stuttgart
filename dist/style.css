@@ -287,6 +287,21 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
 @media(max-width:360px){.metrics strong{font-size:18px!important}.time-panel .clock>span{font-size:8px}.time-panel.mobile-time-open .clock>span{display:none}.preview-controls{gap:4px}}
 
 @media(max-width:800px){#mobile-dock>.sidebar-body.expanded{max-height:min(64dvh,calc(100dvh - 145px - env(safe-area-inset-top)))}}
+/* Phone, more map: time and slider in one row; no time bar while choosing places; basemap as an icon (native picker); info links in one row. */
+@media(max-width:800px){
+ #mobile-dock>.time-panel:not(.mobile-time-open){display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;padding:4px 12px!important}
+ #mobile-dock>.time-panel:not(.mobile-time-open)>.time-top{display:contents}
+ #mobile-dock>.time-panel:not(.mobile-time-open)>.time-top>div:first-child{grid-column:1;grid-row:1}
+ #mobile-dock>.time-panel:not(.mobile-time-open) #time{grid-column:2;grid-row:1;width:100%;margin:0!important}
+ #mobile-dock>.time-panel:not(.mobile-time-open) #mobile-weather-toggle{grid-column:3;grid-row:1;margin-left:0}
+ body[data-mobile-step="1"]:not(.has-route) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}
+ .map-tools{width:auto!important}
+ .map-tools #basemap{width:36px!important;min-width:36px;height:36px!important;padding:0!important;font-size:16px!important;color:transparent!important;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23143959' d='m16 3 13 7-13 7L3 10zm-11 12 11 6 11-6v5l-11 7-11-7z'/%3E%3C/svg%3E") center/20px no-repeat!important}
+ .map-tools #basemap option{color:#19354a}
+ .sidebar-body>.mobile-about{display:inline-block!important;min-height:36px!important;margin:8px 18px 0 0!important;padding:8px 0!important}
+ .sidebar-body>.mobile-legal{display:flex;gap:14px;margin:2px 0 0}
+ .theme-legend .legend-items{flex-wrap:wrap;min-width:0}
+}
 body.is-exploring .maplibregl-canvas-container.maplibregl-interactive:active{cursor:default}
 @media(max-width:800px){.sidebar-body:not(.expanded) #journey-panel,.sidebar-body:not(.expanded) #about-mobile{display:none!important}}
 

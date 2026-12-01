@@ -3,7 +3,8 @@
 ## Unreleased
 
 - Fixed on phones: tapping a path in "Explore" showed no detail card (a leftover rule hid it). The card now opens at full width above the bottom panel instead of hanging off the screen edge.
-- Phones: map legend text 11 px instead of 8.5 px.
+- Phones: map legend text 11 px instead of 8.5 px; long legends wrap instead of being cut off.
+- Phones, more map: while choosing start and destination the time bar is hidden (map 261 px instead of 167 px high on a 375 x 812 screen); otherwise time and slider share one row. The basemap choice is a small icon that opens the phone's own picker, and the info links sit in two short rows.
 
 ## 0.23.10 — 30 November 2026
 
