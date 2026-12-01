@@ -119,6 +119,11 @@ function areaLabel(){
  return names.length<=3?names.join(', '):`${names.length} ${tr('districts')}: ${names.slice(0,2).join(', ')} …`;
 }
 const OPERATORS=['gt','lt','eq','between'];
+// Filter menu groups; attributes not listed here land in "Other".
+const FILTER_GROUPS={slope:'groupTerrain',width:'groupTerrain',length:'groupTerrain',shadeSummer:'groupClimate',shadeWinter:'groupClimate',utciSummer:'groupClimate',utciWinter:'groupClimate',noise:'groupClimate',wind:'groupClimate',surfaceQuality:'groupSurface',surface:'groupSurface',smoothness:'groupSurface',wheelchair:'groupAccess',stairs:'groupAccess',ramp:'groupAccess',handrail:'groupAccess',tactile:'groupAccess',lit:'groupAccess',way:'groupWay',access:'groupWay',bridge:'groupWay',tunnel:'groupWay'};
+// One tap answers a common question; it replaces the current filters, the district choice stays. Gradient keeps sections without a value (grey), as in addFilter.
+const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:32,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
+function renderFilterPresets(){const box=$('filter-presets');if(!box||!plannerIndex)return;box.setAttribute('aria-label',tr('presetsLabel'));box.replaceChildren(...FILTER_PRESETS.filter(([,filters])=>filters.every(f=>plannerIndex.attributes.some(a=>a.key===f.key))).map(([key,filters])=>{const button=document.createElement('button');button.type='button';button.textContent=tr(key);button.onclick=()=>{plannerState.filters=filters.map(f=>({...f,codes:f.codes?new Set(f.codes):undefined}));for(const f of filters)track('filter',f.key);applyPlanner();};return button;}));}
 function filterSummary(filter){
  const attribute=plannerIndex?.attributes.find(a=>a.key===filter.key);if(!attribute)return '';
  if(filter.type==='number'){const unit=attribute.unit?' '+attribute.unit:'',value=v=>Number(v).toLocaleString(lang)+unit;return `${label(attribute)} ${filter.op==='between'?`${value(filter.value)}–${value(filter.value2)}`:{gt:'>',lt:'<',eq:'='}[filter.op]+' '+value(filter.value)}`;}
@@ -152,7 +157,8 @@ function renderFilterCards(){
   if(attribute.complete)missing.hidden=true;
   card.append(missing);holder.append(card);
  });
- const add=$('filter-add');add.replaceChildren(new Option(tr('filterAdd'),''));for(const attribute of plannerIndex.attributes)add.append(new Option(label(attribute)+(attribute.unit?` (${attribute.unit})`:''),attribute.key));add.value='';
+ const add=$('filter-add'),groups=new Map();add.replaceChildren(new Option(tr('filterAdd'),''));for(const attribute of plannerIndex.attributes){const group=FILTER_GROUPS[attribute.key]||'groupOther';if(!groups.has(group)){const element=document.createElement('optgroup');element.label=tr(group);groups.set(group,element);}groups.get(group).append(new Option(label(attribute)+(attribute.unit?` (${attribute.unit})`:''),attribute.key));}
+ for(const group of ['groupTerrain','groupClimate','groupSurface','groupAccess','groupWay','groupOther'])if(groups.has(group))add.append(groups.get(group));add.value='';renderFilterPresets();
 }
 function renderPlannerControls(){
  const box=$('planner');if(!box)return;box.hidden=!exploreMode;

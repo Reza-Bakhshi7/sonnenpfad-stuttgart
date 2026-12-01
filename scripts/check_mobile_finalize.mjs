@@ -47,7 +47,7 @@ assert(phoneCss.includes('.feature-detail{position:fixed!important;transform:non
 console.log('Phone detail card visible and pinned above the bottom panel.');
 // Phones, more map: one-row time bar, no time bar while choosing places, basemap as an icon, wrapping legend.
 assert(phoneCss.includes('#mobile-dock>.time-panel:not(.mobile-time-open)>.time-top{display:contents}'),'time bar not one row');
-assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}'),'time bar shown while choosing places');
+assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route):not(.is-exploring) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}'),'time bar shown while choosing places');
 assert(/\.map-tools #basemap\{width:36px!important[^}]*color:transparent!important/.test(phoneCss),'basemap not an icon on phones');
 assert(phoneCss.includes('.theme-legend .legend-items{flex-wrap:wrap'),'legend does not wrap');
 console.log('Phone map space: one-row time bar, hidden while choosing places, basemap icon, wrapping legend.');
@@ -65,3 +65,10 @@ assert.equal(element('route-compare').hidden,false);assert.equal(element('route-
 resultContext.preference='balanced';vm.runInNewContext('showResult();',resultContext);assert.equal(element('route-compare').hidden,true);
 assert(appSource.includes('function renderResultPreference(shadeActive)')&&phoneCss.includes('.result-pref button[aria-pressed=true]'),'no way-of-walking switch in the phone result');
 console.log('Phase 3 result: direct-route comparison and way-of-walking switch.');
+// Phase 4: grouped filter menu, quick-pick presets (gradient keeps the grey no-value group), explore panel as a phone bottom sheet.
+const plannerSource=fs.readFileSync(new URL('./planner.mjs',import.meta.url),'utf8');
+assert(plannerSource.includes("['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true}]]"),'steep preset must keep sections without a value');
+assert(plannerSource.includes("document.createElement('optgroup')")&&plannerSource.includes('FILTER_GROUPS'),'filter menu not grouped');
+assert(phoneCss.includes('.layers-panel{top:auto!important;left:0!important;right:0!important'),'explore panel not a bottom sheet on phones');
+assert(!phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-dock'),'time bar rule must not hide the explore time bar');
+console.log('Phase 4 filters: grouped menu, quick picks, bottom sheet; explore keeps its time bar.');

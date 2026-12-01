@@ -289,6 +289,7 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
 @media(max-width:800px){#mobile-dock>.sidebar-body.expanded{max-height:min(64dvh,calc(100dvh - 145px - env(safe-area-inset-top)))}}
 #result-pref{display:none}@media(max-width:800px){#result-pref:not([hidden]){display:flex}}
 .route-compare{margin:6px 0 0;color:#40566a}
+.filter-presets{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.filter-presets button{min-height:34px;padding:0 12px;border:1px solid #cad7df;border-radius:17px;background:#fff;color:#143959;font-size:12.5px;font-weight:650}.filter-presets button:hover{border-color:#143959}
 /* Phone, more map: time and slider in one row; no time bar while choosing places; basemap as an icon (native picker); info links in one row. */
 @media(max-width:800px){
  #mobile-dock>.time-panel:not(.mobile-time-open){display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:12px;padding:4px 12px!important}
@@ -296,7 +297,7 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
  #mobile-dock>.time-panel:not(.mobile-time-open)>.time-top>div:first-child{grid-column:1;grid-row:1}
  #mobile-dock>.time-panel:not(.mobile-time-open) #time{grid-column:2;grid-row:1;width:100%;margin:0!important}
  #mobile-dock>.time-panel:not(.mobile-time-open) #mobile-weather-toggle{grid-column:3;grid-row:1;margin-left:0}
- body[data-mobile-step="1"]:not(.has-route) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}
+ body[data-mobile-step="1"]:not(.has-route):not(.is-exploring) #mobile-dock:has(>.sidebar-body.expanded)>.time-panel{display:none!important}
  .map-tools{width:auto!important}
  .map-tools #basemap{width:36px!important;min-width:36px;height:36px!important;padding:0!important;font-size:16px!important;color:transparent!important;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23143959' d='m16 3 13 7-13 7L3 10zm-11 12 11 6 11-6v5l-11 7-11-7z'/%3E%3C/svg%3E") center/20px no-repeat!important}
  .map-tools #basemap option{color:#19354a}
@@ -308,6 +309,8 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
  .sidebar-body .profile-icons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .sidebar-body .profile-icons button{width:auto!important;height:44px!important;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;text-align:left}
  .result-title:has(#result-pref:not([hidden])) #route-type{display:none}
+ /* Explore panel as a bottom sheet: the filtered map stays visible above it. */
+ .layers-panel{top:auto!important;left:0!important;right:0!important;width:auto!important;bottom:var(--mobile-dock-height,0px)!important;max-height:min(58dvh,calc(100dvh - var(--mobile-dock-height,0px) - 130px))!important;border-radius:18px 18px 0 0!important;box-shadow:0 -6px 24px #14395930;z-index:7}
  .result-pref{display:flex;gap:3px;padding:3px;border-radius:9px;background:#edf3f7}
  .result-pref button{min-height:34px;padding:0 10px;border:0;border-radius:7px;background:none;color:#143959;font-size:13px;font-weight:650}
  .result-pref button[aria-pressed=true]{background:#143959;color:#fff}
