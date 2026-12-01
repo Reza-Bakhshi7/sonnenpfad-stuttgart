@@ -87,3 +87,5 @@ assert(fs.readFileSync(new URL('./mobile-experience.mjs',import.meta.url),'utf8'
 const kindCode=liteSource.slice(liteSource.indexOf('function placeKind('),liteSource.indexOf('function placeLabel('));const kindContext={};vm.runInNewContext(kindCode,kindContext);
 assert.equal(kindContext.placeKind({properties:{osm_key:'highway',osm_value:'bus_stop'}}),'placeStop');assert.equal(kindContext.placeKind({properties:{osm_key:'place',osm_value:'square'}}),'placeSquare');assert.equal(kindContext.placeKind({properties:{osm_key:'natural',osm_value:'water'}}),'');
 console.log('Phone lite: routing only, camera kept on recalculation, place kinds in search.');
+assert(liteCss.includes('.is-navigating .phone-menu,.is-navigating .phone-menu-panel{display:none!important}'),'phone menu covers the navigation banner');
+console.log('Phone menu hidden while navigating.');

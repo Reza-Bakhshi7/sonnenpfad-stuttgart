@@ -5,7 +5,7 @@
 A lean phone version: routing only, for now, with little text. The computer keeps every function.
 
 - Phones (up to 800 px): no Explore mode, 3D, time and date choice, weather bar, basemap switch, shade overlay, elevation profile or 3D preview. A link with `mode=explore` opens routing and says the analysis is on the computer.
-- Phones: the header became a small menu (language, how it works, about, privacy, imprint); the map fills about two thirds of the screen.
+- Phones: the header became a small menu (language, how it works, about, privacy, imprint); the map fills about two thirds of the screen; the menu button steps aside while navigating, so it never covers the navigation banner.
 - Phones: enter only the destination; the start is the own location (asked when the destination is chosen) unless a start is typed. The route is calculated at once with the remembered profile and for the current time.
 - Phones: the route card shows time, distance, at most one shade line ("78 % in shade · direct route 52 %", only while the sun matters) and short notices; the way of walking can be switched in the card. The custom profile is left out on phones.
 - Fixed: every recalculation zoomed the map back to the whole route; now only a new start or destination does. The zoom never uses more padding than the map has.

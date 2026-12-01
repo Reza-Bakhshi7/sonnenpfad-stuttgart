@@ -432,3 +432,5 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
  .phone-menu-panel>button:hover,.phone-menu-panel>a:hover{background:#eef3f6}
 }
 @media(min-width:801px){.phone-menu,.phone-menu-panel{display:none!important}}
+/* While navigating, the banner owns the top of the screen. */
+.is-navigating .phone-menu,.is-navigating .phone-menu-panel{display:none!important}
