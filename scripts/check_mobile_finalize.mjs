@@ -72,3 +72,8 @@ assert(plannerSource.includes("document.createElement('optgroup')")&&plannerSour
 assert(phoneCss.includes('.layers-panel{top:auto!important;left:0!important;right:0!important'),'explore panel not a bottom sheet on phones');
 assert(!phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-dock'),'time bar rule must not hide the explore time bar');
 console.log('Phase 4 filters: grouped menu, quick picks, bottom sheet; explore keeps its time bar.');
+// iPhone feedback: compact step 1 (half-screen sheet, names in the placeholders) and closed corners under the explore sheet.
+assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route):not(.is-exploring) #mobile-dock>.sidebar-body.expanded:not(.full){max-height:min(50dvh'),'step 1 sheet not limited');
+assert(phoneCss.includes('bottom:calc(var(--mobile-dock-height,0px) - 22px)!important'),'explore sheet corners open');
+assert(fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8').includes('data-i-placeholder="searchDestination"')&&trBase('searchStart',{},'de')==='Start: Ort oder Adresse','field names missing in placeholders');
+console.log('Phone step 1 compact, explore sheet corners closed.');

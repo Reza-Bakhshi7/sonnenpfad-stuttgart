@@ -304,13 +304,17 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
  .sidebar-body>.mobile-about{display:inline-block!important;min-height:36px!important;margin:8px 18px 0 0!important;padding:8px 0!important}
  .sidebar-body>.mobile-legal{display:flex;gap:14px;margin:2px 0 0}
  .theme-legend .legend-items{flex-wrap:wrap;min-width:0}
+ /* Step 1: the field names live in the placeholders (labels stay for screen readers), and the sheet stops at about half the screen. */
+ .sidebar-body .journey>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);margin:0}
+ .sidebar-body .journey{padding-top:10px}
+ body[data-mobile-step="1"]:not(.has-route):not(.is-exploring) #mobile-dock>.sidebar-body.expanded:not(.full){max-height:min(50dvh,calc(100dvh - 145px - env(safe-area-inset-top)))}
  #mobile-dock>.sidebar-body.expanded.full{max-height:calc(100dvh - 66px - env(safe-area-inset-top))}
  /* Profiles with their names: icons alone are guesswork on a touch screen. */
  .sidebar-body .profile-icons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  .sidebar-body .profile-icons button{width:auto!important;height:44px!important;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;text-align:left}
  .result-title:has(#result-pref:not([hidden])) #route-type{display:none}
  /* Explore panel as a bottom sheet: the filtered map stays visible above it. */
- .layers-panel{top:auto!important;left:0!important;right:0!important;width:auto!important;bottom:var(--mobile-dock-height,0px)!important;max-height:min(58dvh,calc(100dvh - var(--mobile-dock-height,0px) - 130px))!important;border-radius:18px 18px 0 0!important;box-shadow:0 -6px 24px #14395930;z-index:7}
+ .layers-panel{top:auto!important;left:0!important;right:0!important;width:auto!important;bottom:calc(var(--mobile-dock-height,0px) - 22px)!important;padding-bottom:36px!important;max-height:min(58dvh,calc(100dvh - var(--mobile-dock-height,0px) - 130px))!important;border-radius:18px 18px 0 0!important;box-shadow:0 -6px 24px #14395930;z-index:7}
  .result-pref{display:flex;gap:3px;padding:3px;border-radius:9px;background:#edf3f7}
  .result-pref button{min-height:34px;padding:0 10px;border:0;border-radius:7px;background:none;color:#143959;font-size:13px;font-weight:650}
  .result-pref button[aria-pressed=true]{background:#143959;color:#fff}
