@@ -55,7 +55,7 @@ console.log('Phone map space: one-row time bar, hidden while choosing places, ba
 const appSource=fs.readFileSync(new URL('./app.source.mjs',import.meta.url),'utf8'),mobileSource=fs.readFileSync(new URL('./mobile-experience.mjs',import.meta.url),'utf8');
 assert(phoneCss.includes('.sidebar-body .profile-icons button .sr-only{position:static'),'profile names hidden on phones');
 assert(appSource.includes("if(profile!=='custom')try{localStorage.setItem('sonnenpfad.profile',profile);}catch{}"),'profile not remembered safely');
-assert(/query\.get\('profile'\)\):\[[^\]]+\]\.slice\(0,-1\)\.includes\(savedProfile\)/.test(appSource),'link profile must win over the remembered one');
+assert(/\?query\.get\('profile'\):\[[^\]]+\]\.slice\(0,-1\)\.includes\(savedProfile\)/.test(appSource),'link profile must win over the remembered one');
 assert(mobileSource.includes("sheet.classList.add('full')")&&phoneCss.includes('.sidebar-body.expanded.full{max-height:calc(100dvh'),'no full sheet height');
 assert(fs.readFileSync(new URL('../dist/datenschutz.html',import.meta.url),'utf8').includes('zuletzt gewählte Mobilitätsprofil'),'privacy page misses the remembered profile');
 console.log('Phase 2 phone flow: named profiles, remembered profile, three sheet heights, privacy note.');
