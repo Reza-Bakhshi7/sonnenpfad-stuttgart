@@ -71,7 +71,7 @@ function startNavigation(){
  $('nav-stop').textContent=tr('end');$('nav-reroute').textContent=tr('recalculate');
  setNavBanner({arrow:'⌖',instruction:tr('findingYourLocation')});
  navigator.wakeLock?.request('screen').then(lock=>{if(nav)nav.lock=lock;else lock.release();}).catch(()=>{});
- nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:t('locationFail')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:tr('navNeedsLocation')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
  syncMobileDock();
 }
 function stopNavigation(){

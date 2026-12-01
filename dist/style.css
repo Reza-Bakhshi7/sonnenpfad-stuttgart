@@ -401,3 +401,34 @@ body.is-navigating .mode-switch,body.is-navigating .theme-legend,body.is-navigat
 @media(min-width:801px){footer{height:auto!important;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;grid-auto-flow:column;justify-content:space-between;align-items:center;row-gap:3px;padding:9px 18px 10px!important}.footer-legal{display:contents}footer button,footer .legal-link{white-space:nowrap;font-size:12px;padding:0;text-align:left}footer .legal-link{justify-self:end;text-align:right}}
 /* Touch targets at least 24 px high (WCAG 2.5.8); the text size stays the same. */
 footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:center;min-height:24px}
+
+/* Phone lite: only routing. Everything below is hidden on phones, the computer keeps it. */
+@media(max-width:800px){
+ html{touch-action:pan-x pan-y}
+ .phone-lite .brand,.phone-lite .mode-switch,.phone-lite .time-panel,.phone-lite .theme-legend,
+ .phone-lite .map-tools #basemap,.phone-lite .map-tools #view,.phone-lite .map-tools #shade-toggle,.phone-lite .map-tools #fit,.phone-lite .map-tools #layers-toggle,.phone-lite .map-tools #explore-mode,
+ .phone-lite .maplibregl-ctrl-compass,.phone-lite #mobile-steps,.phone-lite #mobile-next,.phone-lite #mobile-back,.phone-lite #use-location,.phone-lite #pick-hint,
+ .phone-lite #journey-panel>.preferences h3,.phone-lite #preferences,.phone-lite #profile-icons,.phone-lite #profile-description,.phone-lite #advanced-routing,
+ .phone-lite .result-title h3,.phone-lite #route-type,.phone-lite .metrics,.phone-lite .exposure-bar,.phone-lite .route-detail,
+ .phone-lite #route-preview,.phone-lite #preview-controls-home,.phone-lite #mobile-preview-slot,.phone-lite #elevation-profile,.phone-lite #navigate,
+ .phone-lite .sidebar-body>.mobile-about,.phone-lite .sidebar-body>.mobile-legal{display:none!important}
+ body.phone-lite #journey-panel>.preferences{display:block!important;margin:4px 0 0!important;padding:0!important;border:0!important}
+ .phone-lite .profile-choice{display:flex;align-items:center;gap:10px;margin:0!important}
+ .phone-lite .profile-choice>span{font-size:13px;font-weight:650;color:#40566a;white-space:nowrap}
+ .phone-lite #mobility-profile{position:static!important;width:auto!important;height:40px!important;flex:1;min-width:0;opacity:1!important;clip:auto!important;clip-path:none!important;pointer-events:auto!important;padding:0 10px;border:1px solid #cad7df;border-radius:10px;background:#fff;color:#143959;font-size:16px;font-weight:650}
+ body.phone-lite #journey-panel>#calculate{display:flex!important;margin-top:12px}
+ body.phone-lite.has-route #journey-panel>#calculate,body.phone-lite.has-route:not(.route-editing) #journey-panel>.preferences{display:none!important}
+ .phone-lite .result-title{justify-content:flex-start}
+ .phone-lite .route-compare{margin:10px 0 0;font-size:14px;color:#143959;font-weight:650}
+ .phone-lite .route-assessment{margin-top:10px}
+ .phone-lite .map-tools{top:10px!important}
+ .phone-menu{position:absolute;z-index:8;top:10px;left:10px;display:flex;align-items:center;gap:8px;height:44px;padding:0 12px 0 4px;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 9px #102b4526}
+ .phone-menu .brandmark{width:36px;height:36px;line-height:36px;font-size:24px;border-radius:9px}
+ .phone-menu .brandmark span{font-size:22px}
+ .phone-menu-lines{width:16px;height:2px;background:#143959;box-shadow:0 -5px 0 #143959,0 5px 0 #143959}
+ .phone-menu-panel{position:absolute;z-index:9;top:60px;left:10px;display:flex;flex-direction:column;min-width:210px;padding:6px;border-radius:12px;background:#fff;box-shadow:0 6px 24px #14395933}
+ .phone-menu-panel[hidden]{display:none}
+ .phone-menu-panel>button,.phone-menu-panel>a{display:block;min-height:44px;padding:12px;border:0;border-radius:8px;background:none;color:#143959;font-size:15px;text-align:left;text-decoration:none}
+ .phone-menu-panel>button:hover,.phone-menu-panel>a:hover{background:#eef3f6}
+}
+@media(min-width:801px){.phone-menu,.phone-menu-panel{display:none!important}}

@@ -25,8 +25,8 @@ console.log('Failed routes clear stale mobile result state.');
 // The actual result renderer must work after diagnostic-only DOM nodes are removed.
 const resultElements=new Map();const element=id=>{if(['snap-note','elevation-scale'].includes(id))throw Error('Removed diagnostic node accessed');if(!resultElements.has(id))resultElements.set(id,{textContent:'',nextElementSibling:{},style:{}});return resultElements.get(id);};
 const resultContext={tr:(key,vars,language)=>trBase(key,vars,language??resultContext.lang),OSM_VALUES,result:{minutes:11,length:1000,shade:.7,ascent:20,descent:10},shortest:null,currentSun:{altitude:30},lang:'de',preference:'balanced',durationMetric,document:{body:{classList:{remove(){}}}},finishPickMode(){},effectiveWeather:()=>null,$:element,t:x=>x,renderRouteAssessment(){},renderResultPreference(){},formatWalkDuration};
-const resultCode=source.slice(source.indexOf('function showResult(){'),source.indexOf('function fitRoute(){'));vm.runInNewContext(resultCode+';showResult();',resultContext);assert.equal(element('duration').textContent,'= 11');assert.equal(element('duration').nextElementSibling.textContent,'Gehzeit · min');assert.equal(element('route-type').textContent,'balanced');
-resultContext.result.minutes=183;vm.runInNewContext('showResult();',resultContext);assert.equal(element('duration').textContent,'= 3:03');
+const resultCode=source.slice(source.indexOf('function showResult(){'),source.indexOf('function fitRoute(){'));vm.runInNewContext(resultCode+';showResult();',resultContext);assert.equal(element('duration').textContent,'11');assert.equal(element('duration').nextElementSibling.textContent,'Gehzeit · min');assert.equal(element('route-type').textContent,'balanced');
+resultContext.result.minutes=183;vm.runInNewContext('showResult();',resultContext);assert.equal(element('duration').textContent,'3:03');
 
 // Concise output still discloses relaxed constraints and missing profile data.
 const node=()=>({children:[],textContent:'',classList:{add(){}},append(...children){this.children.push(...children);},replaceChildren(){this.children=[];}}),assessmentBox=node();
@@ -77,3 +77,13 @@ assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route):not(.is-exp
 assert(phoneCss.includes('bottom:calc(var(--mobile-dock-height,0px) - 22px)!important'),'explore sheet corners open');
 assert(fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8').includes('data-i-placeholder="searchDestination"')&&trBase('searchStart',{},'de')==='Start: Ort oder Adresse','field names missing in placeholders');
 console.log('Phone step 1 compact, explore sheet corners closed.');
+// Phone lite: routing only, now, short texts; recalculations keep the camera; search without duplicates.
+const liteSource=fs.readFileSync(new URL('./app.source.mjs',import.meta.url),'utf8'),liteCss=fs.readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');
+for(const hidden of ['.phone-lite .time-panel','.phone-lite .mode-switch','.phone-lite .map-tools #view','.phone-lite .map-tools #basemap','.phone-lite .map-tools #fit','.phone-lite #elevation-profile','.phone-lite #route-preview','.phone-lite .metrics'])assert(liteCss.includes(hidden),'phone still shows '+hidden);
+assert(liteSource.includes("exploreMode=query.get('mode')==='explore'&&!(typeof innerWidth==='number'&&innerWidth<=800)"),'explore mode reachable on phones');
+assert(liteSource.includes('fitNewRoute();return;}')&&liteSource.includes('if(key===fitNewRoute.key)return;'),'recalculation must not move the camera');
+assert(!liteSource.includes("'= '+"),'no equals sign before durations');
+assert(fs.readFileSync(new URL('./mobile-experience.mjs',import.meta.url),'utf8').includes("querySelector('option[value=\"custom\"]')?.remove()"),'custom profile offered on phones');
+const kindCode=liteSource.slice(liteSource.indexOf('function placeKind('),liteSource.indexOf('function placeLabel('));const kindContext={};vm.runInNewContext(kindCode,kindContext);
+assert.equal(kindContext.placeKind({properties:{osm_key:'highway',osm_value:'bus_stop'}}),'placeStop');assert.equal(kindContext.placeKind({properties:{osm_key:'place',osm_value:'square'}}),'placeSquare');assert.equal(kindContext.placeKind({properties:{osm_key:'natural',osm_value:'water'}}),'');
+console.log('Phone lite: routing only, camera kept on recalculation, place kinds in search.');

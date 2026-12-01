@@ -2,19 +2,20 @@
 
 ## 0.24.0 — 1 December 2026
 
-Phone update: more map, clearer steps, comparable routes and quicker filters.
+A lean phone version: routing only, for now, with little text. The computer keeps every function.
 
-
-- Fixed on phones: tapping a path in "Explore" showed no detail card (a leftover rule hid it). The card now opens at full width above the bottom panel instead of hanging off the screen edge.
-- Phones: map legend text 11 px instead of 8.5 px; long legends wrap instead of being cut off.
-- Phones, more map: while choosing start and destination the time bar is hidden and the panel stops at half the screen; the field names "Start" and "Destination" moved into the search fields (about 274 px of map instead of about 180 px on an iPhone screen); otherwise time and slider share one row. The basemap choice is a small icon that opens the phone's own picker, and the info links sit in two short rows.
-- Phones: the mobility profiles show their names (two columns) instead of icons alone.
+- Phones (up to 800 px): no Explore mode, 3D, time and date choice, weather bar, basemap switch, shade overlay, elevation profile or 3D preview. A link with `mode=explore` opens routing and says the analysis is on the computer.
+- Phones: the header became a small menu (language, how it works, about, privacy, imprint); the map fills about two thirds of the screen.
+- Phones: enter only the destination; the start is the own location (asked when the destination is chosen) unless a start is typed. The route is calculated at once with the remembered profile and for the current time.
+- Phones: the route card shows time, distance, at most one shade line ("78 % in shade · direct route 52 %", only while the sun matters) and short notices; the way of walking can be switched in the card. The custom profile is left out on phones.
+- Fixed: every recalculation zoomed the map back to the whole route; now only a new start or destination does. The zoom never uses more padding than the map has.
+- Fixed: navigation without location access now says it needs the location; the start message asks to enter a start instead of "choose a point on the map".
+- Fixed: pinching outside the map zoomed the whole page on iPhones (not yet confirmed on a device).
+- Fixed: tapping a path in Explore showed no detail card on phones.
+- Search: duplicates are dropped and the kind is named (stop, square, street, park).
+- Route card everywhere: no "=" before the walking time; a shade or sun route names the direct route for comparison.
+- Explore (computer): filter quick picks (steep over 6 %, summer heat, little summer shade, unlit, poor surface) and a grouped "Add filter" menu.
 - The last chosen mobility profile is remembered on the device (not "custom"); a shared link still uses its own profile. Privacy page updated.
-- Phones: the bottom panel has three heights (closed, open, full screen); each drag on the handle moves one step.
-- Route card: a shade or sun route names the direct route for comparison ("Direct route: 18 min · 1.26 km · 52 % in shade").
-- Phones: switch Direct / Shade / Sun right in the route card (while the sun is up); the 3D preview is a plain link instead of a large button.
-- Explore, filters: quick picks with one tap (steep over 6 %, summer heat, little summer shade, unlit, poor surface); the "Add filter" menu is grouped (terrain, climate, surface, accessibility, path type).
-- Phones: the map layers and analysis panel opens as a bottom sheet, so the filtered map stays visible above it; no map shows through at its lower corners.
 
 ## 0.23.10 — 30 November 2026
 

@@ -44,6 +44,7 @@ function setupMobileExperience(){
   handle.setAttribute('aria-expanded',String(sheet.classList.contains('expanded')));requestAnimationFrame(syncMobileDock);}});handle.addEventListener('pointercancel',()=>start=null);handle.addEventListener('click',e=>{if(performance.now()-lastDrag<500){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
  if(globalThis.ResizeObserver){new ResizeObserver(()=>requestAnimationFrame(syncMobileDock)).observe(dock);}
  setupMobileSteps();
+ if(isMobileMap())setupPhoneLite();
  window.addEventListener('resize',syncMobileDock);document.addEventListener('keydown',e=>{if(e.key==='Escape'){finishPickMode(null);hideToast();}if(e.key==='Control')document.body.classList.add('map-camera-key');});document.addEventListener('keyup',e=>{if(e.key==='Control')document.body.classList.remove('map-camera-key');});window.addEventListener('blur',()=>document.body.classList.remove('map-camera-key'));
  syncMobileDock();
 }
@@ -76,4 +77,29 @@ function setupMobileSteps(){
  $('mobile-edit-route').addEventListener('click',()=>setMobileStep(1));
  renderMobileSteps();
  if(isMobileMap()&&!points.every(Boolean))setMobileStep(1);
+}
+
+// Phone: one job only, from here to there for me, now. Explore, 3D, time, basemaps and extra figures stay on the computer;
+// the header goes into a small menu, the start defaults to the own location and the custom profile is left out.
+function setupPhoneLite(){
+ if($('phone-menu'))return;
+ document.body.classList.add('phone-lite');
+ $('origin').dataset.iPlaceholder='searchStartPhone';$('destination').dataset.iPlaceholder='searchDestinationPhone';
+ $('origin').placeholder=tr('searchStartPhone');$('destination').placeholder=tr('searchDestinationPhone');
+ $('mobility-profile').querySelector('option[value="custom"]')?.remove();
+ const button=document.createElement('button');button.type='button';button.id='phone-menu';button.className='phone-menu';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','phone-menu-panel');
+ button.innerHTML='<span class="brandmark" aria-hidden="true">S<span>•</span></span><span class="phone-menu-lines" aria-hidden="true"></span>';
+ const panel=document.createElement('div');panel.id='phone-menu-panel';panel.className='phone-menu-panel';panel.hidden=true;
+ const item=(text,action)=>{const entry=document.createElement('button');entry.type='button';entry.textContent=text;entry.onclick=()=>{close();action();};return entry;};
+ const close=()=>{panel.hidden=true;button.setAttribute('aria-expanded','false');};
+ const render=()=>{button.setAttribute('aria-label',tr('menu'));panel.replaceChildren(
+  item(tr('otherLanguage'),()=>{$('language').click();render();}),
+  item(t('guide'),()=>$('guide').click()),item(t('about'),()=>$('about').click()),
+  ...[...document.querySelectorAll('.mobile-legal a')].map(link=>{const copy=link.cloneNode(true);copy.removeAttribute('data-i');copy.onclick=close;return copy;}));};
+ button.onclick=()=>{render();panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));};
+ document.addEventListener('click',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!button.contains(event.target))close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});
+ $('map').parentElement.append(button,panel);
+ // Pinching outside the map must not zoom the whole page (iOS Safari).
+ document.addEventListener('gesturestart',event=>{if(!event.target.closest?.('.maplibregl-canvas-container'))event.preventDefault();});
 }
