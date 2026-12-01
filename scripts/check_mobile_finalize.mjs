@@ -51,3 +51,11 @@ assert(phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-doc
 assert(/\.map-tools #basemap\{width:36px!important[^}]*color:transparent!important/.test(phoneCss),'basemap not an icon on phones');
 assert(phoneCss.includes('.theme-legend .legend-items{flex-wrap:wrap'),'legend does not wrap');
 console.log('Phone map space: one-row time bar, hidden while choosing places, basemap icon, wrapping legend.');
+// Phase 2: named profiles on phones, remembered profile (never "custom"), three sheet heights, privacy note.
+const appSource=fs.readFileSync(new URL('./app.source.mjs',import.meta.url),'utf8'),mobileSource=fs.readFileSync(new URL('./mobile-experience.mjs',import.meta.url),'utf8');
+assert(phoneCss.includes('.sidebar-body .profile-icons button .sr-only{position:static'),'profile names hidden on phones');
+assert(appSource.includes("if(profile!=='custom')try{localStorage.setItem('sonnenpfad.profile',profile);}catch{}"),'profile not remembered safely');
+assert(/query\.get\('profile'\)\):\[[^\]]+\]\.slice\(0,-1\)\.includes\(savedProfile\)/.test(appSource),'link profile must win over the remembered one');
+assert(mobileSource.includes("sheet.classList.add('full')")&&phoneCss.includes('.sidebar-body.expanded.full{max-height:calc(100dvh'),'no full sheet height');
+assert(fs.readFileSync(new URL('../dist/datenschutz.html',import.meta.url),'utf8').includes('zuletzt gewählte Mobilitätsprofil'),'privacy page misses the remembered profile');
+console.log('Phase 2 phone flow: named profiles, remembered profile, three sheet heights, privacy note.');

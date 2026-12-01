@@ -301,6 +301,11 @@ body.map-camera-key .maplibregl-canvas,body.is-exploring .maplibregl-canvas-cont
  .sidebar-body>.mobile-about{display:inline-block!important;min-height:36px!important;margin:8px 18px 0 0!important;padding:8px 0!important}
  .sidebar-body>.mobile-legal{display:flex;gap:14px;margin:2px 0 0}
  .theme-legend .legend-items{flex-wrap:wrap;min-width:0}
+ #mobile-dock>.sidebar-body.expanded.full{max-height:calc(100dvh - 66px - env(safe-area-inset-top))}
+ /* Profiles with their names: icons alone are guesswork on a touch screen. */
+ .sidebar-body .profile-icons{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .sidebar-body .profile-icons button{width:auto!important;height:44px!important;display:flex;align-items:center;justify-content:flex-start;gap:9px;padding:0 10px;text-align:left}
+ .sidebar-body .profile-icons button .sr-only{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:13px;line-height:1.2}
 }
 body.is-exploring .maplibregl-canvas-container.maplibregl-interactive:active{cursor:default}
 @media(max-width:800px){.sidebar-body:not(.expanded) #journey-panel,.sidebar-body:not(.expanded) #about-mobile{display:none!important}}
