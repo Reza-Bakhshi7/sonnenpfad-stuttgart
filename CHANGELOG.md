@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.24.0 — 1 December 2026
+
+Phone update: more map, clearer steps, comparable routes and quicker filters.
+
 
 - Fixed on phones: tapping a path in "Explore" showed no detail card (a leftover rule hid it). The card now opens at full width above the bottom panel instead of hanging off the screen edge.
 - Phones: map legend text 11 px instead of 8.5 px; long legends wrap instead of being cut off.
