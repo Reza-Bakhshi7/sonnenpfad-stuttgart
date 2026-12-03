@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Explore (computer) moved from a floating window on the map into the left panel, with three tabs: Themes, Places, Analysis.
+- Explore: every line theme has its own symbol (gradient, surface, shade summer/winter, heat summer/winter, noise, wind) instead of a single colour stripe.
 - Analysis: number filters have a slider and a small bar chart of the values in the chosen area (blue = matched); dragging updates map and figures at once.
 - Analysis: non-matching paths stay visible in grey instead of disappearing.
 - Analysis: "Most notable sections" lists up to ten matching paths (steepest first for "greater than"); a click zooms to the path and highlights it.

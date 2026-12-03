@@ -463,3 +463,6 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 .explore-pane label[for=theme],.explore-pane legend{display:block;margin:0 0 8px;font-size:12px;font-weight:700;color:#40566a}
 .explore-pane #explore-3d{width:100%;min-height:40px;border:1px solid #cad7df;border-radius:9px;background:#edf4f7;color:#143959;font-weight:650;font-size:13px;cursor:pointer}
 .explore-pane #explore-3d:hover{border-color:#143959}
+.theme-option .theme-icon{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:#143959;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-option .theme-icon .fill{stroke:#9fb1bd;stroke-width:2.6}
+.theme-option{gap:8px;font-size:12px}
