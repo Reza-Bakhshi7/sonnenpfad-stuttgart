@@ -222,6 +222,16 @@ const UI_TEXT={de:{
  mapCredits:'Kartenquellen',
  metresInSun:'davon {metres} m in der Sonne',
  tabThemes:'Themen',
+ obsTitle:'Schatten-Erfassung',
+ obsCount:'{count} Punkte',
+ obsSun:'☀ Sonne',
+ obsHalf:'◐ Halbschatten',
+ obsShade:'■ Schatten',
+ obsWaiting:'Standort wird bestimmt …',
+ obsSaved:'Gespeichert ({accuracy} m genau).',
+ obsInaccurate:'Standort zu ungenau ({accuracy} m). Kurz warten und erneut tippen.',
+ obsUndo:'Letzten löschen',
+ obsExport:'CSV exportieren',
  filterCoverage:'Angabe vorhanden für {share} % der Abschnitte im Gebiet.',
  noiseBelowMapping:'{share} % der Abschnitte liegen unter 55 dB (die Lärmkartierung erfasst erst ab 55 dB) und zählen hier als leise.',
  countOff:'Dieses Gerät wird nicht mehr in der Statistik gezählt.',
@@ -549,6 +559,16 @@ const UI_TEXT={de:{
  mapCredits:'Map credits',
  metresInSun:'{metres} m of it in the sun',
  tabThemes:'Themes',
+ obsTitle:'Shade survey',
+ obsCount:'{count} points',
+ obsSun:'☀ Sun',
+ obsHalf:'◐ Half shade',
+ obsShade:'■ Shade',
+ obsWaiting:'Finding your location …',
+ obsSaved:'Saved ({accuracy} m accurate).',
+ obsInaccurate:'Location too rough ({accuracy} m). Wait a moment and tap again.',
+ obsUndo:'Delete last',
+ obsExport:'Export CSV',
  filterCoverage:'Value recorded for {share} % of the sections in the area.',
  noiseBelowMapping:'{share} % of the sections are below 55 dB (noise mapping starts at 55 dB) and count as quiet here.',
  countOff:'This device is no longer counted in the statistics.',
@@ -844,6 +864,7 @@ function setupMobileExperience(){
  if(globalThis.ResizeObserver){new ResizeObserver(()=>requestAnimationFrame(syncMobileDock)).observe(dock);}
  setupMobileSteps();
  if(isMobileMap())setupPhoneLite();
+ if(new URLSearchParams(location.search).get('validierung')==='1')setupShadeCapture();
  window.addEventListener('resize',syncMobileDock);document.addEventListener('keydown',e=>{if(e.key==='Escape'){finishPickMode(null);hideToast();}if(e.key==='Control')document.body.classList.add('map-camera-key');});document.addEventListener('keyup',e=>{if(e.key==='Control')document.body.classList.remove('map-camera-key');});window.addEventListener('blur',()=>document.body.classList.remove('map-camera-key'));
  syncMobileDock();
 }
@@ -901,6 +922,28 @@ function setupPhoneLite(){
  $('map').parentElement.append(button,panel);
  // Pinching outside the map must not zoom the whole page (iOS Safari).
  document.addEventListener('gesturestart',event=>{if(!event.target.closest?.('.maplibregl-canvas-container'))event.preventDefault();});
+}
+
+// Shade validation on site (?validierung=1): one tap records time, position, GPS accuracy and what you see.
+// The model is not shown, so the observation stays blind. Points stay on this device until exported as CSV
+// (evaluated with scripts/shade-validation.mjs).
+function setupShadeCapture(){
+ if($('shade-capture'))return;
+ const KEY='sonnenpfad.shadeObservations',read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch{return [];}},write=list=>{try{localStorage.setItem(KEY,JSON.stringify(list));}catch{}};
+ const box=document.createElement('section');box.id='shade-capture';box.className='shade-capture';box.setAttribute('aria-label',tr('obsTitle'));
+ box.innerHTML='<strong></strong><div class="shade-capture-buttons"><button type="button" data-obs="sun"></button><button type="button" data-obs="half"></button><button type="button" data-obs="shade"></button></div><p role="status" aria-live="polite"></p><div class="shade-capture-tools"><button type="button" data-act="undo"></button><button type="button" data-act="export"></button></div>';
+ const say=text=>{box.querySelector('p').textContent=text;},render=()=>{box.querySelector('strong').textContent=tr('obsTitle')+' · '+tr('obsCount',{count:read().length});for(const [k,label] of [['sun','obsSun'],['half','obsHalf'],['shade','obsShade']])box.querySelector(`[data-obs="${k}"]`).textContent=tr(label);box.querySelector('[data-act="undo"]').textContent=tr('obsUndo');box.querySelector('[data-act="export"]').textContent=tr('obsExport');};
+ for(const button of box.querySelectorAll('[data-obs]'))button.onclick=()=>{
+  if(!navigator.geolocation){say(t('locationFail'));return;}say(tr('obsWaiting'));
+  navigator.geolocation.getCurrentPosition(pos=>{const accuracy=Math.round(pos.coords.accuracy);if(accuracy>25){say(tr('obsInaccurate',{accuracy}));return;}
+   const list=read();list.push({time:new Date().toISOString(),lat:+pos.coords.latitude.toFixed(6),lon:+pos.coords.longitude.toFixed(6),accuracy_m:accuracy,observation:button.dataset.obs});write(list);render();say(tr('obsSaved',{accuracy}));},
+   ()=>say(t('locationFail')),{enableHighAccuracy:true,timeout:20000,maximumAge:0});};
+ box.querySelector('[data-act="undo"]').onclick=()=>{const list=read();list.pop();write(list);render();};
+ box.querySelector('[data-act="export"]').onclick=async()=>{const rows=read();if(!rows.length)return;const csv=['time,lat,lon,accuracy_m,observation,note',...rows.map(r=>[r.time,r.lat,r.lon,r.accuracy_m,r.observation,''].join(','))].join('\n');
+  const file=new File([csv],`schatten-beobachtungen-${new Date().toISOString().slice(0,10)}.csv`,{type:'text/csv'});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return;}}catch{}
+  const link=document.createElement('a');link.href=URL.createObjectURL(file);link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),2000);};
+ $('map').parentElement.append(box);render();
 }
 
 // Compressed image cache, separate from GPU textures. Quota failures do not
