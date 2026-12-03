@@ -95,3 +95,13 @@ assert.equal(usageAllowed({location:{hostname:'sonnenpfad-stuttgart.de'},navigat
 const boundaries=JSON.parse(fs.readFileSync(new URL('../dist/city/planner/districts.json',import.meta.url),'utf8')).boundaries;
 assert.equal(districtAt([9.1779,48.7775],boundaries),1);assert.equal(districtAt([8.5,48.5],boundaries),null);
 console.log('Platform verified: no storage without D1, validated events, salted daily visitor hashes rolled up and deleted, no IP or user agent stored, password + TOTP login (RFC 6238 vector, one-time codes, cross-site refusal, 5-failure lock, signed HttpOnly session, 30-min idle end, logout revocation), emergency switch and maintenance page.');
+
+// Own devices: ?zaehlen=aus stops counting on this device, ?zaehlen=an resumes; the switch leaves the address.
+{
+ const {usageAllowed,applyCountSwitch}=await import('./usage.mjs');
+ const store=new Map(),environment={navigator:{},location:{hostname:'sonnenpfad-stuttgart.de',href:'https://sonnenpfad-stuttgart.de/?zaehlen=aus&mode=explore'},localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},history:{replaceState:(a,b,url)=>{environment.location.href=String(url);}}};
+ assert.equal(usageAllowed(environment),true);
+ assert.equal(applyCountSwitch(environment),'countOff');assert.equal(usageAllowed(environment),false);assert(!environment.location.href.includes('zaehlen'));
+ environment.location.href='https://sonnenpfad-stuttgart.de/?zaehlen=an';assert.equal(applyCountSwitch(environment),'countOn');assert.equal(usageAllowed(environment),true);
+ console.log('Own devices: counting can be switched off and on per device.');
+}

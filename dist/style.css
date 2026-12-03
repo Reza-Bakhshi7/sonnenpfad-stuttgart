@@ -466,3 +466,5 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 .theme-option .theme-icon{width:22px;height:22px;flex:0 0 auto;fill:none;stroke:#143959;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .theme-option .theme-icon .fill{stroke:#9fb1bd;stroke-width:2.6}
 .theme-option{gap:8px;font-size:12px}
+/* Computer: the elevation profile shows the climb; no arrow line above it. */
+#elevation{display:none}

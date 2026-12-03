@@ -222,6 +222,9 @@ const UI_TEXT={de:{
  mapCredits:'Kartenquellen',
  metresInSun:'davon {metres} m in der Sonne',
  tabThemes:'Themen',
+ countOff:'Dieses Gerät wird nicht mehr in der Statistik gezählt.',
+ countOn:'Dieses Gerät wird wieder in der Statistik gezählt.',
+ routeDistance:'Strecke',
  tabPlaces:'Orte',
  tabAnalysis:'Analyse',
  hitsTitle:'Auffälligste Abschnitte',
@@ -544,6 +547,9 @@ const UI_TEXT={de:{
  mapCredits:'Map credits',
  metresInSun:'{metres} m of it in the sun',
  tabThemes:'Themes',
+ countOff:'This device is no longer counted in the statistics.',
+ countOn:'This device is counted in the statistics again.',
+ routeDistance:'Distance',
  tabPlaces:'Places',
  tabAnalysis:'Analysis',
  hitsTitle:'Most notable sections',
@@ -754,10 +760,18 @@ function tr(key,vars=null,language=typeof lang==='string'?lang:'de'){
 
 // Anonymous usage counts for the admin dashboard (services/platform.mjs): no cookies, nothing stored on
 // the device, no coordinates. Only on the production hosts and never with Do Not Track / Global Privacy Control.
+// A device can opt out with ?zaehlen=aus (undo: ?zaehlen=an); only then one flag is kept in its localStorage.
 const USAGE_HOSTS=new Set(['sonnenpfad-stuttgart.de','www.sonnenpfad-stuttgart.de','sonnenpfad-stuttgart.mohammadreza-bakhshi.workers.dev']);
 function usageAllowed(environment=globalThis){
  const nav=environment.navigator||{},host=environment.location?.hostname||'';
- return USAGE_HOSTS.has(host)&&nav.doNotTrack!=='1'&&nav.globalPrivacyControl!==true;
+ let optedOut=false;try{optedOut=environment.localStorage?.getItem('sonnenpfad.noCount')==='1';}catch{}
+ return USAGE_HOSTS.has(host)&&nav.doNotTrack!=='1'&&nav.globalPrivacyControl!==true&&!optedOut;
+}
+// ?zaehlen=aus|an switches counting off or on for this device and is removed from the address again.
+function applyCountSwitch(environment=globalThis){
+ const url=new URL(environment.location.href),value=url.searchParams.get('zaehlen');if(value!=='aus'&&value!=='an')return null;
+ try{if(value==='aus')environment.localStorage.setItem('sonnenpfad.noCount','1');else environment.localStorage.removeItem('sonnenpfad.noCount');}catch{return null;}
+ url.searchParams.delete('zaehlen');environment.history?.replaceState(null,'',url);return value==='aus'?'countOff':'countOn';
 }
 // Districts are reported, never points: a route start counts for its district only.
 function districtAt(point,boundaries){
@@ -777,7 +791,7 @@ function flushUsage(){
  try{if(navigator.sendBeacon?.('/api/event',new Blob([body],{type:'application/json'})))return;}catch{}
  fetch('/api/event',{method:'POST',body,keepalive:true,credentials:'omit',headers:{'Content-Type':'application/json'}}).catch(()=>{});
 }
-if(typeof document!=='undefined'){addEventListener('pagehide',flushUsage);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushUsage();});}
+if(typeof document!=='undefined'){const switched=applyCountSwitch();if(switched)setTimeout(()=>showToast(switched),1500);addEventListener('pagehide',flushUsage);addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushUsage();});}
 
 
 // Mobile map gestures never edit endpoints. Choosing a point is a separate,
@@ -2101,16 +2115,15 @@ function renderRouteAssessment(){
  const far=Math.max(...(result.snapDistances||[0]).map(Number).filter(Number.isFinite),0);if(far>30)notes.push(tr('snapFarNote',{metres:Math.round(far)}));
  if(missing.length)notes.push((tr('suitabilityInformationMissingShareOf'))+missing.join(', ')+(tr('theseSectionsAreNotConfirmed')));
  if(selected==='vision')notes.push(tr('crossingEquipmentIsOftenNot'));
- if(result.source==='server-profile-v1')notes.push(tr('calculatedOnTheSonnenpfadServer'));
- if((typeof innerWidth==='number'&&innerWidth<=800)){notes.length=0;if(far>30)notes.push(tr('snapFarShort',{metres:Math.round(far)}));if(missing.length)notes.push(tr('phoneMissingShort'));if(selected==='vision')notes.push(tr('crossingEquipmentIsOftenNot'));}
+  if((typeof innerWidth==='number'&&innerWidth<=800)){notes.length=0;if(relaxed.length)notes.push((tr('thisIsTheBestPossible'))+relaxed.map(key=>labels[key]||(tr('profileSetting'))).join(', ')+(tr('weDoNotRecommendThem')));if(far>30)notes.push(tr('snapFarShort',{metres:Math.round(far)}));if(missing.length)notes.push(tr('phoneMissingShort'));if(selected==='vision')notes.push(tr('crossingEquipmentIsOftenNot'));}
  if(!facts.length&&!notes.length)return;
  box.hidden=false;box.classList.add('warning');
  const heading=document.createElement('strong');heading.textContent=relaxed.length?(tr('noRouteFullyMeetsYour')):(tr('routeNotices'));box.append(heading);
  if(notes.length){const note=document.createElement('span');note.className='assessment-note';note.textContent=notes.join(' ');box.append(note);}
  if(facts.length){const list=document.createElement('div');list.className='route-facts';for(const fact of facts){const item=document.createElement('span');item.textContent=fact;list.append(item);}box.append(list);}
 }
-function showResult(){if(!result||result.error)return;finishPickMode(null);document.body.classList.remove('route-editing');const weather=effectiveWeather(),shadeActive=Number.isFinite(result.shade)&&result.shade>=0&&result.shade<=1&&currentSun?.altitude>2&&(!weather||weather.solarWeight>=.05);$('result').hidden=false;const duration=durationMetric(result.minutes);$('duration').textContent=Number.isFinite(result.minutes)?duration.text:'—';$('duration').nextElementSibling.textContent=(tr('walkingTime'))+' · '+duration.unit;$('distance').textContent=Number.isFinite(result.length)&&result.length>=0?(result.length/1000).toLocaleString(lang,{minimumFractionDigits:2,maximumFractionDigits:2}):'—';$('shade-value').textContent=shadeActive?Math.round(result.shade*100)+'%':'—';$('exposure-fill').style.width=shadeActive?result.shade*100+'%':'0%';$('route-type').textContent=t(currentSun?.altitude<=2?'balanced':preference);renderResultPreference(shadeActive);$('elevation').textContent=`↗ ${Number.isFinite(result.ascent)?Math.round(result.ascent):'—'} m  ·  ↘ ${Number.isFinite(result.descent)?Math.round(result.descent):'—'} m`;renderRouteAssessment();
- const extra=shortest&&!shortest.error?Math.max(0,Math.round(result.length-shortest.length)):0,notes=[];if(shadeActive)notes.push(tr('metresInSun',{metres:Math.round(result.length*(1-result.shade))}));if(extra)notes.push(`+${extra} m ${t('flat')}`);else if(shadeActive&&preference!=='balanced'&&shortest&&!shortest.error&&Math.abs(result.length-shortest.length)<1)notes.push(tr(preference==='sun'?'noSunnierRoute':'noShadierRoute'));$('detour').textContent=notes.join(' · ');const compare=shadeActive&&preference!=='balanced'&&shortest&&!shortest.error&&Number.isFinite(shortest.shade)&&Math.abs(result.length-shortest.length)>=1;$('route-compare').hidden=!compare;if((typeof innerWidth==='number'&&innerWidth<=800)){$('route-compare').hidden=!shadeActive;if(shadeActive)$('route-compare').textContent=tr(compare?'phoneShadeCompare':'phoneShade',{shade:Math.round(result.shade*100)+' %',direct:compare?Math.round(shortest.shade*100)+' %':''});}else if(compare)$('route-compare').textContent=tr('directCompare',{minutes:formatWalkDuration(shortest.minutes,lang),km:(shortest.length/1000).toLocaleString(lang,{maximumFractionDigits:2}),shade:Math.round(shortest.shade*100)+' %'});
+function showResult(){if(!result||result.error)return;finishPickMode(null);document.body.classList.remove('route-editing');const weather=effectiveWeather(),shadeActive=Number.isFinite(result.shade)&&result.shade>=0&&result.shade<=1&&currentSun?.altitude>2&&(!weather||weather.solarWeight>=.05);$('result').hidden=false;$('duration').textContent=Number.isFinite(result.minutes)?formatWalkDuration(result.minutes,lang):'—';$('duration').nextElementSibling.textContent=tr('walkingTime');$('distance').textContent=Number.isFinite(result.length)&&result.length>=0?(result.length/1000).toLocaleString(lang,{maximumFractionDigits:2})+' km':'—';$('shade-value').textContent=shadeActive?Math.round(result.shade*100)+'%':'—';$('exposure-fill').style.width=shadeActive?result.shade*100+'%':'0%';$('route-type').textContent=t(currentSun?.altitude<=2?'balanced':preference);renderResultPreference(shadeActive);$('elevation').textContent=`↗ ${Number.isFinite(result.ascent)?Math.round(result.ascent):'—'} m  ·  ↘ ${Number.isFinite(result.descent)?Math.round(result.descent):'—'} m`;renderRouteAssessment();
+ const extra=shortest&&!shortest.error?Math.max(0,Math.round(result.length-shortest.length)):0,notes=[];if(extra)notes.push(`+${extra} m ${t('flat')}`);else if(shadeActive&&preference!=='balanced'&&shortest&&!shortest.error&&Math.abs(result.length-shortest.length)<1)notes.push(tr(preference==='sun'?'noSunnierRoute':'noShadierRoute'));$('detour').textContent=notes.join(' · ');const compare=shadeActive&&preference!=='balanced'&&shortest&&!shortest.error&&Number.isFinite(shortest.shade)&&Math.abs(result.length-shortest.length)>=1;$('route-compare').hidden=!compare;if((typeof innerWidth==='number'&&innerWidth<=800)){$('route-compare').hidden=!shadeActive;if(shadeActive)$('route-compare').textContent=tr(compare?'phoneShadeCompare':'phoneShade',{shade:Math.round(result.shade*100)+' %',direct:compare?Math.round(shortest.shade*100)+' %':''});}else if(compare)$('route-compare').textContent=tr('directCompare',{minutes:formatWalkDuration(shortest.minutes,lang),km:(shortest.length/1000).toLocaleString(lang,{maximumFractionDigits:2}),shade:Math.round(shortest.shade*100)+' %'});
 }
 function fitRoute(){if(!map||!result?.coords)return;const b=new maplibregl.LngLatBounds();result.coords.map(ll).forEach(p=>b.extend(p));const height=map.getContainer().clientHeight,dock=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mobile-dock-height'))||0,bottom=innerWidth<=800?Math.min(dock+24,height*.6):200;const phone=innerWidth<=800;map.fitBounds(b,{padding:{top:Math.min(phone?70:95,height*.2),bottom,left:phone?30:45,right:phone?64:45},maxZoom:is3D?16.3:17,duration:500});}
 // Recalculations (time, way of walking, profile) keep the map where it is; only a new start/destination pair zooms to the route.

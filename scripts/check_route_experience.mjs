@@ -148,7 +148,7 @@ console.log('Route experience checks passed: camera clipping, opaque persistent 
  assert.match(app,/leafOn:leafSeason\(\),options:routeOptions\(\)/,'server routes carry the leaf season');
  const season=app.slice(app.indexOf('function leafSeason(){'),app.indexOf('async function calculate(){'));
  for(const [date,expected] of [['2026-11-24',false],['2026-03-31',false],['2026-04-01',true],['2026-10-31',true]])assert.equal(vm.runInNewContext(season+';leafSeason()',{$:()=>({value:date})}),expected,date);
- assert.match(app,/notes\.push\(tr\('metresInSun',\{metres:Math\.round\(result\.length\*\(1-result\.shade\)\)\}\)\)/);
+ assert(!app.includes("notes.push(tr('metresInSun'"),'the shade share already says it; no extra metres-in-sun line');
  assert.match(app,/Math\.abs\(result\.length-shortest\.length\)<1\)notes\.push\(tr\(preference==='sun'\?'noSunnierRoute':'noShadierRoute'\)\)/);
  console.log('Shade display passed: leaf season, metres in the sun, same-as-direct note.');
 }

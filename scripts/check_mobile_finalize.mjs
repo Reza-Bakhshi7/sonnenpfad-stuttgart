@@ -25,8 +25,8 @@ console.log('Failed routes clear stale mobile result state.');
 // The actual result renderer must work after diagnostic-only DOM nodes are removed.
 const resultElements=new Map();const element=id=>{if(['snap-note','elevation-scale'].includes(id))throw Error('Removed diagnostic node accessed');if(!resultElements.has(id))resultElements.set(id,{textContent:'',nextElementSibling:{},style:{}});return resultElements.get(id);};
 const resultContext={tr:(key,vars,language)=>trBase(key,vars,language??resultContext.lang),OSM_VALUES,result:{minutes:11,length:1000,shade:.7,ascent:20,descent:10},shortest:null,currentSun:{altitude:30},lang:'de',preference:'balanced',durationMetric,document:{body:{classList:{remove(){}}}},finishPickMode(){},effectiveWeather:()=>null,$:element,t:x=>x,renderRouteAssessment(){},renderResultPreference(){},formatWalkDuration};
-const resultCode=source.slice(source.indexOf('function showResult(){'),source.indexOf('function fitRoute(){'));vm.runInNewContext(resultCode+';showResult();',resultContext);assert.equal(element('duration').textContent,'11');assert.equal(element('duration').nextElementSibling.textContent,'Gehzeit · min');assert.equal(element('route-type').textContent,'balanced');
-resultContext.result.minutes=183;vm.runInNewContext('showResult();',resultContext);assert.equal(element('duration').textContent,'3:03');
+const resultCode=source.slice(source.indexOf('function showResult(){'),source.indexOf('function fitRoute(){'));vm.runInNewContext(resultCode+';showResult();',resultContext);assert.equal(element('duration').textContent,'11 min');assert.equal(element('duration').nextElementSibling.textContent,'Gehzeit');assert.equal(element('route-type').textContent,'balanced');
+resultContext.result.minutes=183;vm.runInNewContext('showResult();',resultContext);assert.equal(element('duration').textContent,'3 Std. 3 min');
 
 // Concise output still discloses relaxed constraints and missing profile data.
 const node=()=>({children:[],textContent:'',classList:{add(){}},append(...children){this.children.push(...children);},replaceChildren(){this.children=[];}}),assessmentBox=node();
