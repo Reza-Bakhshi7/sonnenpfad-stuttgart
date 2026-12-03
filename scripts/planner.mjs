@@ -14,8 +14,10 @@ function numericTest(value,filter){
  const low=Math.min(filter.value,filter.value2),high=Math.max(filter.value,filter.value2);return value>=low&&value<=high;
 }
 // Missing values are their own case: a filter keeps them only when `missing` is ticked.
+// Noise mapping starts at 55 dB: a section without a value is quieter, not unknown.
+export const BELOW_MAPPING={noise:54};
 export function filterMatches(p,filter){
- if(filter.type==='number'){const value=p['x_'+filter.key];return value===undefined||value===null?filter.missing:numericTest(value,filter);}
+ if(filter.type==='number'){const value=p['x_'+filter.key]??BELOW_MAPPING[filter.key];return value===undefined||value===null?filter.missing:numericTest(value,filter);}
  const code=p['c_'+filter.key];if(code===undefined||code===null)return filter.missing;
  return filter.mode==='exclude'?!filter.codes.has(code):filter.codes.has(code);
 }
@@ -28,9 +30,9 @@ export function analysisMapFilter(state){
  if(state.districts.size)parts.push(['in',['get','d'],['literal',[...state.districts]]]);
  for(const filter of state.filters){
   if(filter.type==='number'){
-   const key='x_'+filter.key,value=['get',key],low=Math.min(filter.value,filter.value2??filter.value),high=Math.max(filter.value,filter.value2??filter.value);
+   const key='x_'+filter.key,below=BELOW_MAPPING[filter.key],value=below===undefined?['get',key]:['coalesce',['get',key],below],low=Math.min(filter.value,filter.value2??filter.value),high=Math.max(filter.value,filter.value2??filter.value);
    const test=filter.op==='gt'?['>',value,filter.value]:filter.op==='lt'?['<',value,filter.value]:filter.op==='eq'?['==',value,filter.value]:['all',['>=',value,low],['<=',value,high]];
-   parts.push(['case',['has',key],test,filter.missing]);
+   parts.push(below===undefined?['case',['has',key],test,filter.missing]:test);
   }else{
    const key='c_'+filter.key,inside=['in',['get',key],['literal',[...filter.codes]]];
    parts.push(['case',['has',key],filter.mode==='exclude'?['!',inside]:inside,filter.missing]);
@@ -53,7 +55,7 @@ export function analysisSummary(features,state){
  for(const item of features){
   const p=item.properties;if(state.districts.size&&!state.districts.has(p.d))continue;areaMetres+=p.m;
   if(!analysisMatches(p,state))continue;pieces++;metres+=p.m;perDistrict.set(p.d,(perDistrict.get(p.d)||0)+1);
-  if(state.filters.some(filter=>filter.missing&&(filter.type==='number'?p['x_'+filter.key]==null:p['c_'+filter.key]==null)))missing++;
+  if(state.filters.some(filter=>filter.missing&&(filter.type==='number'?p['x_'+filter.key]==null&&BELOW_MAPPING[filter.key]===undefined:p['c_'+filter.key]==null)))missing++;
  }
  return {pieces,metres,areaMetres,share:areaMetres?metres/areaMetres:0,missing,perDistrict};
 }
@@ -149,7 +151,7 @@ function filterSummary(filter){
 let sliderTimer=0,sliderActive=false;
 function numberControls(filter,attribute){
  const [low,high,step]=FILTER_DOMAINS[filter.key]||[0,100,1],box=document.createElement('div');box.className='filter-slider';
- const counts=histogram(plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)).map(item=>item.properties['x_'+filter.key]),[low,high]),peak=Math.max(1,...counts),size=(high-low)/counts.length;
+ const counts=histogram(plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)).map(item=>item.properties['x_'+filter.key]??BELOW_MAPPING[filter.key]),[low,high]),peak=Math.max(1,...counts),size=(high-low)/counts.length;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${counts.length} 40`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',tr('distributionLabel'));
  const bars=counts.map((count,i)=>{const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');bar.setAttribute('x',i+.1);bar.setAttribute('width',.8);bar.setAttribute('height',count?Math.max(1.5,40*count/peak):0);bar.setAttribute('y',40-(count?Math.max(1.5,40*count/peak):0));svg.append(bar);return bar;});
  const paint=()=>bars.forEach((bar,i)=>bar.classList.toggle('is-hit',filterMatches({['x_'+filter.key]:low+(i+.5)*size},{...filter,missing:false})));
@@ -179,7 +181,9 @@ function renderFilterCards(){
    card.append(row,chips);
   }
   const missing=document.createElement('label');missing.className='planner-check filter-missing';missing.innerHTML='<input type="checkbox"><span></span>';missing.querySelector('input').checked=filter.missing;missing.querySelector('span').textContent=tr('filterIncludeMissing');missing.querySelector('input').onchange=event=>{filter.missing=event.target.checked;applyPlanner();};
-  if(attribute.complete)missing.hidden=true;
+  if(attribute.complete||BELOW_MAPPING[filter.key]!==undefined)missing.hidden=true;
+  const area=plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)),known=area.filter(item=>item.properties[(filter.type==='number'?'x_':'c_')+filter.key]!=null).length;
+  if(area.length&&!attribute.complete){const coverage=document.createElement('p');coverage.className='filter-coverage';coverage.textContent=BELOW_MAPPING[filter.key]!==undefined?tr('noiseBelowMapping',{share:Math.round(100*(area.length-known)/area.length)}):tr('filterCoverage',{share:Math.round(100*known/area.length)});card.append(coverage);}
   card.append(missing);holder.append(card);
  });
  const add=$('filter-add'),groups=new Map();add.replaceChildren(new Option(tr('filterAdd'),''));for(const attribute of plannerIndex.attributes){const group=FILTER_GROUPS[attribute.key]||'groupOther';if(!groups.has(group)){const element=document.createElement('optgroup');element.label=tr(group);groups.set(group,element);}groups.get(group).append(new Option(label(attribute)+(attribute.unit?` (${attribute.unit})`:''),attribute.key));}

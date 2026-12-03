@@ -80,3 +80,11 @@ console.log(`Analysis and navigation verified: test case Wangen + Hedelfingen > 
  const heat=values.us.filter(v=>v>38.8).length/values.us.length;assert(heat>0.2&&heat<0.5,'"highest heat" must not select the whole network: '+heat);
  console.log('UTCI ranges: map, slider and quick pick follow the data ('+Math.round(heat*100)+' % highest heat).');
 }
+// Noise: no value means below the 55 dB mapping threshold, never "unknown".
+{
+ const {filterMatches,analysisMapFilter}=await import('./planner.mjs');
+ const quiet={key:'noise',type:'number',op:'lt',value:60,missing:false},loud={key:'noise',type:'number',op:'gt',value:60,missing:true};
+ assert.equal(filterMatches({},quiet),true,'a section without noise value is quiet');assert.equal(filterMatches({},loud),false,'and never loud');
+ assert(JSON.stringify(analysisMapFilter({districts:new Set(),filters:[quiet]})).includes('"coalesce",["get","x_noise"],54'));
+ console.log('Noise: sections below the mapping threshold count as quiet.');
+}

@@ -222,6 +222,8 @@ const UI_TEXT={de:{
  mapCredits:'Kartenquellen',
  metresInSun:'davon {metres} m in der Sonne',
  tabThemes:'Themen',
+ filterCoverage:'Angabe vorhanden für {share} % der Abschnitte im Gebiet.',
+ noiseBelowMapping:'{share} % der Abschnitte liegen unter 55 dB (die Lärmkartierung erfasst erst ab 55 dB) und zählen hier als leise.',
  countOff:'Dieses Gerät wird nicht mehr in der Statistik gezählt.',
  countOn:'Dieses Gerät wird wieder in der Statistik gezählt.',
  routeDistance:'Strecke',
@@ -547,6 +549,8 @@ const UI_TEXT={de:{
  mapCredits:'Map credits',
  metresInSun:'{metres} m of it in the sun',
  tabThemes:'Themes',
+ filterCoverage:'Value recorded for {share} % of the sections in the area.',
+ noiseBelowMapping:'{share} % of the sections are below 55 dB (noise mapping starts at 55 dB) and count as quiet here.',
  countOff:'This device is no longer counted in the statistics.',
  countOn:'This device is counted in the statistics again.',
  routeDistance:'Distance',
@@ -1404,8 +1408,10 @@ function numericTest(value,filter){
  const low=Math.min(filter.value,filter.value2),high=Math.max(filter.value,filter.value2);return value>=low&&value<=high;
 }
 // Missing values are their own case: a filter keeps them only when `missing` is ticked.
+// Noise mapping starts at 55 dB: a section without a value is quieter, not unknown.
+const BELOW_MAPPING={noise:54};
 function filterMatches(p,filter){
- if(filter.type==='number'){const value=p['x_'+filter.key];return value===undefined||value===null?filter.missing:numericTest(value,filter);}
+ if(filter.type==='number'){const value=p['x_'+filter.key]??BELOW_MAPPING[filter.key];return value===undefined||value===null?filter.missing:numericTest(value,filter);}
  const code=p['c_'+filter.key];if(code===undefined||code===null)return filter.missing;
  return filter.mode==='exclude'?!filter.codes.has(code):filter.codes.has(code);
 }
@@ -1418,9 +1424,9 @@ function analysisMapFilter(state){
  if(state.districts.size)parts.push(['in',['get','d'],['literal',[...state.districts]]]);
  for(const filter of state.filters){
   if(filter.type==='number'){
-   const key='x_'+filter.key,value=['get',key],low=Math.min(filter.value,filter.value2??filter.value),high=Math.max(filter.value,filter.value2??filter.value);
+   const key='x_'+filter.key,below=BELOW_MAPPING[filter.key],value=below===undefined?['get',key]:['coalesce',['get',key],below],low=Math.min(filter.value,filter.value2??filter.value),high=Math.max(filter.value,filter.value2??filter.value);
    const test=filter.op==='gt'?['>',value,filter.value]:filter.op==='lt'?['<',value,filter.value]:filter.op==='eq'?['==',value,filter.value]:['all',['>=',value,low],['<=',value,high]];
-   parts.push(['case',['has',key],test,filter.missing]);
+   parts.push(below===undefined?['case',['has',key],test,filter.missing]:test);
   }else{
    const key='c_'+filter.key,inside=['in',['get',key],['literal',[...filter.codes]]];
    parts.push(['case',['has',key],filter.mode==='exclude'?['!',inside]:inside,filter.missing]);
@@ -1443,7 +1449,7 @@ function analysisSummary(features,state){
  for(const item of features){
   const p=item.properties;if(state.districts.size&&!state.districts.has(p.d))continue;areaMetres+=p.m;
   if(!analysisMatches(p,state))continue;pieces++;metres+=p.m;perDistrict.set(p.d,(perDistrict.get(p.d)||0)+1);
-  if(state.filters.some(filter=>filter.missing&&(filter.type==='number'?p['x_'+filter.key]==null:p['c_'+filter.key]==null)))missing++;
+  if(state.filters.some(filter=>filter.missing&&(filter.type==='number'?p['x_'+filter.key]==null&&BELOW_MAPPING[filter.key]===undefined:p['c_'+filter.key]==null)))missing++;
  }
  return {pieces,metres,areaMetres,share:areaMetres?metres/areaMetres:0,missing,perDistrict};
 }
@@ -1539,7 +1545,7 @@ function filterSummary(filter){
 let sliderTimer=0,sliderActive=false;
 function numberControls(filter,attribute){
  const [low,high,step]=FILTER_DOMAINS[filter.key]||[0,100,1],box=document.createElement('div');box.className='filter-slider';
- const counts=histogram(plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)).map(item=>item.properties['x_'+filter.key]),[low,high]),peak=Math.max(1,...counts),size=(high-low)/counts.length;
+ const counts=histogram(plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)).map(item=>item.properties['x_'+filter.key]??BELOW_MAPPING[filter.key]),[low,high]),peak=Math.max(1,...counts),size=(high-low)/counts.length;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${counts.length} 40`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',tr('distributionLabel'));
  const bars=counts.map((count,i)=>{const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');bar.setAttribute('x',i+.1);bar.setAttribute('width',.8);bar.setAttribute('height',count?Math.max(1.5,40*count/peak):0);bar.setAttribute('y',40-(count?Math.max(1.5,40*count/peak):0));svg.append(bar);return bar;});
  const paint=()=>bars.forEach((bar,i)=>bar.classList.toggle('is-hit',filterMatches({['x_'+filter.key]:low+(i+.5)*size},{...filter,missing:false})));
@@ -1569,7 +1575,9 @@ function renderFilterCards(){
    card.append(row,chips);
   }
   const missing=document.createElement('label');missing.className='planner-check filter-missing';missing.innerHTML='<input type="checkbox"><span></span>';missing.querySelector('input').checked=filter.missing;missing.querySelector('span').textContent=tr('filterIncludeMissing');missing.querySelector('input').onchange=event=>{filter.missing=event.target.checked;applyPlanner();};
-  if(attribute.complete)missing.hidden=true;
+  if(attribute.complete||BELOW_MAPPING[filter.key]!==undefined)missing.hidden=true;
+  const area=plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)),known=area.filter(item=>item.properties[(filter.type==='number'?'x_':'c_')+filter.key]!=null).length;
+  if(area.length&&!attribute.complete){const coverage=document.createElement('p');coverage.className='filter-coverage';coverage.textContent=BELOW_MAPPING[filter.key]!==undefined?tr('noiseBelowMapping',{share:Math.round(100*(area.length-known)/area.length)}):tr('filterCoverage',{share:Math.round(100*known/area.length)});card.append(coverage);}
   card.append(missing);holder.append(card);
  });
  const add=$('filter-add'),groups=new Map();add.replaceChildren(new Option(tr('filterAdd'),''));for(const attribute of plannerIndex.attributes){const group=FILTER_GROUPS[attribute.key]||'groupOther';if(!groups.has(group)){const element=document.createElement('optgroup');element.label=tr(group);groups.set(group,element);}groups.get(group).append(new Option(label(attribute)+(attribute.unit?` (${attribute.unit})`:''),attribute.key));}
@@ -1897,9 +1905,9 @@ const THEME_DEFS={
  surface:{de:'Oberfläche',en:'Surface',deHelp:'Qualität der Gehoberfläche: gut, mittel, schlecht oder unbekannt.',enHelp:'Walking-surface quality: good, medium, poor or unknown.',key:'su',expression:['match',['get','su'],1,'#3f9b61',2,'#d7b83f',3,'#c74646','#9aa6ad'],legend:[['#3f9b61','Gut','Good'],['#d7b83f','Mittel','Medium'],['#c74646','Schlecht','Poor'],['#9aa6ad','Unbekannt','Unknown']]},
  shadeSummer:{de:'Schatten · Sommer',en:'Shade · summer',deHelp:'Modellierter Schattenanteil einer typischen Sommersituation.',enHelp:'Modelled shade share for a typical summer situation.',key:'ss',expression:['case',['<',['get','ss'],0],'#9aa6ad',['interpolate',['linear'],['get','ss'],0,'#f4d35e',25,'#9fc8c2',60,'#4c83a3',100,'#284b73']],legend:[['#f4d35e','0 %'],['#9fc8c2','25 %'],['#4c83a3','60 %'],['#284b73','100 %']]},
  shadeWinter:{de:'Schatten · Winter',en:'Shade · winter',deHelp:'Modellierter Schattenanteil einer typischen Wintersituation.',enHelp:'Modelled shade share for a typical winter situation.',key:'sw',expression:['case',['<',['get','sw'],0],'#9aa6ad',['interpolate',['linear'],['get','sw'],0,'#f4d35e',25,'#b7cbd0',60,'#6d8ca8',100,'#3a506b']],legend:[['#f4d35e','0 %'],['#b7cbd0','25 %'],['#6d8ca8','60 %'],['#3a506b','100 %']]},
- utciSummer:{de:'UTCI · Sommer',en:'UTCI · summer',deHelp:'Gefühlte Temperatur (UTCI) an einem heißen Sommernachmittag, modelliert. Alle Wege liegen im Bereich starker Hitzebelastung (36–39 °C); die Unterschiede entstehen vor allem durch Schatten. Keine Live-Messung.',enHelp:'Felt temperature (UTCI) on a hot summer afternoon, modelled. Every path is in strong heat stress (36–39 °C); the differences come mainly from shade. Not a live measurement.',key:'us',expression:['case',['<',['get','us'],-100],'#9aa6ad',['interpolate',['linear'],['get','us'],36.3,'#f2c84b',37.3,'#ed8b3a',38.3,'#d84a38',38.9,'#8e2d3b']],legend:[['#f2c84b','36 °C'],['#ed8b3a','37 °C'],['#d84a38','38 °C'],['#8e2d3b','39 °C']]},
- utciWinter:{de:'UTCI · Winter',en:'UTCI · winter',deHelp:'Gefühlte Temperatur (UTCI) an einem kalten Wintertag, modelliert (−14 bis −5 °C); die Unterschiede entstehen vor allem durch Sonne und Wind. Keine Live-Messung.',enHelp:'Felt temperature (UTCI) on a cold winter day, modelled (−14 to −5 °C); the differences come mainly from sun and wind. Not a live measurement.',key:'uw',expression:['case',['<',['get','uw'],-100],'#9aa6ad',['interpolate',['linear'],['get','uw'],-14.3,'#315a9c',-11,'#5e91c6',-8,'#a8cbe0',-5,'#d9e7e7']],legend:[['#315a9c','−14 °C'],['#5e91c6','−11 °C'],['#a8cbe0','−8 °C'],['#d9e7e7','−5 °C']]},
- noise:{de:'Lärm',en:'Noise',deHelp:'Modellierter Lärmpegel entlang des Fußwegenetzes in dB.',enHelp:'Modelled noise level along the walking network in dB.',key:'n',expression:['case',['<',['get','n'],0],'#4f9c70',['interpolate',['linear'],['get','n'],55,'#7eb26d',60,'#d5c35b',65,'#e28b42',70,'#ce513f',78,'#7e2945']],legend:[['#4f9c70','Ruhig','Quiet'],['#d5c35b','60–65 dB'],['#e28b42','65–70 dB'],['#7e2945','> 70 dB']]},
+ utciSummer:{de:'UTCI · Sommer',en:'UTCI · summer',deHelp:'Modellierte gefühlte Temperatur (UTCI) für die Sommersituation des Fußgängeratlas. Im Modell liegen alle Wege zwischen 36 und 39 °C (starke Hitzebelastung); die Unterschiede entstehen vor allem durch Schatten. Keine Live-Messung.',enHelp:'Modelled felt temperature (UTCI) for the summer situation of the pedestrian atlas. In the model every path lies between 36 and 39 °C (strong heat stress); the differences come mainly from shade. Not a live measurement.',key:'us',expression:['case',['<',['get','us'],-100],'#9aa6ad',['interpolate',['linear'],['get','us'],36.3,'#f2c84b',37.3,'#ed8b3a',38.3,'#d84a38',38.9,'#8e2d3b']],legend:[['#f2c84b','36 °C'],['#ed8b3a','37 °C'],['#d84a38','38 °C'],['#8e2d3b','39 °C']]},
+ utciWinter:{de:'UTCI · Winter',en:'UTCI · winter',deHelp:'Modellierte gefühlte Temperatur (UTCI) für die Wintersituation des Fußgängeratlas (−14 bis −5 °C); die Unterschiede entstehen vor allem durch Sonne und Wind. Keine Live-Messung.',enHelp:'Modelled felt temperature (UTCI) for the winter situation of the pedestrian atlas (−14 to −5 °C); the differences come mainly from sun and wind. Not a live measurement.',key:'uw',expression:['case',['<',['get','uw'],-100],'#9aa6ad',['interpolate',['linear'],['get','uw'],-14.3,'#315a9c',-11,'#5e91c6',-8,'#a8cbe0',-5,'#d9e7e7']],legend:[['#315a9c','−14 °C'],['#5e91c6','−11 °C'],['#a8cbe0','−8 °C'],['#d9e7e7','−5 °C']]},
+ noise:{de:'Lärm',en:'Noise',deHelp:'Modellierter Lärmpegel in dB aus der Lärmkartierung der Stadt. Sie erfasst erst ab 55 dB; Wege ohne Wert sind leiser (grün).',enHelp:'Modelled noise level in dB from the city noise mapping. It starts at 55 dB; paths without a value are quieter (green).',key:'n',expression:['case',['<',['get','n'],0],'#4f9c70',['interpolate',['linear'],['get','n'],55,'#7eb26d',60,'#d5c35b',65,'#e28b42',70,'#ce513f',78,'#7e2945']],legend:[['#4f9c70','Ruhig','Quiet'],['#d5c35b','60–65 dB'],['#e28b42','65–70 dB'],['#7e2945','> 70 dB']]},
  wind:{de:'Wind-Exposition',en:'Wind exposure',deHelp:'Relative Windexposition des Weges; keine aktuelle Windgeschwindigkeit.',enHelp:'Relative route exposure, not current wind speed.',key:'w',expression:['case',['<',['get','w'],0],'#9aa6ad',['interpolate',['linear'],['get','w'],0,'#4f8fbd',.33,'#7ab7aa',.66,'#e3ad4c',1,'#c85a42']],legend:[['#4f8fbd','Geschützt','Sheltered'],['#7ab7aa','Moderat','Moderate'],['#e3ad4c','Exponiert','Exposed'],['#c85a42','Stark','High']]},
 };
 const defaultPlaces=[{name:'Schlossplatz, Stuttgart',p:[9.17935,48.77845]},{name:'Feuersee, Stuttgart',p:[9.1661,48.7705]}];

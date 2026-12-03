@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Fixed: the quick pick "Summer heat" (UTCI over 32 °C) matched the whole network, because every path lies between 36.3 and 38.9 °C in the model. It is now "Highest summer heat" (over 38.8 °C, about a third of the network).
-- UTCI map colours, legend and sliders now span the real model range (summer 36–39 °C, winter −14 to −5 °C) instead of 32–40 °C and −15–0 °C, so differences are visible; the help text says the values model a hot summer afternoon and a cold winter day and differ mainly by shade, sun and wind.
+- Noise: the city noise mapping starts at 55 dB, so a path without a value is quieter, not unknown. Filters treat it as quiet (in map, counts, chart and export selection) and say how many sections that are.
+- Every filter card says for how many sections in the area the value is recorded (for example path width: a small share).
+- UTCI map colours, legend and sliders now span the real model range (summer 36–39 °C, winter −14 to −5 °C) instead of 32–40 °C and −15–0 °C, so differences are visible; the help text gives the model range and says the values differ mainly by shade, sun and wind.
 
 ## 0.25.1 — 3 December 2026
 
