@@ -91,3 +91,21 @@ assert(liteCss.includes('.is-navigating .phone-menu,.is-navigating .phone-menu-p
 console.log('Phone menu hidden while navigating.');
 assert(fs.readFileSync(new URL('./guide.mjs',import.meta.url),'utf8').includes('Am Handy gibt es nur die Routenplanung.'),'phone guide must point to the computer');
 console.log('Phone guide: routing only, computer for the rest.');
+// Search: one entry per place, typed street must match the house number, platforms out, Stuttgart first.
+{
+ const code=liteSource.slice(liteSource.indexOf('function searchNorm('),liteSource.indexOf('function placeLabel('));const c={};vm.runInNewContext(code,c);
+ const pt=(name,props)=>({type:'Feature',geometry:{type:'Point',coordinates:[9.18,48.78]},properties:{name,city:'Stuttgart',...props}});
+ const hbf=c.refineSearchResults([pt('Hauptbahnhof',{type:'locality',district:'Stuttgart-Mitte'}),pt('Hauptbahnhof (Arnulf-Klett-Platz)',{osm_value:'halt',district:'Stuttgart-Mitte'}),pt('Hauptbahnhof (Arnulf-Klett-Platz)',{osm_value:'tram_stop',district:'Stuttgart-Mitte'}),pt('Hauptbahnhof / Arnulf-Klett-Platz',{osm_value:'bus_stop',district:'Stuttgart-Mitte'})],'Hauptbahnhof');
+ assert.equal(hbf.length,1,'one Hauptbahnhof entry');assert.equal(hbf[0].properties.osm_value,'halt');
+ const house=c.refineSearchResults([pt('Verein',{street:'Kühornweg',housenumber:'10'}),pt(undefined,{street:'Rosensteinstraße',housenumber:'31',type:'house'}),pt('Teeladen',{street:'Eberhardstraße',housenumber:'31'})],'Rosensteinstr. 31');
+ assert.equal(JSON.stringify(house.map(f=>f.properties.street)),'["Rosensteinstraße"]');
+ const street=c.refineSearchResults([pt('Tübinger Straße',{type:'street',district:'Stuttgart-Mitte'}),pt('Tübinger Straße',{type:'street',district:'Stuttgart-Mitte'}),pt('Verein',{street:'Hafenbahnstraße',housenumber:'15'})],'Tübinger Straße 15');
+ assert.equal(street.length,1);assert.equal(street[0].properties.name,'Tübinger Straße');
+ const towns=c.refineSearchResults([pt('Rosensteinstraße',{type:'street',city:'Leinfelden-Echterdingen'}),pt('Rosensteinstraße',{type:'street',district:'Stuttgart-Nord'})],'Rosensteinstraße');
+ assert.equal(towns[0].properties.city,'Stuttgart');
+ const shops=c.refineSearchResults([pt('Shop',{street:'Tübinger Straße',housenumber:'15',postcode:'70178'}),pt(undefined,{street:'Tübinger Straße',housenumber:'15',postcode:'70178'}),pt('Office',{street:'Tübinger Straße',housenumber:'15',postcode:'70178'})],'Tübinger Straße 15');
+ assert.equal(shops.length,1);assert.equal(shops[0].properties.name,undefined,'the plain address wins over businesses in the house');
+ const lake=c.refineSearchResults([pt('Johanneskirche',{street:'Gutenbergstraße',housenumber:'11'}),pt('Feuersee',{type:'locality',district:'Stuttgart-West'})],'Feuersee');
+ assert.equal(lake[0].properties.name,'Feuersee','exact name before businesses nearby');
+ console.log('Search: duplicates merged, house numbers matched to the typed street, Stuttgart first.');
+}

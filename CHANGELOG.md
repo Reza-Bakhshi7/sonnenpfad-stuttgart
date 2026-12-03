@@ -4,6 +4,8 @@
 
 - Route card (computer): walking time and distance with their units ("25 min", "1.26 km"), no arrow line for climb and descent (the elevation profile shows it), no extra "metres in the sun" line, no "calculated on the server" note.
 - Route card: units in smaller type and a wider time column, so long values such as "1 h 21 min" and "3.95 km" no longer run into each other.
+- Search: one entry per place (no more six "Hauptbahnhof" entries for platforms and entrances), a house number only matches the typed street, Stuttgart before neighbouring towns; if OpenStreetMap lacks the house number, the street itself is offered. Still Photon (OpenStreetMap, free, no key). A plain address reads "Tübinger Straße 15".
+- Fixed: after choosing a stop, the field showed "Haltestelle ·" in front of the address.
 - Statistics: a device can opt out with sonnenpfad-stuttgart.de/?zaehlen=aus (undo: ?zaehlen=an), for example the operator's own phone and laptop. Privacy page explains it.
 
 ## 0.25.0 — 3 December 2026
