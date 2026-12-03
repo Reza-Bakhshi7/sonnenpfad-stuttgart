@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Phones: "How it works" describes the phone app only (destination, profile, route, go) and says that Explore, filters, district analysis, places, 3D, time choice and the elevation profile are on the computer.
+
 ## 0.24.0 — 1 December 2026
 
 A lean phone version: routing only, for now, with little text. The computer keeps every function.

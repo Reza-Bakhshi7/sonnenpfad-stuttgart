@@ -22,6 +22,34 @@ export function guideContent(lang) {
   ['icon-blind', 'vision', de ? 'Blind oder sehbehindert' : 'Blind or low vision'], ['icon-stroller', 'stroller', de ? 'Kinderwagen' : 'Pushchair'],
   ['icon-settings', 'custom', de ? 'Eigene Einstellungen' : 'Custom settings']].map(([cls, k, name]) => [cls, name, (profileDescriptions[lang] || profileDescriptions.de)[k] || ''])
 
+ // Phones have the lean routing app only: a short guide for it, and a pointer to the computer for everything else.
+ if (typeof innerWidth === 'number' && innerWidth <= 800) {
+  const pane = el('div', 'guide-pane');
+  pane.append(steps([
+   [de ? 'Ziel eingeben' : 'Enter the destination',
+    de ? 'Tippe in {b} „Wohin?“ einen Ort oder eine Adresse und wähle einen Vorschlag. Start ist dein Standort (der Browser fragt einmal um Erlaubnis). Du kannst in {a} auch selbst einen Start eintippen. Mit {pick} neben dem Feld schiebst du die Karte unter das Kreuz und bestätigst mit {ok}.'
+       : 'Type a place or address into {b} “Where to?” and pick a suggestion. The start is your location (the browser asks once for permission). You can also type a start into {a}. With {pick} next to the field, move the map under the cross and confirm with {ok}.',
+    { a: K.point(false), b: K.point(true), pick: K.text('⌖'), ok: K.text('✓') }],
+   [de ? 'Für wen?' : 'For whom?', de ? 'Wähle dein Profil in der Liste. Die App merkt es sich für das nächste Mal:' : 'Choose your profile from the list. The app remembers it for next time:', {}],
+  ]));
+  pane.querySelector('.guide-steps').lastElementChild.append(list(profiles.filter(([cls]) => cls !== 'icon-settings').map(([cls, name, text]) => ['{icon} ' + name + ': ' + text, { icon: K.glyph(cls) }])));
+  pane.querySelector('.guide-steps').append(...steps([
+   [de ? 'Route lesen' : 'Read the route',
+    de ? 'Die Route erscheint sofort, berechnet für jetzt. Du siehst Gehzeit und Entfernung. Die Route ist {blue} blau, {orange} orange Stücke passen nicht zu deinem Profil – tippe darauf, dann siehst du den Grund. Scheint die Sonne, kannst du in der Routenkarte zwischen Direkt, Schatten und Sonne wechseln.'
+       : 'The route appears at once, calculated for now. You see walking time and distance. The route is {blue} blue, {orange} orange pieces do not fit your profile – tap one to see why. While the sun is up, you can switch between Direct, Shade and Sun in the route card.',
+    { blue: K.chip('#1a73e8'), orange: K.chip('#f28c28') }],
+   [de ? 'Losgehen' : 'Start walking',
+    de ? '{go} startet die Navigation; dafür braucht die App deinen Standort. Mit {edit} änderst du Start oder Ziel, „Route als Link teilen“ schickt die Route weiter.'
+       : '{go} starts navigation; it needs your location. {edit} changes start or destination, “Share route link” sends the route on.',
+    { go: K.text(de ? '▶ Los' : '▶ Go'), edit: K.text('✎') }],
+  ]).children);
+  const more = el('p', 'guide-desktop-note', de
+   ? 'Am Handy gibt es nur die Routenplanung. Alle Funktionen – Entdecken mit Kartenthemen, Filtern und Analyse der Stadtbezirke, Orte wie Aufzüge und Bänke, die Stadt in 3D, Uhrzeit und Datum, Höhenprofil – findest du auf sonnenpfad-stuttgart.de am Computer.'
+   : 'On a phone you get route planning only. All functions – Explore with map themes, filters and district analysis, places such as lifts and benches, the city in 3D, time and date, elevation profile – are on sonnenpfad-stuttgart.de on a computer.');
+  const intro = el('p', 'guide-intro', de ? 'Sonnenpfad findet Fußwege in ganz Stuttgart: mit mehr Schatten, mehr Sonne oder passend zu deinen Bedürfnissen. So geht’s:' : 'Sonnenpfad finds walking routes across Stuttgart: with more shade, more sun or suited to your needs. Here is how:');
+  const fragment = document.createDocumentFragment(); fragment.append(intro, pane, more); return fragment;
+ }
+
  const route = el('div', 'guide-pane');
  route.append(steps([
   [de ? 'Start und Ziel wählen' : 'Choose start and destination',

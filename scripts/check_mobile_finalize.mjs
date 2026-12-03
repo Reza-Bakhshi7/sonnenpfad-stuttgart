@@ -89,3 +89,5 @@ assert.equal(kindContext.placeKind({properties:{osm_key:'highway',osm_value:'bus
 console.log('Phone lite: routing only, camera kept on recalculation, place kinds in search.');
 assert(liteCss.includes('.is-navigating .phone-menu,.is-navigating .phone-menu-panel{display:none!important}'),'phone menu covers the navigation banner');
 console.log('Phone menu hidden while navigating.');
+assert(fs.readFileSync(new URL('./guide.mjs',import.meta.url),'utf8').includes('Am Handy gibt es nur die Routenplanung.'),'phone guide must point to the computer');
+console.log('Phone guide: routing only, computer for the rest.');

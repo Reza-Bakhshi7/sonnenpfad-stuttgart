@@ -434,3 +434,4 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 @media(min-width:801px){.phone-menu,.phone-menu-panel{display:none!important}}
 /* While navigating, the banner owns the top of the screen. */
 .is-navigating .phone-menu,.is-navigating .phone-menu-panel{display:none!important}
+.guide-desktop-note{margin:16px 0 0;padding:12px 14px;border-radius:10px;background:#eef3f6;color:#143959;font-size:14px;line-height:1.45}
