@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.25.4 — 3 December 2026
+
+Shade and sun routes work under clouds and in winter.
 
 - Fixed: under clouds (and in winter, when direct sunlight is weak) "Shade" and "Sun" gave the same route as "Direct", because the weather scaled the preference down to almost nothing. An explicit choice now follows the sun position in full; the shade share stays visible whenever the sun is up.
+- Routing server: the request limit was raised from 2 to 5 per second (bursts of 20), so switching quickly between Direct, Shade and Sun no longer falls back to the slower browser routing.
 
 ## 0.25.3 — 3 December 2026
 
