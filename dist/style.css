@@ -468,3 +468,7 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 .theme-option{gap:8px;font-size:12px}
 /* Computer: the elevation profile shows the climb; no arrow line above it. */
 #elevation{display:none}
+/* Route figures: words may wrap, units are smaller. */
+.metrics strong{white-space:normal!important;overflow-wrap:normal}
+.metrics strong small{font-size:.62em;font-weight:700;letter-spacing:0;color:#40566a}
+.metrics{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) minmax(0,.8fr)!important}

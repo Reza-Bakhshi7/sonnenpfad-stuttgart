@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Route card (computer): walking time and distance with their units ("25 min", "1.26 km"), no arrow line for climb and descent (the elevation profile shows it), no extra "metres in the sun" line, no "calculated on the server" note.
+- Route card: units in smaller type and a wider time column, so long values such as "1 h 21 min" and "3.95 km" no longer run into each other.
 - Statistics: a device can opt out with sonnenpfad-stuttgart.de/?zaehlen=aus (undo: ?zaehlen=an), for example the operator's own phone and laptop. Privacy page explains it.
 
 ## 0.25.0 — 3 December 2026
