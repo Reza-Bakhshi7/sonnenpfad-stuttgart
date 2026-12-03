@@ -3,7 +3,7 @@ import {tr} from './i18n.mjs';
 // export, on the thesis working network (dist/city/planner, scripts/export_planner_data.py).
 export const PLANNER_SLOPE_MAX=30;
 // Defaults for a newly added numeric filter (the planner changes them freely).
-const NUMERIC_DEFAULTS={slope:5,shadeSummer:20,shadeWinter:20,utciSummer:32,utciWinter:-5,noise:65,wind:.5,width:1.5,length:50};
+const NUMERIC_DEFAULTS={slope:5,shadeSummer:20,shadeWinter:20,utciSummer:38.5,utciWinter:-10,noise:65,wind:.5,width:1.5,length:50};
 
 // ---- Pure model: shared by the map expression, the counts and the tests --------------------------
 export function analysisActive(state){return state.districts.size>0||state.filters.length>0;}
@@ -39,7 +39,7 @@ export function analysisMapFilter(state){
  return parts;
 }
 // Fixed value ranges for the sliders (outliers sit in the end bins).
-export const FILTER_DOMAINS={slope:[0,20,.5],shadeSummer:[0,100,1],shadeWinter:[0,100,1],utciSummer:[15,45,.5],utciWinter:[-20,15,.5],noise:[35,85,1],wind:[0,1,.01],width:[0,8,.1],length:[0,300,5]};
+export const FILTER_DOMAINS={slope:[0,20,.5],shadeSummer:[0,100,1],shadeWinter:[0,100,1],utciSummer:[36,39,.1],utciWinter:[-15,-4.5,.1],noise:[35,85,1],wind:[0,1,.01],width:[0,8,.1],length:[0,300,5]};
 export function histogram(values,[low,high],bins=24){const counts=new Array(bins).fill(0),size=(high-low)/bins;for(const value of values){if(value==null||!Number.isFinite(value))continue;counts[Math.min(bins-1,Math.max(0,Math.floor((value-low)/size)))]++;}return counts;}
 // Sections grouped by OSM way and district (names like "Fußweg" are generic, so the name alone would merge kilometres of paths); sorted by the first number filter (steepest first for "greater than"), else by length.
 export function analysisHits(features,state,limit=10){
@@ -134,7 +134,7 @@ const OPERATORS=['gt','lt','eq','between'],SLIDER_OPERATORS=['gt','lt','between'
 // Filter menu groups; attributes not listed here land in "Other".
 const FILTER_GROUPS={slope:'groupTerrain',width:'groupTerrain',length:'groupTerrain',shadeSummer:'groupClimate',shadeWinter:'groupClimate',utciSummer:'groupClimate',utciWinter:'groupClimate',noise:'groupClimate',wind:'groupClimate',surfaceQuality:'groupSurface',surface:'groupSurface',smoothness:'groupSurface',wheelchair:'groupAccess',stairs:'groupAccess',ramp:'groupAccess',handrail:'groupAccess',tactile:'groupAccess',lit:'groupAccess',way:'groupWay',access:'groupWay',bridge:'groupWay',tunnel:'groupWay'};
 // One tap answers a common question; it replaces the current filters, the district choice stays. Gradient keeps sections without a value (grey), as in addFilter.
-const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:32,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
+const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:38.8,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
 function renderFilterPresets(){const box=$('filter-presets');if(!box||!plannerIndex)return;box.setAttribute('aria-label',tr('presetsLabel'));box.replaceChildren(...FILTER_PRESETS.filter(([,filters])=>filters.every(f=>plannerIndex.attributes.some(a=>a.key===f.key))).map(([key,filters])=>{const button=document.createElement('button');button.type='button';button.textContent=tr(key);button.onclick=()=>{plannerState.filters=filters.map(f=>({...f,codes:f.codes?new Set(f.codes):undefined}));for(const f of filters)track('filter',f.key);applyPlanner();};return button;}));}
 function filterSummary(filter){
  const attribute=plannerIndex?.attributes.find(a=>a.key===filter.key);if(!attribute)return '';

@@ -69,3 +69,14 @@ console.log(`Analysis and navigation verified: test case Wangen + Hedelfingen > 
  assert.deepEqual(hits.map(h=>[h.name,h.metres,h.value]),[['A',70,12],['A',30,9],['B',200,7]]);
  console.log('Sidebar analysis: histogram and notable sections verified.');
 }
+// Data honesty: map colours, slider range and quick pick follow the real UTCI range (36.3–38.9 °C summer, −14.3 to −5 °C winter).
+{
+ const {FILTER_DOMAINS}=await import('./planner.mjs');
+ const values={us:[],uw:[]};
+ for(const district of index.districts){const data=JSON.parse(fs.readFileSync('dist/city/planner/'+district.file,'utf8'));for(const v of data.n.utciSummer||[])if(v!=null)values.us.push(v);for(const v of data.n.utciWinter||[])if(v!=null)values.uw.push(v);}
+ const [sLow,sHigh]=FILTER_DOMAINS.utciSummer,[wLow,wHigh]=FILTER_DOMAINS.utciWinter,min=a=>a.reduce((m,v)=>Math.min(m,v),Infinity),max=a=>a.reduce((m,v)=>Math.max(m,v),-Infinity);
+ assert(min(values.us)>=sLow&&max(values.us)<=sHigh&&sHigh-sLow<=4,'summer UTCI slider must span the data, not 15–45 °C');
+ assert(min(values.uw)>=wLow&&max(values.uw)<=wHigh,'winter UTCI slider must span the data');
+ const heat=values.us.filter(v=>v>38.8).length/values.us.length;assert(heat>0.2&&heat<0.5,'"highest heat" must not select the whole network: '+heat);
+ console.log('UTCI ranges: map, slider and quick pick follow the data ('+Math.round(heat*100)+' % highest heat).');
+}

@@ -250,7 +250,7 @@ const UI_TEXT={de:{
  placePark:'Park',
  presetsLabel:'Schnellauswahl',
  presetSteep:'Steil (über 6 %)',
- presetHeat:'Hitze im Sommer',
+ presetHeat:'Höchste Hitze im Sommer',
  presetSunny:'Kaum Schatten im Sommer',
  presetDark:'Unbeleuchtet',
  presetPoorSurface:'Schlechte Oberfläche',
@@ -575,7 +575,7 @@ const UI_TEXT={de:{
  placePark:'Park',
  presetsLabel:'Quick picks',
  presetSteep:'Steep (over 6 %)',
- presetHeat:'Summer heat',
+ presetHeat:'Highest summer heat',
  presetSunny:'Little summer shade',
  presetDark:'Unlit',
  presetPoorSurface:'Poor surface',
@@ -1393,7 +1393,7 @@ function guideContent(lang) {
 // export, on the thesis working network (dist/city/planner, scripts/export_planner_data.py).
 const PLANNER_SLOPE_MAX=30;
 // Defaults for a newly added numeric filter (the planner changes them freely).
-const NUMERIC_DEFAULTS={slope:5,shadeSummer:20,shadeWinter:20,utciSummer:32,utciWinter:-5,noise:65,wind:.5,width:1.5,length:50};
+const NUMERIC_DEFAULTS={slope:5,shadeSummer:20,shadeWinter:20,utciSummer:38.5,utciWinter:-10,noise:65,wind:.5,width:1.5,length:50};
 
 // ---- Pure model: shared by the map expression, the counts and the tests --------------------------
 function analysisActive(state){return state.districts.size>0||state.filters.length>0;}
@@ -1429,7 +1429,7 @@ function analysisMapFilter(state){
  return parts;
 }
 // Fixed value ranges for the sliders (outliers sit in the end bins).
-const FILTER_DOMAINS={slope:[0,20,.5],shadeSummer:[0,100,1],shadeWinter:[0,100,1],utciSummer:[15,45,.5],utciWinter:[-20,15,.5],noise:[35,85,1],wind:[0,1,.01],width:[0,8,.1],length:[0,300,5]};
+const FILTER_DOMAINS={slope:[0,20,.5],shadeSummer:[0,100,1],shadeWinter:[0,100,1],utciSummer:[36,39,.1],utciWinter:[-15,-4.5,.1],noise:[35,85,1],wind:[0,1,.01],width:[0,8,.1],length:[0,300,5]};
 function histogram(values,[low,high],bins=24){const counts=new Array(bins).fill(0),size=(high-low)/bins;for(const value of values){if(value==null||!Number.isFinite(value))continue;counts[Math.min(bins-1,Math.max(0,Math.floor((value-low)/size)))]++;}return counts;}
 // Sections grouped by OSM way and district (names like "Fußweg" are generic, so the name alone would merge kilometres of paths); sorted by the first number filter (steepest first for "greater than"), else by length.
 function analysisHits(features,state,limit=10){
@@ -1524,7 +1524,7 @@ const OPERATORS=['gt','lt','eq','between'],SLIDER_OPERATORS=['gt','lt','between'
 // Filter menu groups; attributes not listed here land in "Other".
 const FILTER_GROUPS={slope:'groupTerrain',width:'groupTerrain',length:'groupTerrain',shadeSummer:'groupClimate',shadeWinter:'groupClimate',utciSummer:'groupClimate',utciWinter:'groupClimate',noise:'groupClimate',wind:'groupClimate',surfaceQuality:'groupSurface',surface:'groupSurface',smoothness:'groupSurface',wheelchair:'groupAccess',stairs:'groupAccess',ramp:'groupAccess',handrail:'groupAccess',tactile:'groupAccess',lit:'groupAccess',way:'groupWay',access:'groupWay',bridge:'groupWay',tunnel:'groupWay'};
 // One tap answers a common question; it replaces the current filters, the district choice stays. Gradient keeps sections without a value (grey), as in addFilter.
-const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:32,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
+const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:38.8,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
 function renderFilterPresets(){const box=$('filter-presets');if(!box||!plannerIndex)return;box.setAttribute('aria-label',tr('presetsLabel'));box.replaceChildren(...FILTER_PRESETS.filter(([,filters])=>filters.every(f=>plannerIndex.attributes.some(a=>a.key===f.key))).map(([key,filters])=>{const button=document.createElement('button');button.type='button';button.textContent=tr(key);button.onclick=()=>{plannerState.filters=filters.map(f=>({...f,codes:f.codes?new Set(f.codes):undefined}));for(const f of filters)track('filter',f.key);applyPlanner();};return button;}));}
 function filterSummary(filter){
  const attribute=plannerIndex?.attributes.find(a=>a.key===filter.key);if(!attribute)return '';
@@ -1897,8 +1897,8 @@ const THEME_DEFS={
  surface:{de:'Oberfläche',en:'Surface',deHelp:'Qualität der Gehoberfläche: gut, mittel, schlecht oder unbekannt.',enHelp:'Walking-surface quality: good, medium, poor or unknown.',key:'su',expression:['match',['get','su'],1,'#3f9b61',2,'#d7b83f',3,'#c74646','#9aa6ad'],legend:[['#3f9b61','Gut','Good'],['#d7b83f','Mittel','Medium'],['#c74646','Schlecht','Poor'],['#9aa6ad','Unbekannt','Unknown']]},
  shadeSummer:{de:'Schatten · Sommer',en:'Shade · summer',deHelp:'Modellierter Schattenanteil einer typischen Sommersituation.',enHelp:'Modelled shade share for a typical summer situation.',key:'ss',expression:['case',['<',['get','ss'],0],'#9aa6ad',['interpolate',['linear'],['get','ss'],0,'#f4d35e',25,'#9fc8c2',60,'#4c83a3',100,'#284b73']],legend:[['#f4d35e','0 %'],['#9fc8c2','25 %'],['#4c83a3','60 %'],['#284b73','100 %']]},
  shadeWinter:{de:'Schatten · Winter',en:'Shade · winter',deHelp:'Modellierter Schattenanteil einer typischen Wintersituation.',enHelp:'Modelled shade share for a typical winter situation.',key:'sw',expression:['case',['<',['get','sw'],0],'#9aa6ad',['interpolate',['linear'],['get','sw'],0,'#f4d35e',25,'#b7cbd0',60,'#6d8ca8',100,'#3a506b']],legend:[['#f4d35e','0 %'],['#b7cbd0','25 %'],['#6d8ca8','60 %'],['#3a506b','100 %']]},
- utciSummer:{de:'UTCI · Sommer',en:'UTCI · summer',deHelp:'Modellierte gefühlte Wärmebelastung im Sommer, keine Live-Messung.',enHelp:'Modelled summer heat stress, not a live measurement.',key:'us',expression:['case',['<',['get','us'],-100],'#9aa6ad',['interpolate',['linear'],['get','us'],32,'#f2c84b',36,'#ed8b3a',38,'#d84a38',40,'#8e2d3b']],legend:[['#f2c84b','32 °C'],['#ed8b3a','36 °C'],['#d84a38','38 °C'],['#8e2d3b','40 °C']]},
- utciWinter:{de:'UTCI · Winter',en:'UTCI · winter',deHelp:'Modellierte gefühlte Kältebelastung im Winter, keine Live-Messung.',enHelp:'Modelled winter cold stress, not a live measurement.',key:'uw',expression:['case',['<',['get','uw'],-100],'#9aa6ad',['interpolate',['linear'],['get','uw'],-15,'#315a9c',-10,'#5e91c6',-5,'#a8cbe0',0,'#d9e7e7']],legend:[['#315a9c','−15 °C'],['#5e91c6','−10 °C'],['#a8cbe0','−5 °C'],['#d9e7e7','0 °C']]},
+ utciSummer:{de:'UTCI · Sommer',en:'UTCI · summer',deHelp:'Gefühlte Temperatur (UTCI) an einem heißen Sommernachmittag, modelliert. Alle Wege liegen im Bereich starker Hitzebelastung (36–39 °C); die Unterschiede entstehen vor allem durch Schatten. Keine Live-Messung.',enHelp:'Felt temperature (UTCI) on a hot summer afternoon, modelled. Every path is in strong heat stress (36–39 °C); the differences come mainly from shade. Not a live measurement.',key:'us',expression:['case',['<',['get','us'],-100],'#9aa6ad',['interpolate',['linear'],['get','us'],36.3,'#f2c84b',37.3,'#ed8b3a',38.3,'#d84a38',38.9,'#8e2d3b']],legend:[['#f2c84b','36 °C'],['#ed8b3a','37 °C'],['#d84a38','38 °C'],['#8e2d3b','39 °C']]},
+ utciWinter:{de:'UTCI · Winter',en:'UTCI · winter',deHelp:'Gefühlte Temperatur (UTCI) an einem kalten Wintertag, modelliert (−14 bis −5 °C); die Unterschiede entstehen vor allem durch Sonne und Wind. Keine Live-Messung.',enHelp:'Felt temperature (UTCI) on a cold winter day, modelled (−14 to −5 °C); the differences come mainly from sun and wind. Not a live measurement.',key:'uw',expression:['case',['<',['get','uw'],-100],'#9aa6ad',['interpolate',['linear'],['get','uw'],-14.3,'#315a9c',-11,'#5e91c6',-8,'#a8cbe0',-5,'#d9e7e7']],legend:[['#315a9c','−14 °C'],['#5e91c6','−11 °C'],['#a8cbe0','−8 °C'],['#d9e7e7','−5 °C']]},
  noise:{de:'Lärm',en:'Noise',deHelp:'Modellierter Lärmpegel entlang des Fußwegenetzes in dB.',enHelp:'Modelled noise level along the walking network in dB.',key:'n',expression:['case',['<',['get','n'],0],'#4f9c70',['interpolate',['linear'],['get','n'],55,'#7eb26d',60,'#d5c35b',65,'#e28b42',70,'#ce513f',78,'#7e2945']],legend:[['#4f9c70','Ruhig','Quiet'],['#d5c35b','60–65 dB'],['#e28b42','65–70 dB'],['#7e2945','> 70 dB']]},
  wind:{de:'Wind-Exposition',en:'Wind exposure',deHelp:'Relative Windexposition des Weges; keine aktuelle Windgeschwindigkeit.',enHelp:'Relative route exposure, not current wind speed.',key:'w',expression:['case',['<',['get','w'],0],'#9aa6ad',['interpolate',['linear'],['get','w'],0,'#4f8fbd',.33,'#7ab7aa',.66,'#e3ad4c',1,'#c85a42']],legend:[['#4f8fbd','Geschützt','Sheltered'],['#7ab7aa','Moderat','Moderate'],['#e3ad4c','Exponiert','Exposed'],['#c85a42','Stark','High']]},
 };
