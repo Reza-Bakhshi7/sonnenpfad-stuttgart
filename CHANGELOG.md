@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.25.3 — 3 December 2026
+
+Shade validation tool for field checks.
 
 - Shade validation: `?validierung=1` opens a small survey panel (sun, half shade, shade); each tap stores time, position and GPS accuracy on the phone, without showing the model, and exports a CSV. `scripts/shade-validation.mjs` compares the observations with the app's shadow model at the same place and time and reports agreement and Cohen's kappa. Method in docs/shade-validation.md.
 
