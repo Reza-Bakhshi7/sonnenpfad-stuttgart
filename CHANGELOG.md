@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.25.2 — 3 December 2026
+
+Model values shown as they are: UTCI ranges, quiet noise sections, data coverage per filter.
 
 - Fixed: the quick pick "Summer heat" (UTCI over 32 °C) matched the whole network, because every path lies between 36.3 and 38.9 °C in the model. It is now "Highest summer heat" (over 38.8 °C, about a third of the network).
 - Noise: the city noise mapping starts at 55 dB, so a path without a value is quieter, not unknown. Filters treat it as quiet (in map, counts, chart and export selection) and say how many sections that are.
