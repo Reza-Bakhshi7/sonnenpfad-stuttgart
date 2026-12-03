@@ -59,3 +59,13 @@ const coords=[[0,0],[0,50],[0,100],[50,100],[100,100]],maneuvers=routeManeuvers(
 assert.deepEqual(maneuvers.map(m=>m.kind),['right','arrive']);assert.equal(maneuvers[0].at,100);
 const place=locateOnRoute(routeMeasure(coords),[60,108]);assert.equal(Math.round(place.along),160);assert.equal(Math.round(place.distance),8);
 console.log(`Analysis and navigation verified: test case Wangen + Hedelfingen > 5 % = ${summary.pieces} sections (${summary.missing} without value, ${(summary.share*100).toFixed(1)} % of the network); combined Nord + Mitte query = ${combinedSummary.pieces} sections, ${(combinedSummary.metres/1000).toFixed(2)} km; map filter identical to counts; export rows and directions checked.`);
+// Sidebar analysis: histogram bins clamp outliers; notable sections are grouped, sorted by value and skip scraps under 10 m.
+{
+ const {histogram,analysisHits}=await import('./planner.mjs');
+ assert.deepEqual(histogram([0,4.9,5,99,-3,null],[0,20],4),[3,1,0,1]);
+ const line=(nm,a,d,m,slope)=>({type:'Feature',geometry:{type:'LineString',coordinates:[[9,48],[9.001,48]]},properties:{nm,a,d,dn:'D'+d,m,x_slope:slope}});
+ const state={districts:new Set(),filters:[{key:'slope',type:'number',op:'gt',value:6,missing:false}]};
+ const hits=analysisHits([line('A','1',1,40,8),line('A','1',1,30,12),line('A','9',1,30,9),line('B','3',1,200,7),line('C','4',1,4,40),line('D','5',1,500,3)],state);
+ assert.deepEqual(hits.map(h=>[h.name,h.metres,h.value]),[['A',70,12],['A',30,9],['B',200,7]]);
+ console.log('Sidebar analysis: histogram and notable sections verified.');
+}

@@ -67,7 +67,7 @@ assert(appSource.includes('function renderResultPreference(shadeActive)')&&phone
 console.log('Phase 3 result: direct-route comparison and way-of-walking switch.');
 // Phase 4: grouped filter menu, quick-pick presets (gradient keeps the grey no-value group), explore panel as a phone bottom sheet.
 const plannerSource=fs.readFileSync(new URL('./planner.mjs',import.meta.url),'utf8');
-assert(plannerSource.includes("['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true}]]"),'steep preset must keep sections without a value');
+assert(plannerSource.includes("['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]]"),'steep preset must keep sections without a value');
 assert(plannerSource.includes("document.createElement('optgroup')")&&plannerSource.includes('FILTER_GROUPS'),'filter menu not grouped');
 assert(phoneCss.includes('.layers-panel{top:auto!important;left:0!important;right:0!important'),'explore panel not a bottom sheet on phones');
 assert(!phoneCss.includes('body[data-mobile-step="1"]:not(.has-route) #mobile-dock'),'time bar rule must not hide the explore time bar');

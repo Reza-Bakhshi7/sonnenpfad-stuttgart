@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Explore (computer) moved from a floating window on the map into the left panel, with three tabs: Themes, Places, Analysis.
+- Analysis: number filters have a slider and a small bar chart of the values in the chosen area (blue = matched); dragging updates map and figures at once.
+- Analysis: non-matching paths stay visible in grey instead of disappearing.
+- Analysis: "Most notable sections" lists up to ten matching paths (steepest first for "greater than"); a click zooms to the path and highlights it.
+- Analysis: "Copy link to this analysis" button; the quick pick "Steep (over 6 %)" leaves out stairs, as the earlier gradient analysis did.
+- "How it works" describes the new Explore tabs.
 - Phones: "How it works" describes the phone app only (destination, profile, route, go) and says that Explore, filters, district analysis, places, 3D, time choice and the elevation profile are on the computer.
 
 ## 0.24.0 — 1 December 2026

@@ -38,6 +38,16 @@ export function analysisMapFilter(state){
  }
  return parts;
 }
+// Fixed value ranges for the sliders (outliers sit in the end bins).
+export const FILTER_DOMAINS={slope:[0,20,.5],shadeSummer:[0,100,1],shadeWinter:[0,100,1],utciSummer:[15,45,.5],utciWinter:[-20,15,.5],noise:[35,85,1],wind:[0,1,.01],width:[0,8,.1],length:[0,300,5]};
+export function histogram(values,[low,high],bins=24){const counts=new Array(bins).fill(0),size=(high-low)/bins;for(const value of values){if(value==null||!Number.isFinite(value))continue;counts[Math.min(bins-1,Math.max(0,Math.floor((value-low)/size)))]++;}return counts;}
+// Sections grouped by OSM way and district (names like "Fußweg" are generic, so the name alone would merge kilometres of paths); sorted by the first number filter (steepest first for "greater than"), else by length.
+export function analysisHits(features,state,limit=10){
+ const numeric=state.filters.find(f=>f.type==='number'),key=numeric?'x_'+numeric.key:null,groups=new Map();
+ for(const item of features){const p=item.properties;if(!analysisMatches(p,state))continue;const id=p.a+'|'+p.d;let g=groups.get(id);if(!g)groups.set(id,g={name:p.nm||'',district:p.dn,metres:0,value:null,features:[]});g.metres+=p.m;g.features.push(item);const v=key?p[key]:null;if(v!=null&&(g.value==null||(numeric.op==='lt'?v<g.value:v>g.value)))g.value=v;}
+ const sign=numeric?.op==='lt'?1:-1;
+ return [...groups.values()].filter(g=>g.metres>=10).sort((a,b)=>key&&a.value!=null&&b.value!=null&&a.value!==b.value?sign*(a.value-b.value):b.metres-a.metres).slice(0,limit);
+}
 export function analysisSummary(features,state){
  const perDistrict=new Map();let pieces=0,metres=0,areaMetres=0,missing=0;
  for(const item of features){
@@ -107,6 +117,8 @@ function installPlannerLayers(index){
  const labels=fc(index.districts.map(d=>feature('Point',d.label,{id:d.id,name:d.name})));
  map.addSource('districts',{type:'geojson',data:index.boundaries,promoteId:'id'});map.addSource('district-labels',{type:'geojson',data:labels});map.addSource('planner',{type:'geojson',data:fc([])});
  map.addLayer({id:'district-dim',type:'fill',source:'districts',layout:{visibility:'none'},paint:{'fill-color':'#edf1f2','fill-opacity':.55}},'route-halo');
+ map.addLayer({id:'planner-context',type:'line',source:'planner',layout:{'line-cap':'round','line-join':'round',visibility:'none'},paint:{'line-color':'#8d9aa3','line-width':['interpolate',['linear'],['zoom'],10,.5,14.5,1.4,17,2.2,20,4],'line-opacity':.45}},'route-halo');
+ map.addLayer({id:'planner-focus',type:'line',source:{type:'geojson',data:fc([])},layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1a56c4','line-width':['interpolate',['linear'],['zoom'],10,4,17,9],'line-opacity':.55}},'route-halo');
  map.addLayer({id:'planner-line',type:'line',source:'planner',layout:{'line-cap':'round','line-join':'round',visibility:'none'},paint:{'line-width':['interpolate',['linear'],['zoom'],10,.8,12.5,1.4,14.5,2.4,17,3.6,20,6],'line-opacity':.95}},'route-halo');
  map.addLayer({id:'district-line',type:'line',source:'districts',layout:{visibility:'none','line-join':'round'},paint:{'line-color':'#56636a','line-width':['interpolate',['linear'],['zoom'],10,.8,14,1.6],'line-opacity':.75,'line-dasharray':[3,2]}},'route-halo');
  map.addLayer({id:'district-selected',type:'line',source:'districts',layout:{visibility:'none','line-join':'round'},filter:['in',['get','id'],['literal',[]]],paint:{'line-color':'#1a56c4','line-width':['interpolate',['linear'],['zoom'],10,2,14,3.5]}},'route-halo');
@@ -118,11 +130,11 @@ function areaLabel(){
  const names=plannerIndex.districts.filter(d=>plannerState.districts.has(d.id)).map(d=>d.name);
  return names.length<=3?names.join(', '):`${names.length} ${tr('districts')}: ${names.slice(0,2).join(', ')} …`;
 }
-const OPERATORS=['gt','lt','eq','between'];
+const OPERATORS=['gt','lt','eq','between'],SLIDER_OPERATORS=['gt','lt','between'];
 // Filter menu groups; attributes not listed here land in "Other".
 const FILTER_GROUPS={slope:'groupTerrain',width:'groupTerrain',length:'groupTerrain',shadeSummer:'groupClimate',shadeWinter:'groupClimate',utciSummer:'groupClimate',utciWinter:'groupClimate',noise:'groupClimate',wind:'groupClimate',surfaceQuality:'groupSurface',surface:'groupSurface',smoothness:'groupSurface',wheelchair:'groupAccess',stairs:'groupAccess',ramp:'groupAccess',handrail:'groupAccess',tactile:'groupAccess',lit:'groupAccess',way:'groupWay',access:'groupWay',bridge:'groupWay',tunnel:'groupWay'};
 // One tap answers a common question; it replaces the current filters, the district choice stays. Gradient keeps sections without a value (grey), as in addFilter.
-const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:32,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
+const FILTER_PRESETS=[['presetSteep',[{key:'slope',type:'number',op:'gt',value:6,missing:true},{key:'stairs',type:'category',mode:'exclude',codes:['yes'],missing:false}]],['presetHeat',[{key:'utciSummer',type:'number',op:'gt',value:32,missing:false}]],['presetSunny',[{key:'shadeSummer',type:'number',op:'lt',value:20,missing:false}]],['presetDark',[{key:'lit',type:'category',mode:'include',codes:['no'],missing:false}]],['presetPoorSurface',[{key:'surfaceQuality',type:'category',mode:'include',codes:['poor'],missing:false}]]];
 function renderFilterPresets(){const box=$('filter-presets');if(!box||!plannerIndex)return;box.setAttribute('aria-label',tr('presetsLabel'));box.replaceChildren(...FILTER_PRESETS.filter(([,filters])=>filters.every(f=>plannerIndex.attributes.some(a=>a.key===f.key))).map(([key,filters])=>{const button=document.createElement('button');button.type='button';button.textContent=tr(key);button.onclick=()=>{plannerState.filters=filters.map(f=>({...f,codes:f.codes?new Set(f.codes):undefined}));for(const f of filters)track('filter',f.key);applyPlanner();};return button;}));}
 function filterSummary(filter){
  const attribute=plannerIndex?.attributes.find(a=>a.key===filter.key);if(!attribute)return '';
@@ -133,8 +145,23 @@ function filterSummary(filter){
  const names=attribute.categories.filter(item=>filter.codes.has(item.code)).map(label);
  return `${label(attribute)}: ${filter.mode==='exclude'?tr('filterNot')+' ':''}${names.join(', ')||'–'}`;
 }
+// Slider and histogram of one number filter. Dragging updates map and counts live; the cards are rebuilt only on release.
+let sliderTimer=0,sliderActive=false;
+function numberControls(filter,attribute){
+ const [low,high,step]=FILTER_DOMAINS[filter.key]||[0,100,1],box=document.createElement('div');box.className='filter-slider';
+ const counts=histogram(plannerFeatures.filter(item=>!plannerState.districts.size||plannerState.districts.has(item.properties.d)).map(item=>item.properties['x_'+filter.key]),[low,high]),peak=Math.max(1,...counts),size=(high-low)/counts.length;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${counts.length} 40`);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('role','img');svg.setAttribute('aria-label',tr('distributionLabel'));
+ const bars=counts.map((count,i)=>{const bar=document.createElementNS('http://www.w3.org/2000/svg','rect');bar.setAttribute('x',i+.1);bar.setAttribute('width',.8);bar.setAttribute('height',count?Math.max(1.5,40*count/peak):0);bar.setAttribute('y',40-(count?Math.max(1.5,40*count/peak):0));svg.append(bar);return bar;});
+ const paint=()=>bars.forEach((bar,i)=>bar.classList.toggle('is-hit',filterMatches({['x_'+filter.key]:low+(i+.5)*size},{...filter,missing:false})));
+ const unit=attribute.unit?' '+attribute.unit:'',format=value=>Number(value).toLocaleString(lang,{maximumFractionDigits:step<1?(step<.1?2:1):0})+unit;
+ const slider=(name,labelKey)=>{const wrap=document.createElement('label');wrap.className='filter-range';const caption=document.createElement('span'),input=document.createElement('input'),value=document.createElement('output');caption.textContent=tr(labelKey);input.type='range';input.min=low;input.max=high;input.step=step;input.value=Math.min(high,Math.max(low,filter[name]??low));value.textContent=format(filter[name]);
+  input.oninput=()=>{filter[name]=Number(input.value);value.textContent=format(input.value);paint();sliderActive=true;clearTimeout(sliderTimer);sliderTimer=setTimeout(()=>applyPlanner(),140);};
+  input.onchange=()=>{sliderActive=false;clearTimeout(sliderTimer);applyPlanner();};wrap.append(caption,input,value);return wrap;};
+ box.append(svg);if(filter.op==='between')box.append(slider('value','filterFrom'),slider('value2','filterTo'));else box.append(slider('value',filter.op==='lt'?'filterTo':'filterFrom'));
+ const axis=document.createElement('div');axis.className='filter-axis';axis.innerHTML='<span></span><span></span>';axis.firstChild.textContent=format(low);axis.lastChild.textContent=format(high)+'+';box.insertBefore(axis,box.children[1]);paint();return box;
+}
 function renderFilterCards(){
- const holder=$('filter-list');if(!holder||!plannerIndex)return;holder.replaceChildren();
+ const holder=$('filter-list');if(!holder||!plannerIndex||sliderActive)return;holder.replaceChildren();
  plannerState.filters.forEach((filter,index)=>{
   const attribute=plannerIndex.attributes.find(a=>a.key===filter.key),card=document.createElement('div');card.className='filter-card';
   const head=document.createElement('div');head.className='filter-head';const title=document.createElement('strong');title.textContent=label(attribute)+(attribute.unit?` (${attribute.unit})`:'');
@@ -142,17 +169,15 @@ function renderFilterCards(){
   head.append(title,remove);card.append(head);
   const row=document.createElement('div');row.className='filter-row';
   if(filter.type==='number'){
-   const op=document.createElement('select');op.setAttribute('aria-label',tr('filterOperator'));for(const code of OPERATORS){const option=new Option(tr('op_'+code),code);option.selected=code===filter.op;op.append(option);}
-   const input=(value,name)=>{const element=document.createElement('input');element.type='number';element.step='any';element.value=String(value??'');element.setAttribute('aria-label',name);element.onchange=()=>{const number=Number(element.value);if(Number.isFinite(number)){filter[name===tr('filterValueTo')?'value2':'value']=number;applyPlanner();}};return element;};
+   const op=document.createElement('select');op.setAttribute('aria-label',tr('filterOperator'));for(const code of OPERATORS){if(code==='eq'&&filter.op!=='eq')continue;const option=new Option(tr('op_'+code),code);option.selected=code===filter.op;op.append(option);}
    op.onchange=()=>{filter.op=op.value;if(filter.op==='between'&&!Number.isFinite(filter.value2))filter.value2=filter.value+5;applyPlanner();};
-   row.append(op,input(filter.value,tr('filterValue')));if(filter.op==='between'){const dash=document.createElement('span');dash.textContent='–';row.append(dash,input(filter.value2,tr('filterValueTo')));}
+   row.append(op);card.append(row,numberControls(filter,attribute));
   }else{
    const mode=document.createElement('select');mode.setAttribute('aria-label',tr('filterMode'));for(const code of ['include','exclude']){const option=new Option(tr('mode_'+code),code);option.selected=code===filter.mode;mode.append(option);}mode.onchange=()=>{filter.mode=mode.value;applyPlanner();};
    row.append(mode);const chips=document.createElement('div');chips.className='filter-chips';
    for(const item of attribute.categories){const chip=document.createElement('label');chip.className='filter-chip';chip.innerHTML='<input type="checkbox"><span></span>';const box=chip.querySelector('input');box.checked=filter.codes.has(item.code);chip.querySelector('span').textContent=label(item);box.onchange=()=>{box.checked?filter.codes.add(item.code):filter.codes.delete(item.code);applyPlanner();};chips.append(chip);}
    card.append(row,chips);
   }
-  if(filter.type==='number')card.append(row);
   const missing=document.createElement('label');missing.className='planner-check filter-missing';missing.innerHTML='<input type="checkbox"><span></span>';missing.querySelector('input').checked=filter.missing;missing.querySelector('span').textContent=tr('filterIncludeMissing');missing.querySelector('input').onchange=event=>{filter.missing=event.target.checked;applyPlanner();};
   if(attribute.complete)missing.hidden=true;
   card.append(missing);holder.append(card);
@@ -165,7 +190,7 @@ function renderPlannerControls(){
  $('planner-title').textContent=tr('analysisTitle');$('district-summary').textContent=areaLabel();$('filter-heading').textContent=tr('filterHeading');
  $('planner-reset').textContent=tr('resetAll');$('district-all').textContent=tr('all');$('district-none').textContent=tr('wholeCity');$('planner-source').textContent=tr('analysisSource');
  $('export-csv').textContent=tr('exportCsv');$('export-geojson').textContent=tr('exportGeojson');$('export-note').textContent=tr('exportNote');
- $('planner-reset').hidden=!analysisActive(plannerState);$('planner-export').hidden=!analysisActive(plannerState)||!lastSummary?.pieces;
+ $('planner-reset').hidden=!analysisActive(plannerState);const copy=$('planner-copy-link');if(copy){copy.hidden=!analysisActive(plannerState);if(!copy.dataset.copied)copy.textContent=tr('copyAnalysisLink');copy.onclick=()=>navigator.clipboard?.writeText(location.href).then(()=>{copy.dataset.copied='1';copy.textContent=tr('linkCopied');setTimeout(()=>{delete copy.dataset.copied;copy.textContent=tr('copyAnalysisLink');},2500);});}$('planner-export').hidden=!analysisActive(plannerState)||!lastSummary?.pieces;
  const chip=$('planner-chip');if(chip){chip.hidden=!exploreMode||!analysisActive(plannerState);$('planner-chip-open').textContent=[areaLabel(),...plannerState.filters.map(filterSummary)].join(' · ');$('planner-chip-clear').setAttribute('aria-label',tr('resetAll'));}
  for(const input of document.querySelectorAll('#district-options input'))input.checked=plannerState.districts.has(+input.value);
  renderFilterCards();
@@ -188,10 +213,10 @@ async function applyPlanner({fit=false}={}){
  map.setLayoutProperty('district-selected','visibility',exploreMode&&plannerState.districts.size?'visible':'none');map.setFilter('district-selected',['in',['get','id'],['literal',[...plannerState.districts]]]);
  map.setLayoutProperty('district-dim','visibility',exploreMode&&plannerState.districts.size?'visible':'none');map.setFilter('district-dim',['!',['in',['get','id'],['literal',[...plannerState.districts]]]]);
  // The analysis layer replaces the ordinary network while an area or filter is active.
- map.setLayoutProperty('planner-line','visibility',active?'visible':'none');
+ map.setLayoutProperty('planner-line','visibility',active?'visible':'none');map.setLayoutProperty('planner-context','visibility',active&&plannerState.filters.length?'visible':'none');if(!active)map.getSource('planner-focus')?.setData(fc([]));
  for(const id of ['network-line','stairs-halo','stairs-treads','slope-arrows'])if(map.getLayer(id)&&active)map.setLayoutProperty(id,'visibility','none');
- if(!active){lastSummary=null;if(map.getLayer('network-line'))map.setLayoutProperty('network-line','visibility',visible);for(const id of ['stairs-halo','stairs-treads','slope-arrows'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',exploreMode&&activeTheme==='slope'?'visible':'none');renderPlannerResult('');renderPlannerControls();syncPlannerURL();return;}
- const definition=THEME_DEFS[activeTheme]||THEME_DEFS.slope;map.setPaintProperty('planner-line','line-color',['case',['==',['get','steps'],1],'#4a4f54',definition.expression]);map.setFilter('planner-line',analysisMapFilter(plannerState));
+ if(!active){lastSummary=null;renderPlannerHits([]);if(map.getLayer('network-line'))map.setLayoutProperty('network-line','visibility',visible);for(const id of ['stairs-halo','stairs-treads','slope-arrows'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility',exploreMode&&activeTheme==='slope'?'visible':'none');renderPlannerResult('');renderPlannerControls();syncPlannerURL();return;}
+ const definition=THEME_DEFS[activeTheme]||THEME_DEFS.slope;map.setPaintProperty('planner-line','line-color',['case',['==',['get','steps'],1],'#4a4f54',definition.expression]);map.setFilter('planner-line',analysisMapFilter(plannerState));map.setFilter('planner-context',['!',analysisMapFilter(plannerState)]);
  if(plannerInitialFit&&plannerState.districts.size){fit=true;plannerInitialFit=false;}
  const wanted=index.districts.filter(d=>!plannerState.districts.size||plannerState.districts.has(d.id)),id=++plannerLoadId;
  if(fit&&plannerState.districts.size){const b=wanted.reduce((box,d)=>[Math.min(box[0],d.bbox[0]),Math.min(box[1],d.bbox[1]),Math.max(box[2],d.bbox[2]),Math.max(box[3],d.bbox[3])],[180,90,-180,-90]);map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:isMobileMap()?{top:70,bottom:Math.min(innerHeight*.45,320),left:24,right:24}:{top:150,bottom:190,left:60,right:90},duration:500});}
@@ -202,7 +227,15 @@ async function applyPlanner({fit=false}={}){
  const summary=lastSummary=analysisSummary(loaded,plannerState),km=(summary.metres/1000).toLocaleString(lang,{maximumFractionDigits:1});
  if(!summary.pieces)renderPlannerResult(tr('noSectionMatchesThisSelection'),true);
  else{const parts=wanted.length>1&&wanted.length<=4?' ('+wanted.map(d=>`${d.name} ${summary.perDistrict.get(d.id)||0}`).join(', ')+')':'';const gaps=summary.missing?tr('plannerMissing',{count:summary.missing}):'';renderPlannerResult(tr('plannerSections',{count:summary.pieces.toLocaleString(lang),km,parts,gaps})+' · '+tr('networkShare',{share:(summary.share*100).toLocaleString(lang,{maximumFractionDigits:1})}));}
- renderPlannerControls();syncPlannerURL();
+ renderPlannerHits(summary.pieces?analysisHits(loaded,plannerState):[]);renderPlannerControls();syncPlannerURL();
+}
+function renderPlannerHits(hits){
+ const box=$('planner-hits');if(!box)return;box.replaceChildren();box.hidden=!hits.length;if(!hits.length)return;
+ const numeric=plannerState.filters.find(f=>f.type==='number'),attribute=numeric&&plannerIndex.attributes.find(a=>a.key===numeric.key),title=document.createElement('strong');title.textContent=tr('hitsTitle');box.append(title);
+ const list=document.createElement('ol');for(const hit of hits){const item=document.createElement('li'),button=document.createElement('button');button.type='button';
+  const name=document.createElement('span'),facts=document.createElement('small');name.textContent=hit.name||tr('unnamedPath');facts.textContent=[hit.district,Math.round(hit.metres).toLocaleString(lang)+' m',hit.value!=null&&attribute?Number(hit.value).toLocaleString(lang,{maximumFractionDigits:1})+(attribute.unit?' '+attribute.unit:''):''].filter(Boolean).join(' · ');
+  button.append(name,facts);button.onclick=()=>{const bounds=new maplibregl.LngLatBounds();for(const f of hit.features)for(const c of f.geometry.coordinates)bounds.extend(c);map.getSource('planner-focus')?.setData(fc(hit.features));map.fitBounds(bounds,{padding:80,maxZoom:17.5,duration:600});};item.append(button);list.append(item);}
+ box.append(list);
 }
 
 function exportAnalysis(format){
@@ -250,7 +283,7 @@ function setupPlanner(){
  $('filter-add').onchange=event=>addFilter(event.target.value);
  $('district-all').onclick=()=>{for(const d of plannerIndex?.districts||[])plannerState.districts.add(d.id);applyPlanner({fit:true});};
  $('district-none').onclick=()=>{plannerState.districts.clear();applyPlanner();};
- $('planner-chip-open').onclick=()=>{$('layers-panel').hidden=false;$('layers-toggle').setAttribute('aria-expanded','true');};
+ $('planner-chip-open').onclick=()=>selectExploreTab('pane-analysis');
  $('planner-chip-clear').onclick=()=>$('planner-reset').click();
  $('planner-reset').onclick=()=>{plannerState.districts.clear();plannerState.filters=[];applyPlanner();};
  $('export-csv').onclick=()=>exportAnalysis('csv');$('export-geojson').onclick=()=>exportAnalysis('geojson');

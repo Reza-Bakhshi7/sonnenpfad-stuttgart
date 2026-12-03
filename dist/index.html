@@ -12,10 +12,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Sonnenpfad">
 <link rel="stylesheet" href="./vendor/maplibre-gl.css">
-<link rel="stylesheet" href="./style.css?v=ed0de0d6200a2458">
+<link rel="stylesheet" href="./style.css?v=84bd891a1648df1c">
 <link rel="modulepreload" href="./vendor/maplibre-gl.mjs">
 <link rel="modulepreload" href="./vendor/maplibre-gl-shared.mjs">
-<script type="module" src="./app-v7.mjs?v=a080332cca2a487d">
+<script type="module" src="./app-v7.mjs?v=42c4881b0c8824be">
 </script>
 </head>
 <body>
@@ -259,8 +259,48 @@
 <span class="explore-eyebrow">STUTTGART</span>
 <h2 id="explore-title">Stuttgart entdecken</h2>
 <p id="explore-description">Wähle Kartenebenen und klicke auf Wege oder Orte, um mehr zu erfahren.</p>
-<button id="explore-layers" type="button">Kartenebenen wählen</button>
+<div id="explore-tabs" class="segmented explore-tabs" role="tablist">
+<button type="button" role="tab" id="tab-themes" aria-controls="pane-themes" aria-selected="true" class="selected" data-i="tabThemes">Themen</button>
+<button type="button" role="tab" id="tab-places" aria-controls="pane-places" aria-selected="false" data-i="tabPlaces">Orte</button>
+<button type="button" role="tab" id="tab-analysis" aria-controls="pane-analysis" aria-selected="false" data-i="tabAnalysis">Analyse</button>
+</div>
+<div id="pane-themes" class="explore-pane" role="tabpanel" aria-labelledby="tab-themes">
+<label for="theme" data-i="themeLabel">Linienthema</label>
+<select id="theme" data-i-aria="themeLabel" class="visually-hidden-select" aria-label="Linienthema">
+<option value="slope">Steigung</option><option value="surface">Oberfläche</option><option value="shadeSummer">Schatten · Sommer</option><option value="shadeWinter">Schatten · Winter</option><option value="utciSummer">UTCI · Sommer</option><option value="utciWinter">UTCI · Winter</option><option value="noise">Lärm</option><option value="wind">Wind</option>
+</select>
+<div id="theme-options" data-i-aria="themeLabel" class="theme-options" role="radiogroup" aria-label="Linienthema"></div>
+<p id="theme-description" class="theme-description"></p>
 <button id="explore-3d" type="button">Stadt in 3D ansehen</button>
+</div>
+<div id="pane-places" class="explore-pane" role="tabpanel" aria-labelledby="tab-places" hidden>
+<fieldset>
+<legend data-i="poiLabel">Barrierefreiheit &amp; Komfort</legend>
+<div id="poi-options" class="poi-options"></div>
+<div id="crossing-legend" class="crossing-legend" hidden aria-live="polite"></div>
+</fieldset>
+</div>
+<div id="pane-analysis" class="explore-pane" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+<section id="planner" class="planner" aria-labelledby="planner-title" hidden>
+<h3 id="planner-title">Analyse</h3>
+<details id="district-picker" class="district-picker">
+<summary id="district-summary">Alle Stadtbezirke</summary>
+<div class="district-actions"><button type="button" id="district-all">Alle</button><button type="button" id="district-none">Ganz Stuttgart</button></div>
+<div id="district-options" class="district-options"></div>
+</details>
+<div id="filter-presets" class="filter-presets" role="group"></div>
+<div class="filter-heading" id="filter-heading">Filter (alle Bedingungen gelten zugleich)</div>
+<div id="filter-list" class="filter-list"></div>
+<select id="filter-add" class="filter-add" aria-label="Filter hinzufügen" data-i-aria="filterAdd"><option value="">+ Filter hinzufügen</option></select>
+<p id="planner-result" class="planner-result" role="status" aria-live="polite" hidden></p>
+<div id="planner-hits" class="planner-hits" hidden></div>
+<div id="planner-export" class="planner-export" hidden><button type="button" id="export-csv">CSV</button><button type="button" id="export-geojson">GeoJSON</button><small id="export-note"></small></div>
+<button type="button" id="planner-copy-link" class="text-button" hidden></button>
+<button type="button" id="planner-reset" class="text-button" hidden>Zurücksetzen</button>
+<p id="planner-source" class="micro"></p>
+</section>
+</div>
+<button id="explore-layers" type="button" hidden>Kartenebenen wählen</button>
 </section>
 <button type="button" id="guide-mobile" class="mobile-about" data-i="guide">So funktioniert’s</button>
 <button type="button" id="about-mobile" class="mobile-about" data-i="about">Über Sonnenpfad</button>
@@ -302,34 +342,9 @@
 <strong id="layers-title" data-i="layersTitle">Kartenebenen</strong>
 <button id="layers-close" data-i-aria="close" type="button" aria-label="Schließen">×</button>
 </div>
-<section id="planner" class="planner" aria-labelledby="planner-title" hidden>
-<h3 id="planner-title">Analyse</h3>
-<details id="district-picker" class="district-picker">
-<summary id="district-summary">Alle Stadtbezirke</summary>
-<div class="district-actions"><button type="button" id="district-all">Alle</button><button type="button" id="district-none">Ganz Stuttgart</button></div>
-<div id="district-options" class="district-options"></div>
-</details>
-<div id="filter-presets" class="filter-presets" role="group"></div>
-<div class="filter-heading" id="filter-heading">Filter (alle Bedingungen gelten zugleich)</div>
-<div id="filter-list" class="filter-list"></div>
-<select id="filter-add" class="filter-add" aria-label="Filter hinzufügen" data-i-aria="filterAdd"><option value="">+ Filter hinzufügen</option></select>
-<p id="planner-result" class="planner-result" role="status" aria-live="polite" hidden></p>
-<div id="planner-export" class="planner-export" hidden><button type="button" id="export-csv">CSV</button><button type="button" id="export-geojson">GeoJSON</button><small id="export-note"></small></div>
-<button type="button" id="planner-reset" class="text-button" hidden>Zurücksetzen</button>
-<p id="planner-source" class="micro"></p>
-</section>
-<label for="theme" data-i="themeLabel">Linienthema</label>
-<select id="theme" data-i-aria="themeLabel" class="visually-hidden-select" aria-label="Linienthema">
-<option value="slope">Steigung</option><option value="surface">Oberfläche</option><option value="shadeSummer">Schatten · Sommer</option><option value="shadeWinter">Schatten · Winter</option><option value="utciSummer">UTCI · Sommer</option><option value="utciWinter">UTCI · Winter</option><option value="noise">Lärm</option><option value="wind">Wind</option>
-</select>
-<div id="theme-options" data-i-aria="themeLabel" class="theme-options" role="radiogroup" aria-label="Linienthema"></div>
-<p id="theme-description" class="theme-description"></p>
 
-<fieldset>
-<legend data-i="poiLabel">Barrierefreiheit &amp; Komfort</legend>
-<div id="poi-options" class="poi-options"></div>
-<div id="crossing-legend" class="crossing-legend" hidden aria-live="polite"></div>
-</fieldset>
+
+
 </section>
 <aside class="theme-legend" id="theme-legend" hidden aria-live="polite" aria-label="Legende" data-i-aria="legendPanel"></aside>
 <div class="planner-chip" id="planner-chip" hidden><button type="button" id="planner-chip-open"></button><button type="button" id="planner-chip-clear" aria-label="Auswahl und Filter zurücksetzen" data-i-aria="reset">×</button></div>

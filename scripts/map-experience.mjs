@@ -72,6 +72,7 @@ function setupRouteExperience(){
  $('preview-stop').onclick=()=>stopRoutePreview();
  document.querySelectorAll('[data-speed]').forEach(button=>button.onclick=()=>{if(!previewState)return;previewState.speed=+button.dataset.speed;document.querySelectorAll('[data-speed]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));});
  $('explore-layers').onclick=()=>{if(!exploreMode)setExploreMode(true);$('layers-panel').hidden=false;$('layers-toggle').setAttribute('aria-expanded','true');};$('explore-3d').onclick=()=>setMapViewMode(!is3D);
+ for(const tab of document.querySelectorAll('#explore-tabs [role=tab]'))tab.onclick=()=>selectExploreTab(tab.getAttribute('aria-controls'));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWeather();});window.addEventListener('online',()=>loadWeather());
 
  const chart=$('elevation-chart');let hoverFrame=0,lastFraction=0;
@@ -121,3 +122,6 @@ function setupCompactTools(){
  document.addEventListener('pointerdown',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!$('layers-toggle').contains(event.target)){panel.hidden=true;$('layers-toggle').setAttribute('aria-expanded','false');}});
 }
 
+
+// Explore lives in the sidebar: three tabs instead of one crowded window on the map.
+function selectExploreTab(pane){for(const tab of document.querySelectorAll('#explore-tabs [role=tab]')){const active=tab.getAttribute('aria-controls')===pane;tab.classList.toggle('selected',active);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;$(tab.getAttribute('aria-controls')).hidden=!active;}}

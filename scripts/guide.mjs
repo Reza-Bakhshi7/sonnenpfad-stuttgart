@@ -91,11 +91,11 @@ export function guideContent(lang) {
   [de ? 'Entdecken einschalten' : 'Switch to Explore',
    de ? 'Oben links auf der Karte {explore} tippen. Mit {routing} kommst du zurück, deine Route bleibt erhalten.' : 'Tap {explore} at the top left of the map. {routing} brings you back; your route is kept.',
    { explore: K.text(de ? 'Entdecken' : 'Explore'), routing: K.text('Routing') }],
-  [de ? 'Kartenebenen öffnen' : 'Open map layers',
-   de ? 'Drück {layers} rechts auf der Karte (oder „Kartenebenen wählen“). Mit {close} schließt du das Fenster wieder.' : 'Press {layers} on the right of the map (or “Choose map layers”). {close} closes the window.',
-   { layers: K.text('◫'), close: K.text('×') }],
-  [de ? 'Bezirke prüfen' : 'Check districts',
-   de ? 'Oben im Fenster wählst du einen oder mehrere Stadtbezirke und kannst „Nur Steigung über … %“ einschalten. Die Karte zeigt dann nur passende Wegabschnitte und zählt sie. Die aktive Auswahl steht oben links auf der Karte; {reset} setzt alles zurück.' : 'At the top of the window you choose one or more districts and can switch on “Only gradient above … %”. The map then shows and counts only matching sections. The active selection appears at the top left of the map; {reset} clears it.',
+  [de ? 'Drei Reiter in der linken Leiste' : 'Three tabs in the left panel',
+   de ? '„Themen“ färbt die Wege ein, „Orte“ blendet Aufzüge, Bänke, Ampeln und mehr ein, „Analyse“ wertet Stadtbezirke aus.' : '“Themes” colours the paths, “Places” shows lifts, benches, crossings and more, “Analysis” evaluates districts.', {}],
+  [de ? 'Analyse' : 'Analysis',
+   de ? 'Wähle einen oder mehrere Stadtbezirke. Tippe eine Schnellauswahl wie „Steil (über 6 %)“ oder füge selbst Filter hinzu. Bei Zahlen zeigt ein kleines Balkendiagramm die Verteilung im Gebiet; blau ist, was der Filter trifft. Zieh am Regler, Karte und Zahlen ändern sich sofort. Nicht passende Wege bleiben grau sichtbar. Unter „Auffälligste Abschnitte“ springst du per Klick zum Weg. Den Link zur Analyse kannst du kopieren und teilen, die Treffer als CSV oder GeoJSON herunterladen. {reset} auf der Karte setzt alles zurück.'
+      : 'Choose one or more districts. Tap a quick pick such as “Steep (over 6 %)” or add filters yourself. For numbers, a small bar chart shows the distribution in the area; blue is what the filter matches. Drag the slider and map and figures change at once. Paths that do not match stay visible in grey. Under “Most notable sections” a click takes you to the path. You can copy and share the link to the analysis and download the matches as CSV or GeoJSON. {reset} on the map resets everything.',
    { reset: K.text('×') }],
   [de ? 'Ein Linienthema wählen' : 'Choose one line theme',
    de ? 'Die Wege werden nach genau einem Thema eingefärbt. Eine Legende oben links erklärt die Farben:' : 'Paths are coloured by exactly one theme. A legend at the top left explains the colours:', {}],
@@ -104,7 +104,7 @@ export function guideContent(lang) {
  explore.querySelector('.guide-steps').lastElementChild.append(list(Object.values(THEME_DEFS).map(d => ['{chips} ' + d[lang] + ': ' + d[de ? 'deHelp' : 'enHelp'], { chips: chips(d) }])));
  const places = steps([
   [de ? 'Orte einblenden' : 'Show places',
-   de ? 'Unter „Barrierefreiheit & Komfort“ hakst du an, was du sehen willst:' : 'Under “Accessibility & comfort”, tick what you want to see:', {}],
+   de ? 'Im Reiter „Orte“ hakst du an, was du sehen willst:' : 'In the “Places” tab, tick what you want to see:', {}],
  ]);
  places.lastElementChild.append(list(POI_DEFS.map(d => ['{icon} ' + d[lang], { icon: K.poi(d) }])),
   line('p', de ? 'Ampeln haben vier Farben:' : 'Signal crossings have four colours:'),
@@ -115,7 +115,7 @@ export function guideContent(lang) {
    de ? 'Klick auf einen Weg oder ein Symbol. Ein Fenster zeigt alles, was der Atlas dazu weiß, etwa Steigung, Belag, Breite oder Ausstattung einer Ampel. {close} schließt es.' : 'Click a path or a symbol. A window shows what the atlas knows, such as gradient, surface, width or the equipment of a crossing. {close} closes it.',
    { close: K.text('×') }],
   [de ? 'Stadt in 3D' : 'City in 3D',
-   de ? '{d3} oder „Stadt in 3D ansehen“ zeigt Gelände, Gebäude, Bäume und ihre Schatten zur gewählten Uhrzeit.' : '{d3} or “View city in 3D” shows terrain, buildings, trees and their shadows at the chosen time.',
+   de ? '{d3} oder „Stadt in 3D ansehen“ (Reiter „Themen“) zeigt Gelände, Gebäude, Bäume und ihre Schatten zur gewählten Uhrzeit.' : '{d3} or “View city in 3D” shows terrain, buildings, trees and their shadows at the chosen time.',
    { d3: K.text('3D') }],
  ]).children);
 
