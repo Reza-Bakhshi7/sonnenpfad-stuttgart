@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.25.0 — 3 December 2026
+
+Explore rebuilt for the computer; the phone guide matches the lean phone app.
 
 - Explore (computer) moved from a floating window on the map into the left panel, with three tabs: Themes, Places, Analysis.
 - Explore: every line theme has its own symbol (gradient, surface, shade summer/winter, heat summer/winter, noise, wind) instead of a single colour stripe.
