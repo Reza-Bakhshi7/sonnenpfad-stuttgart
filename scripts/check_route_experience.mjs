@@ -164,3 +164,9 @@ console.log('Route experience checks passed: camera clipping, opaque persistent 
  for(const page of ['datenschutz.html','impressum.html','admin/index.html','admin/login.html'])assert(read(page).toString().includes('/app-icons/favicon.svg'),page);
  console.log('App icons passed: favicon, home-screen icons and manifest.');
 }
+
+{const app=fs.readFileSync(new URL('./app.source.mjs',import.meta.url),'utf8');
+// Explicit shade/sun choice: full weight whatever the clouds, shade share shown whenever the sun is up.
+assert(app.includes("solarWeight:preference==='balanced'?weather?.solarWeight??1:1"),'clouds must not cancel an explicit shade or sun choice');
+assert(!app.includes('weather.solarWeight>=.05)'),'shade share must not disappear under clouds');
+console.log('Shade and sun choices keep full weight under clouds.');}

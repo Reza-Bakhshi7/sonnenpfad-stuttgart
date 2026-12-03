@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: under clouds (and in winter, when direct sunlight is weak) "Shade" and "Sun" gave the same route as "Direct", because the weather scaled the preference down to almost nothing. An explicit choice now follows the sun position in full; the shade share stays visible whenever the sun is up.
+
 ## 0.25.3 — 3 December 2026
 
 Shade validation tool for field checks.
