@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Documentation only: LICENSE is the plain MIT text (GitHub detects MIT); its scope note moved to README and SOURCES_AND_LICENCES.md. Added CITATION.cff. README corrected for 0.25.4 (shade/sun choice, request limit 5/s). No change to app behaviour or data.
+
 ## 0.25.4 — 3 December 2026
 
 Shade and sun routes work under clouds and in winter.

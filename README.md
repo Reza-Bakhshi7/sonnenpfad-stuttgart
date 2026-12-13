@@ -30,7 +30,7 @@ Prepared application data is split into size-bounded static chunks so the browse
 - Mobility presets for manual wheelchair, power wheelchair, cane/walker, blind or low-vision pedestrians and pushchairs. Known barriers are hard exclusions, unknown attributes remain routable but visible, and custom settings choose gradient direction and avoid stairs, escalators, poor surfaces or ways marked unsuitable for wheelchairs. The exact assumptions are documented in [Step 5 routing profiles](docs/step5-routing-profiles.md).
 - Photon-backed Stuttgart place/address search with explicit map picking and confirmed mobile endpoints.
 - Changing date/time updates solar geometry, the 3D shadow display and route weighting. The solar compass responds immediately while the time slider is dragged; automatic time animation is intentionally disabled.
-- Hourly Open-Meteo weather for a fixed Stuttgart reference point: condition, temperature, cloud cover, direct radiation, 10 m wind, forecast-valid time and retrieval time. Direct radiation transparently scales the optional sun/shade preference; details and limitations are documented in [Step 6 live weather](docs/step6-live-weather.md).
+- Hourly Open-Meteo weather for a fixed Stuttgart reference point: condition, temperature, cloud cover, direct radiation, 10 m wind, forecast-valid time and retrieval time. An explicit shade or sun choice follows the sun position in full (since 0.25.4 clouds no longer weaken it); weather details and limitations are documented in [Step 6 live weather](docs/step6-live-weather.md).
 - A worker rasterizes shadow polygons for 3D rendering and, on request (◐), for the 2D map. A sun/shade route still computes exact shade values for a narrow route corridor, independently of the current 2D/3D view.
 - An unrestricted, tree- and shadow-free 2D basemap and a locally generated 3D terrain surface with bounded visible-tile loading, hillshade, building extrusion and rounded height-aware tree crowns.
 - Exactly one active atlas line theme for slope, surface, summer/winter shade, summer/winter UTCI, noise or relative wind exposure, each with a bilingual legend and explanation. Slope is the default; eligible segments receive at most one centred uphill arrow, while segments shorter than 24 m and colliding arrows are omitted.
@@ -75,7 +75,7 @@ All profiles (Direct, Shade, Sun, custom and mobility presets) run on the Sonnen
 
 If no route satisfies the selected profile, the server relaxes restrictions step by step and still returns the best possible route. Sections that break the profile (stairs, steep gradient, poor surface and so on) are drawn in orange and named in the result; the route is then not recommended. OSM ways with an explicit access prohibition are never used. Unknown attributes remain unknown, never accessible.
 
-Requests: two routes compute at once, further ones queue up to 10 s; Nginx limits each IP to 2 requests/s. If the server is unreachable when the app opens, production falls back to the browser engine. Operation and release steps are in [server routing](docs/server-routing-release.md).
+Requests: two routes compute at once, further ones queue up to 10 s; Nginx limits each IP to 5 requests/s (bursts of 20). If the server is unreachable when the app opens, production falls back to the browser engine. Operation and release steps are in [server routing](docs/server-routing-release.md).
 
 ## Verification
 
@@ -88,6 +88,12 @@ Pull requests and pushes to `main` run `npm test` in GitHub Actions. Operational
 Every route request transmits start, destination, profile and selected time to the Sonnenpfad server at https://138.2.184.1 over HTTPS. Coordinates may originate from clicked map points, selected addresses or a device location explicitly requested by the user. The server does not store routes: the API keeps no access log, Nginx logs only time, status, duration and path of API requests (no IP address), and failures are logged only by error type. The Nginx error log can contain IP addresses (for example when the rate limit applies). Location is requested only after a click. Shared URLs contain selected coordinates. External basemap providers receive tile requests (and associated IP/request metadata); Interface fonts are served from this site; no font request goes to Google. Open-Meteo receives a fixed Stuttgart coordinate, never route endpoints or device location. Anonymous, aggregated usage counts are kept in Cloudflare D1 (see [docs/admin.md](docs/admin.md)); there are no visitor accounts, external analytics or advertising.
 
 Every data source, service, font and icon with its licence and required credit is listed in [SOURCES_AND_LICENCES.md](SOURCES_AND_LICENCES.md). In short: data © OpenStreetMap contributors (ODbL), LGL (dl-de/by-2-0), Landeshauptstadt Stuttgart noise mapping (CC BY 4.0), Klimaatlas BW der LUBW (dl-de/by-2-0), © BKG VG25 (CC BY 4.0) and MobiData BW / NVBW (dl-de/by-2-0), processed via the Fußgängeratlas Stuttgart; map OpenFreeMap / OpenMapTiles; weather Open-Meteo and MET Norway (CC BY 4.0). The MIT licence covers the code only; the shipped data are an ODbL derived database.
+
+## Licence and citation
+
+The application code is licensed under the MIT License ([LICENSE](LICENSE)). This licence covers original application code only. It does not override third-party software licences or license the atlas-derived datasets: the shipped data are an ODbL 1.0 derived database of OpenStreetMap, and all data, fonts, icons and services keep the terms listed in [SOURCES_AND_LICENCES.md](SOURCES_AND_LICENCES.md).
+
+Citation metadata are in [CITATION.cff](CITATION.cff). Releases: https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart/releases (v0.25.4 is the version demonstrated to experts in December 2026). The underlying data set is the [Pedestrian Atlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart).
 
 ## Next useful increments
 

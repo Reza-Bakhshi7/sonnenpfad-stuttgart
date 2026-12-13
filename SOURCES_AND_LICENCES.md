@@ -1,6 +1,6 @@
 # Sources and licences
 
-Status: 21 November 2026. This file lists every external source that Sonnenpfad Stuttgart uses or ships, with the required credit. The application code is MIT-licensed ([LICENSE](LICENSE)); that licence does not cover the data, fonts, icons or services below.
+Status: 21 November 2026. This file lists every external source that Sonnenpfad Stuttgart uses or ships, with the required credit. The application code is MIT-licensed ([LICENSE](LICENSE)). That licence covers original application code only; it does not override third-party software licences or license the atlas-derived datasets, and it does not cover the data, fonts, icons or services below.
 
 ## Data shipped in this repository
 

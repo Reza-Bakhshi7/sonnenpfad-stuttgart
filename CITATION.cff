@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "Sonnenpfad Stuttgart"
+abstract: "Sun/shade-aware pedestrian routing and planning web app for Stuttgart, built on the Pedestrian Atlas Stuttgart."
+authors:
+  - family-names: "Bakhshi"
+    given-names: "Mohammadreza"
+version: "0.25.4"
+date-released: "2026-12-03"
+url: "https://sonnenpfad-stuttgart.de/"
+repository-code: "https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart"
+license: MIT
+keywords:
+  - Stuttgart
+  - pedestrian
+  - walkability
+  - accessibility
+  - routing
+  - GIS
+  - shade
+  - urban heat
+references:
+  - type: database
+    title: "Pedestrian Atlas Stuttgart"
+    authors:
+      - family-names: "Bakhshi"
+        given-names: "Mohammadreza"
+    version: "2026-09-15"
+    url: "https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart"
+    repository-code: "https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart"
+    license: ODbL-1.0
