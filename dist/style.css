@@ -490,3 +490,4 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 @media(max-width:800px){
  .phone-lite.is-navigating .map-tools,.phone-lite.is-navigating .maplibregl-ctrl-top-right,.phone-lite.is-navigating #mobile-dock,.phone-lite.is-navigating .theme-legend{display:none!important}
 }
+.nav-simulation #nav-banner::after{content:attr(data-simulation);position:absolute;right:12px;bottom:-22px;padding:2px 8px;border-radius:9px;background:#f2b233;color:#3d2a00;font-size:11px;font-weight:700}

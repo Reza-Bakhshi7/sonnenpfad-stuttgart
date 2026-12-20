@@ -222,6 +222,7 @@ const UI_TEXT={de:{
  mapCredits:'Kartenquellen',
  metresInSun:'davon {metres} m in der Sonne',
  tabThemes:'Themen',
+ navSimulation:'Simulation',
  obsTitle:'Schatten-Erfassung',
  obsCount:'{count} Punkte',
  obsSun:'☀ Sonne',
@@ -559,6 +560,7 @@ const UI_TEXT={de:{
  mapCredits:'Map credits',
  metresInSun:'{metres} m of it in the sun',
  tabThemes:'Themes',
+ navSimulation:'Simulation',
  obsTitle:'Shade survey',
  obsCount:'{count} points',
  obsSun:'☀ Sun',
@@ -1817,11 +1819,15 @@ function startNavigation(){
  $('nav-stop').textContent=tr('end');$('nav-reroute').textContent=tr('recalculate');
  setNavBanner({arrow:'⌖',instruction:tr('findingYourLocation')});
  navigator.wakeLock?.request('screen').then(lock=>{if(nav)nav.lock=lock;else lock.release();}).catch(()=>{});
- nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:tr('navNeedsLocation')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ // ?simulation=1: a virtual walk along the route (about three times walking speed) instead of GPS, for tests and demonstrations anywhere.
+ if(new URLSearchParams(location.search).get('simulation')==='1'){nav.sim=true;nav.simAlong=0;document.body.classList.add('nav-simulation');$('nav-banner').dataset.simulation=tr('navSimulation');
+  const step=()=>{if(!nav?.sim)return;nav.simAlong=Math.min(nav.measure.total,nav.simAlong+4);const p=ll(pointAt(nav.measure,nav.simAlong));onNavigationPosition({coords:{longitude:p[0],latitude:p[1],accuracy:5,heading:routeBearingAt(nav.measure,nav.simAlong),speed:1.3}});if(nav&&nav.simAlong>=nav.measure.total)clearInterval(nav.watch);};
+  nav.watch=setInterval(step,1000);step();}
+ else nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:tr('navNeedsLocation')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
  syncMobileDock();
 }
 function stopNavigation(){
- if(!nav)return;navigator.geolocation.clearWatch(nav.watch);nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
+ if(!nav)return;if(nav.sim)clearInterval(nav.watch);else navigator.geolocation.clearWatch(nav.watch);document.body.classList.remove('nav-simulation');nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
  document.body.classList.remove('is-navigating');$('nav-banner').hidden=true;map?.easeTo({bearing:0,duration:400});syncMobileDock();
 }
 function onNavigationPosition(position){

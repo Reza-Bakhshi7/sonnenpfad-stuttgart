@@ -120,3 +120,5 @@ console.log('Phone guide: routing only, computer for the rest.');
  const css=fs.readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');assert(css.includes('.phone-lite.is-navigating .map-tools,.phone-lite.is-navigating .maplibregl-ctrl-top-right,.phone-lite.is-navigating #mobile-dock'));
  console.log('Phone navigation: six profile symbols, places and tree crowns around the route, clean walking view.');
 }
+assert(fs.readFileSync(new URL('./navigation.mjs',import.meta.url),'utf8').includes("get('simulation')==='1'"),'navigation simulation missing');
+console.log('Navigation simulation available with ?simulation=1.');
