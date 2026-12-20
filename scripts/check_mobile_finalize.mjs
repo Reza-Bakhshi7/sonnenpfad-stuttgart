@@ -122,3 +122,4 @@ console.log('Phone guide: routing only, computer for the rest.');
 }
 assert(fs.readFileSync(new URL('./navigation.mjs',import.meta.url),'utf8').includes("get('simulation')==='1'"),'navigation simulation missing');
 console.log('Navigation simulation available with ?simulation=1.');
+{const s=fs.readFileSync(new URL('./navigation.mjs',import.meta.url),'utf8'),c={};vm.runInNewContext(s.slice(s.indexOf('const NAV_PERSON='),s.indexOf('function navigationMarker(')),c);assert(!c.navigationIcon('vision').includes('M25 16 L32 8 L39 16'),'white cane symbol without the direction tip');console.log('White cane symbol without the extra direction tip.');}
