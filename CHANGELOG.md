@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Navigation on larger screens works like on phones: places, tree crowns and real-time shade around the route, and no map tools, compass or time bar while navigating.
+
 ## 0.26.0 — 20 December 2026
 
 Better routing and navigation on phones.

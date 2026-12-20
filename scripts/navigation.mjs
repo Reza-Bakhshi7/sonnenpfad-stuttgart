@@ -88,11 +88,12 @@ function startNavigation(){
   const step=()=>{if(!nav?.sim)return;nav.simAlong=Math.min(nav.measure.total,nav.simAlong+4);const p=ll(pointAt(nav.measure,nav.simAlong));onNavigationPosition({coords:{longitude:p[0],latitude:p[1],accuracy:5,heading:routeBearingAt(nav.measure,nav.simAlong),speed:1.3}});if(nav&&nav.simAlong>=nav.measure.total)clearInterval(nav.watch);};
   nav.watch=setInterval(step,1000);step();}
  else nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:tr('navNeedsLocation')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ if(!isMobileMap()){nav.autoShade=!shadeOverlay;routeExtrasChanged();}
  syncMobileDock();
 }
 function stopNavigation(){
- if(!nav)return;if(nav.sim)clearInterval(nav.watch);else navigator.geolocation.clearWatch(nav.watch);document.body.classList.remove('nav-simulation');nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
- document.body.classList.remove('is-navigating');$('nav-banner').hidden=true;map?.easeTo({bearing:0,duration:400});syncMobileDock();
+ if(!nav)return;const desktopShade=!isMobileMap()&&nav.autoShade;if(nav.sim)clearInterval(nav.watch);else navigator.geolocation.clearWatch(nav.watch);document.body.classList.remove('nav-simulation');nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
+ document.body.classList.remove('is-navigating');$('nav-banner').hidden=true;map?.easeTo({bearing:0,duration:400});if(!isMobileMap()){if(desktopShade&&shadeOverlay)setShadeOverlay(false);routeExtrasChanged();}syncMobileDock();
 }
 function onNavigationPosition(position){
  if(!nav)return;const p=[position.coords.longitude,position.coords.latitude],here=local(p),place=locateOnRoute(nav.measure,here,nav.along),de=lang==='de';

@@ -1824,11 +1824,12 @@ function startNavigation(){
   const step=()=>{if(!nav?.sim)return;nav.simAlong=Math.min(nav.measure.total,nav.simAlong+4);const p=ll(pointAt(nav.measure,nav.simAlong));onNavigationPosition({coords:{longitude:p[0],latitude:p[1],accuracy:5,heading:routeBearingAt(nav.measure,nav.simAlong),speed:1.3}});if(nav&&nav.simAlong>=nav.measure.total)clearInterval(nav.watch);};
   nav.watch=setInterval(step,1000);step();}
  else nav.watch=navigator.geolocation.watchPosition(onNavigationPosition,()=>setNavBanner({arrow:'!',instruction:tr('navNeedsLocation')}),{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+ if(!isMobileMap()){nav.autoShade=!shadeOverlay;routeExtrasChanged();}
  syncMobileDock();
 }
 function stopNavigation(){
- if(!nav)return;if(nav.sim)clearInterval(nav.watch);else navigator.geolocation.clearWatch(nav.watch);document.body.classList.remove('nav-simulation');nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
- document.body.classList.remove('is-navigating');$('nav-banner').hidden=true;map?.easeTo({bearing:0,duration:400});syncMobileDock();
+ if(!nav)return;const desktopShade=!isMobileMap()&&nav.autoShade;if(nav.sim)clearInterval(nav.watch);else navigator.geolocation.clearWatch(nav.watch);document.body.classList.remove('nav-simulation');nav.marker.remove();nav.lock?.release?.().catch?.(()=>{});nav=null;
+ document.body.classList.remove('is-navigating');$('nav-banner').hidden=true;map?.easeTo({bearing:0,duration:400});if(!isMobileMap()){if(desktopShade&&shadeOverlay)setShadeOverlay(false);routeExtrasChanged();}syncMobileDock();
 }
 function onNavigationPosition(position){
  if(!nav)return;const p=[position.coords.longitude,position.coords.latitude],here=local(p),place=locateOnRoute(nav.measure,here,nav.along),de=lang==='de';
@@ -2060,7 +2061,9 @@ function applyTheme({reload=true}={}){
 
 function updateCrossingLegend(){const box=$('crossing-legend');if(!box)return;box.hidden=!exploreMode||!selectedPois.has(1);if(box.hidden)return;box.replaceChildren();const heading=document.createElement('strong');heading.textContent=tr('signalCrossingQualityInThe');box.append(heading);for(const quality of [3,2,1,0]){const definition=CROSSING_CLASSES[quality],item=document.createElement('div'),dot=document.createElement('i'),text=document.createElement('span');item.className='crossing-legend-item';dot.style.background=definition.color;text.textContent=`${definition[lang]} · ${definition[lang+'Rule']}`;item.append(dot,text);box.append(item);}const note=document.createElement('small');note.textContent=tr('colourSoundVibrationAndTactile');box.append(note);}
 // Phone with a route: every place kind (benches, barriers, kerbs, crossings, lifts …) is shown around the route.
-function phoneRouteExtras(){return isMobileMap()&&!exploreMode&&Boolean(result&&!result.error);}
+// Places, tree crowns and shade around the route: on phones whenever a route is shown, on larger screens while navigating.
+function phoneRouteExtras(){return (isMobileMap()||document.body.classList.contains('is-navigating'))&&!exploreMode&&Boolean(result&&!result.error);}
+function routeExtrasChanged(){if(!map)return;applyPoiFilter({reload:false});if(phoneRouteExtras()){if(!shadeOverlay&&currentSun?.altitude>2)setShadeOverlay(true);}else{map.getSource('trees-2d')?.setData(fc([]));map.getSource('pois')?.setData(fc([]));}activeCityViewSignature='';loadVisibleCityTiles({force:true}).catch(console.warn);}
 function applyPoiFilter({reload=true}={}){const route=phoneRouteExtras();for(const id of ['poi-points','poi-overview'])if(map?.getLayer(id)){map.setFilter(id,route?['has','k']:['in',['get','k'],['literal',[...selectedPois]]]);map.setLayoutProperty(id,'visibility',exploreMode||route?'visible':'none');}updateCrossingLegend();if(reload&&exploreMode&&ready)loadVisibleCityTiles().catch(console.warn);}
 
 function updateStep4Language(){if(!$('theme'))return;for(const option of $('theme').options)option.textContent=THEME_DEFS[option.value]?.[lang]||option.textContent;for(const label of document.querySelectorAll('.theme-option')){const definition=THEME_DEFS[label.dataset.theme];if(!definition)continue;label.querySelector('.theme-name').textContent=definition[lang];label.title=definition[lang]+': '+definition[lang+'Help'];label.dataset.tooltip=label.title;label.querySelector('input').setAttribute('aria-label',`${definition[lang]}. ${definition[lang+'Help']}`);}for(const label of document.querySelectorAll('.poi-toggle')){const definition=POI_DEFS.find(item=>item.k===+label.dataset.kind);if(definition){label.querySelector('.poi-name').textContent=definition[lang];label.title=definition[lang];label.dataset.tooltip=definition[lang];label.querySelector('input').setAttribute('aria-label',definition[lang]);}}const layersToggle=$('layers-toggle'),layersTitle=t('layersTitle');layersToggle.title=layersTitle;layersToggle.setAttribute('aria-label',layersTitle);$('theme-description').textContent=THEME_DEFS[activeTheme][lang+'Help'];renderThemeLegend();updateCrossingLegend();}
