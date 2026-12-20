@@ -482,3 +482,11 @@ footer button,footer .legal-link,.legal-links a{display:inline-flex;align-items:
 .shade-capture>p{min-height:18px;margin:8px 0 4px;color:#40566a}
 .shade-capture-tools{display:flex;justify-content:space-between}
 .shade-capture-tools button{min-height:36px;border:0;background:none;color:#1a56c4;font-size:13px;padding:0}
+
+/* Navigation symbol per profile, seen from above with a soft shadow; nothing else on the map while walking. */
+.nav-position.nav-icon{width:56px;height:56px;border:0;border-radius:0;background:none;box-shadow:none}
+.nav-position.nav-icon::before{content:'';position:absolute;inset:-10px;border-radius:50%;background:#1a73e824}
+.nav-position.nav-icon svg{position:relative;display:block;filter:drop-shadow(0 3px 3px #0b1f3f55)}
+@media(max-width:800px){
+ .phone-lite.is-navigating .map-tools,.phone-lite.is-navigating .maplibregl-ctrl-top-right,.phone-lite.is-navigating #mobile-dock,.phone-lite.is-navigating .theme-legend{display:none!important}
+}

@@ -109,3 +109,14 @@ console.log('Phone guide: routing only, computer for the rest.');
  assert.equal(lake[0].properties.name,'Feuersee','exact name before businesses nearby');
  console.log('Search: duplicates merged, house numbers matched to the typed street, Stuttgart first.');
 }
+// Phone navigation: a symbol per profile, places and tree crowns around a route, nothing extra while walking.
+{
+ const {displayDemand}=await import('./display-data.mjs');
+ const route=displayDemand({zoom:16,route:true}),far=displayDemand({zoom:13,route:true}),explore=displayDemand({zoom:16,route:true,explore:true});
+ assert.equal(route.pois,true);assert.equal(route.trees2d,true);assert.equal(far.pois,false);assert.equal(far.trees2d,false);assert.equal(explore.trees2d,false);
+ const navSource=fs.readFileSync(new URL('./navigation.mjs',import.meta.url),'utf8'),c={};vm.runInNewContext(navSource.slice(navSource.indexOf('const NAV_PERSON='),navSource.indexOf('function navigationMarker(')),c);
+ const icons=['standard','wheelchair','powerWheelchair','walkingAid','vision','stroller'].map(p=>c.navigationIcon(p));
+ assert.equal(new Set(icons).size,6,'every profile needs its own symbol');assert.equal(c.navigationIcon('custom'),c.navigationIcon('standard'));
+ const css=fs.readFileSync(new URL('../dist/style.css',import.meta.url),'utf8');assert(css.includes('.phone-lite.is-navigating .map-tools,.phone-lite.is-navigating .maplibregl-ctrl-top-right,.phone-lite.is-navigating #mobile-dock'));
+ console.log('Phone navigation: six profile symbols, places and tree crowns around the route, clean walking view.');
+}
