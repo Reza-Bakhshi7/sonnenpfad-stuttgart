@@ -4,6 +4,7 @@
 
 - Phone navigation: a symbol per mobility profile, seen from above like common navigation apps (arrow; wheelchair; power wheelchair; rollator; person with white cane; pushchair).
 - Phones with a route: every place kind (benches, barriers, kerbs, crossings, lifts, ramps, stairs, shelters) and flat tree crowns appear around the route from zoom 15, and the real-time shade is shown while the sun is up; during navigation it follows the clock.
+- Trees around a phone route are drawn as leafy crowns seen from above, each in its real crown size.
 - Navigation simulation: with `?simulation=1` in the address, "Go" walks the route virtually (about three times walking speed) instead of using GPS, so navigation can be tested and shown anywhere.
 - Phone navigation shows only the map, the route, the symbol and the instruction bar (no zoom, compass or bottom panel).
 
