@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The standard OpenStreetMap map is now the default background on phones and computers (OpenFreeMap, topographic and aerial stay selectable on computers).
 - Navigation on larger screens works like on phones: places, tree crowns and real-time shade around the route, and no map tools, compass or time bar while navigating.
 
 ## 0.26.0 — 20 December 2026
