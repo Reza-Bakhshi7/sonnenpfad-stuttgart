@@ -1,0 +1,49 @@
+{
+ "nodes": [
+  "routing/nodes-000.bin",
+  "routing/nodes-001.bin",
+  "routing/nodes-002.bin",
+  "routing/nodes-003.bin"
+ ],
+ "nodeCount": 211190,
+ "nodeStride": 8,
+ "edges": [
+  "routing/edges-000.bin",
+  "routing/edges-001.bin",
+  "routing/edges-002.bin",
+  "routing/edges-003.bin",
+  "routing/edges-004.bin",
+  "routing/edges-005.bin",
+  "routing/edges-006.bin",
+  "routing/edges-007.bin",
+  "routing/edges-008.bin",
+  "routing/edges-009.bin",
+  "routing/edges-010.bin",
+  "routing/edges-011.bin",
+  "routing/edges-012.bin",
+  "routing/edges-013.bin",
+  "routing/edges-014.bin",
+  "routing/edges-015.bin",
+  "routing/edges-016.bin",
+  "routing/edges-017.bin",
+  "routing/edges-018.bin",
+  "routing/edges-019.bin",
+  "routing/edges-020.bin",
+  "routing/edges-021.bin"
+ ],
+ "edgeCount": 231850,
+ "edgeStride": 48,
+ "snapIndex": [
+  "routing/snap-index-000.json",
+  "routing/snap-index-001.json",
+  "routing/snap-index-002.json",
+  "routing/snap-index-003.json",
+  "routing/snap-index-004.json"
+ ],
+ "snapGrid": 500,
+ "source": {
+  "graph": "routing.walk_edges + gap_supplement (Stage 2)",
+  "serverEdges": 221995,
+  "routingReference": "2026-08-30T20:21:06Z"
+ }
+}
