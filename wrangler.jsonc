@@ -1,14 +1,25 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sonnenpfad-stuttgart",
-  "main": "services/weather-worker.mjs",
+  "main": "worker/index.js",
   "compatibility_date": "2026-09-18",
+  // Runs before every "wrangler dev" and "wrangler deploy", also in the build of Cloudflare.
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // All other files are served without the Worker, which has a daily limit of requests.
     "run_worker_first": ["/api/*", "/admin", "/admin/*", "/city-config.json", "/", "/index.html"],
-    "not_found_handling": "single-page-application"
   },
-  "triggers": {"crons": ["15 23 * * *"]},
-  "d1_databases": [{"binding": "DB", "database_name": "sonnenpfad-platform", "database_id": "c0cd2fc5-864c-42b4-acd5-54f7ea067189", "migrations_dir": "migrations"}]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sonnenpfad-platform",
+      "database_id": "c0cd2fc5-864c-42b4-acd5-54f7ea067189",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Shortly after midnight in Stuttgart, in winter and in summer
+  "triggers": { "crons": ["15 23 * * *"] },
 }
