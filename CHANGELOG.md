@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.27.0 — unreleased
+
+A new look for the whole app, the 3D city, and tidied code. No function was added; routes are calculated as before.
+
+- New design for computer, phone and admin page: one set of icons, a font that is easy to read (Atkinson Hyperlegible Next), more space, shorter texts in guide, "Über" and notices.
+- Phone: a full-screen map with one sheet for search, options and result. Map themes, 3D and analysis are on the computer only.
+- 3D: surveyed buildings with roofs from the aerial photo and façades drawn by building type, 720,000 trees where trees stand, sunlight and shadows of the chosen time.
+- Admin page: clear overview with comparison to the period before, map of use, state of the routing server. Everybody has to log in again once.
+- Fixed: if a request to the routing server failed, the next routes could stay in the browser although the server was back.
+- Fixed: two empty tiles in the 3D terrain.
+- Fixed: names from OpenStreetMap can no longer be read as formulas when an exported CSV is opened in Excel.
+- The weather no longer has a switch and no longer recalculates a route when it changes.
+- Security: stricter Content-Security-Policy without inline code, login attempts limited per connection, session tokens stored as hashes only.
+- Code: rewritten as small modules with Vite, ESLint and Prettier. `dist/` is no longer in the repository. The data scripts are in `pipeline/`, the old check scripts became tests.
+
 ## 0.26.1 — 20 December 2026
 
 OpenStreetMap background and navigation on computers.

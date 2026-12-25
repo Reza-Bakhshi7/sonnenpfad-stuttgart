@@ -1,63 +1,56 @@
-# Admin area
+# Admin page
 
-`https://sonnenpfad-stuttgart.de/admin/` (link "Verwaltung" in *About Sonnenpfad*).
+`https://sonnenpfad-stuttgart.de/admin`. The site does not link to it.
 
-## Protection
+## Login
 
-1. **Login with password and TOTP code** (any authenticator app: Google/Microsoft Authenticator, 2FAS, Aegis …).
-   One admin account only, no registration. The password is stored as a PBKDF2-SHA256 hash, the TOTP key and a
-   session key as Cloudflare Worker secrets — never in the repository, the page or a log.
-2. Every code works once (replay refused); 5 failed logins from one address or 20 overall within 15 minutes lock
-   the login for 15 minutes; failures and logins are logged with a daily hashed address (no IP address).
-3. Session: signed `__Host-` cookie (HttpOnly, Secure, SameSite=Strict), ends after 30 minutes without activity or
-   8 hours at most; logout revokes it on the server. Every `/admin` page and `/api/admin/*` call is checked by the
-   Worker; without configuration the area stays closed (503).
-4. Login, logout and settings need same-origin JSON with a custom header (CSRF); all values are validated; the
-   dashboard writes text only with `textContent` (no HTML injection); `X-Frame-Options: DENY`, no caching.
+Password and a one-time code from an authenticator app. There is one account and no registration.
 
-Worker secrets: `ADMIN_PASSWORD_HASH`, `ADMIN_TOTP_SECRET`, `ADMIN_SESSION_KEY`, `OPS_TOKEN`.
+- The Worker stores a PBKDF2 hash of the password, the key of the authenticator app and a session key as secrets
+  (`ADMIN_PASSWORD_HASH`, `ADMIN_TOTP_SECRET`, `ADMIN_SESSION_KEY`). If one is missing, the page stays closed.
+- Every code works once. After five failed attempts from one connection the login is locked for 15 minutes; the same
+  happens after 100 failed attempts from everybody together.
+- The session is a random token in a `__Host-` cookie (HttpOnly, Secure, SameSite=Strict); the database holds only its
+  hash. It ends with the logout, after 30 minutes without activity, or after 8 hours.
+- Requests that change something need the same origin.
 
-## Usage statistics (privacy)
-
-The app sends anonymous events to `/api/event` (`scripts/usage.mjs`) on the production hosts only, never with Do Not
-Track or Global Privacy Control. Stored in Cloudflare D1 (`migrations/0001_platform.sql`):
-
-- `counts`: daily totals per event and dimension (feature names, districts, 1 km map cells, device class, browser and
-  system family, language, hour, weekday) — no IP addresses, locations, route points or user agents.
-- `visitors`: for the current day only, a hash of a random daily salt + IP + browser. Every night (Worker cron) it
-  becomes plain numbers (visitors, sessions, duration) and is deleted together with the salt. Returning visitors
-  across days are therefore not measurable — by design.
-- Retention of daily totals: 760 days by default, adjustable in the dashboard (30–760).
-
-Nothing is stored on the visitor's device, so no consent banner is needed (§ 25 TDDDG); the short processing of the
-IP address for the daily estimate rests on legitimate interest (Art. 6 (1) f GDPR). The privacy text in the About
-dialog describes this; have it checked legally before relying on it.
-
-## Server health
-
-`/usr/local/sbin/sonnenpfad-metrics` (every 5 minutes, [ops/metrics](../ops/metrics)) writes CPU, memory, disk,
-network, uptime, services, database size and connections, routing-API requests, latency and errors (from an IP-free
-timing log) and the backup result, then posts it to `https://sonnenpfad-stuttgart.de/api/ops` with the `X-Ops-Token`
-header (otherwise 404). The Worker keeps only the latest report in D1; after 15 minutes without one the dashboard
-shows an outage. The server has to report itself because a Worker cannot fetch a bare IP address (Cloudflare error
-1003). The token lives in `/etc/sonnenpfad-ops/token` (root only) and as the Worker secret `OPS_TOKEN`.
-
-## Controls
-
-- Maintenance mode: visitors see a maintenance page; admin stays reachable.
-- Emergency browser routing: overrides `serverRouting` in `/city-config.json` without a Git change.
-- Statistics retention.
-
-## One-time setup (owner, in a terminal in the repository folder)
+Set password and authenticator, now or later, in a terminal in this folder:
 
 ```sh
 npx wrangler login
 npm run admin-setup
 ```
 
-The script creates the free D1 database `sonnenpfad-platform`, applies the migrations, asks for the new admin
-password (hidden), shows the TOTP key for the authenticator app, checks a current code and stores the secrets
-(including the server-health token, read from the VM without being shown). It adds the database binding
-to `wrangler.jsonc`; that change is then published like any other release.
+For a new Cloudflare account, create the database first with `npx wrangler d1 create sonnenpfad-platform` and enter its
+id in `wrangler.jsonc`.
 
-To change the password or the authenticator later, run `npm run admin-setup` again.
+## Statistics
+
+The app reports what is used, for example "route, wheelchair, shade", never where. It reports from the published site
+only, and not if the browser sends Do Not Track or Global Privacy Control, or after `?zaehlen=aus`.
+
+| Table in D1      | Content                                                                                         |
+| ---------------- | ----------------------------------------------------------------------------------------------- |
+| `counts`         | totals per day: features, districts, map cells of 1 km, browser family, language, hour          |
+| `visitors`       | today only: a hash of address and browser with a random salt, to count visitors                 |
+| `settings`       | maintenance, browser routing, how long totals are kept (30 to 760 days), the last server report |
+| `security`       | logins, failed logins and changed settings                                                      |
+| `admin_sessions` | open sessions                                                                                   |
+
+At night the Worker turns `visitors` into numbers and deletes the hashes together with the salt. Whether somebody comes
+back on another day can therefore not be seen. Addresses and coordinates are never stored.
+
+## Server
+
+The routing server sends a report every five minutes ([ops/metrics](../ops/metrics)) with the token `OPS_TOKEN`. After 15
+minutes without a report the page shows a warning.
+
+## Switches
+
+- **Maintenance:** visitors see a notice instead of the app.
+- **Browser routing:** routes are calculated in the browser instead of on the server, within about a minute.
+
+## Working on it
+
+`npm run demo-data` fills a local database with invented numbers and prints a login for localhost; then
+`npm run preview`.

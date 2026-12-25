@@ -14,12 +14,11 @@ pushed to the private repository `Reza-Bakhshi7/sonnenpfad-backups` with a write
 key that is valid for that repository alone. Only the two newest snapshots are kept; the
 history is replaced on each run, so the repository does not grow.
 
-The **private** key exists only on the owner's PC in `C:\Thesis\App\backup-key\gnupg`
-(never in a repository, never on the server). Keep an additional offline copy of that folder
-(e.g. a USB stick): without it the backups cannot be read.
+The **private** key exists only offline with the owner, never in a repository or on the server.
+Keep a second offline copy: without the key the backups cannot be read.
 
-The copy to the PC (`C:\Thesis\App\backups\update-backups.ps1`, to be started by hand or by a scheduled task) keeps the eight newest
-snapshots in `C:\Thesis\App\backups\archive`.
+`ops/backup/update-backups.ps1` copies the snapshots to the owner's computer and keeps the
+eight newest.
 
 ## Check
 
@@ -31,11 +30,11 @@ Every snapshot has `SHA256SUMS` (checksums of the encrypted files) and `INFO` (t
 
 ## Restore
 
-On the PC (Git Bash), decrypt the newest snapshot:
+Decrypt the newest snapshot on the computer with the private key:
 
 ```sh
-export GNUPGHOME=/c/Thesis/App/backup-key/gnupg
-cd /c/Thesis/App/backups/sonnenpfad-backups && git pull
+export GNUPGHOME=<folder of the private key>
+cd sonnenpfad-backups && git pull
 cd "$(ls -d 20* | tail -1)" && sha256sum -c SHA256SUMS
 cat database.dump.gpg.part* | gpg --decrypt > sonnenpfad.dump
 gpg --decrypt server-config.tar.gz.gpg > server-config.tar.gz
@@ -51,6 +50,7 @@ sudo systemctl daemon-reload && sudo systemctl enable --now sonnenpfad-profile-v
 curl -s https://<server>/profile-v2/health
 ```
 
-Then recreate the Python environment of the routing service (`services/profile-api-v1`) and
-update the server address in the app (`PROFILE_V2_API`) if the IP changed. Until the server is
-back, switch the app to browser routing (`"serverRouting": false` in `dist/city-config.json`).
+Then create the Python environment of the routing service again. If the address of the server
+changed, enter the new one in `src/config.js`, `public/_headers` and
+`.github/workflows/uptime.yml`. Until the server is back, switch the app to
+[browser routing](operations-runbook.md#browser-routing).

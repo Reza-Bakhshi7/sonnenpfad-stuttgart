@@ -1,45 +1,46 @@
-# Operations runbook
+# Runbook
 
-## Production
+|            |                                                                                                      |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Site       | `https://sonnenpfad-stuttgart.de`, Cloudflare Worker `sonnenpfad-stuttgart`                          |
+| Publishing | every push to `main`: `npm run build`, `npx wrangler deploy` in Cloudflare                           |
+| Routes     | `https://138.2.184.1/profile-v2/`, virtual machine at Oracle, [routing-server.md](routing-server.md) |
+| Numbers    | [admin page](admin.md)                                                                               |
+| Backups    | daily, [backup-and-restore.md](backup-and-restore.md)                                                |
 
-- Application: `https://sonnenpfad-stuttgart.de/` (Cloudflare alias `https://sonnenpfad-stuttgart.mohammadreza-bakhshi.workers.dev/`)
-- Source: `Reza-Bakhshi7/sonnenpfad-stuttgart`, branch `main`; Cloudflare Workers Builds runs `npm run build` and `npx wrangler deploy` on every push to `main`.
-- Routing: Sonnenpfad server (Oracle Always Free VM) behind Nginx at `https://138.2.184.1/profile-v2/`; details, limits and the update procedure in [server-routing-release.md](server-routing-release.md).
-- Weather: Cloudflare Worker `/api/weather` (`services/weather-worker.mjs`), Open-Meteo with MET Norway fallback.
+## Something is wrong
 
-## Monitoring and backups
+| What you see                       | Look at                                               | Do                                                                         |
+| ---------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------- |
+| Routes fail or take long           | `/profile-v2/health`                                  | switch to browser routing (below), then restart the service or the machine |
+| The machine is stopped             | Oracle console                                        | start it; meanwhile the app routes in the browser                          |
+| The site is broken after a release | Cloudflare, Deployments                               | roll back there, then revert the merge                                     |
+| The map stays empty                | `https://tiles.openfreemap.org`, WebGL in the browser | wait; other background maps still work                                     |
+| No weather                         | `/api/weather`                                        | nothing, the app works without it                                          |
 
-- Availability: the `uptime` GitHub Actions workflow checks the website and `/profile-v2/health` a few times a day (scheduled every 15 minutes, but GitHub really starts it every 4-9 hours, measured 18-22 November 2026), so an outage can go unnoticed for hours. A failure opens one issue labelled `outage` (GitHub notifies the owner by e-mail); recovery closes it. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable the workflow in the Actions tab if that happens.
-- Backups: daily, encrypted, see [backup-and-restore.md](backup-and-restore.md).
-- Idle protection: Oracle may reclaim an Always Free A1 VM when CPU, network and memory all stay below 20 % for 7 days. `sonnenpfad-ballast.service` ([ops/ballast](../ops/ballast)) holds 2.4 GB of memory (about 25–30 % in total), uses no CPU or network and is the first process the kernel kills under memory pressure. Install: copy `sonnenpfad-ballast.py` to `/usr/local/sbin/sonnenpfad-ballast` and the unit to `/etc/systemd/system/`, then `systemctl enable --now sonnenpfad-ballast`. Switch off: `systemctl disable --now sonnenpfad-ballast`. Check the effect in the Oracle console (Monitoring, MemoryUtilization).
-- Without a production-ready routing server, and when a server route fails as unavailable, the app routes in the browser and rechecks the server at most once a minute; the retired API 0.2 (`/route`, port 8000) is no longer used by the app.
+### Browser routing
 
-## Routine verification
+The browser has a copy of the graph and gives the same routes, only slower.
 
-1. GitHub Actions passed for the deployed commit.
-2. The About dialog shows the expected version on both hosts.
-3. A route in Direct, Shade and Sun and in a mobility profile; the result shows walking time, distance and shade.
-4. `https://138.2.184.1/profile-v2/health` answers `running` with `production_ready: true`.
-5. 2D/3D switch, time slider, both languages and a narrow mobile viewport.
+- On the admin page: **Browser routing**.
+- Without the admin page: set `"serverRouting": false` in `public/city-config.json` and push to `main`.
 
-## Failure modes
+The app also does this by itself when the server does not answer, and tries the server again after a minute.
 
-| Symptom | First check | Response |
-| --- | --- | --- |
-| Routes fail with a server message | `/profile-v2/health`, VM state in the Oracle console | Restart the VM or the service; if it stays broken, switch to browser routing (below) |
-| VM stopped by Oracle (idle reclamation) | Oracle console, instance state | Start the instance; the app routes in the browser while the server is unreachable |
-| Blank or old site | Cloudflare deployment and browser cache | Verify the deployed commit; reload without cache |
-| Map unavailable | WebGL and the OpenFreeMap request | Check hardware acceleration; another base map can be selected |
-| Weather missing | `/api/weather` response | The app keeps working without weather; the providers recover on their own |
+## After a release
 
-## Emergency: browser routing
+1. The version under "Über" is the new one.
+2. A route each with "direct", "shade", "sun" and with a wheelchair.
+3. Phone and computer, German and English, 2D and 3D.
+4. The admin page shows new numbers and the server report.
 
-Set `"serverRouting": false` in `dist/city-config.json` and merge to `main`. About a minute later every route is calculated in the browser on an identical copy of the server graph. Set it back to `true` once the server is healthy.
+## Monitoring
 
-## Rollback
+`.github/workflows/uptime.yml` checks site and routing server and opens an issue labelled `outage`, which GitHub sends by
+e-mail. GitHub starts the check only every four to nine hours and stops it after 60 days without a commit; it can be
+switched on again under Actions.
 
-Revert the release on `main` or redeploy the previous tag; Cloudflare rebuilds automatically. Server updates roll back automatically when their checks fail, see [server-routing-release.md](server-routing-release.md).
-
-## Incident record
-
-Record start and end, affected version, user impact, evidence, mitigation, root cause and follow-up in a GitHub issue, without secrets or unnecessary personal data.
+Oracle may take back a free machine that is idle for a week. `sonnenpfad-ballast` ([ops/ballast](../ops/ballast)) keeps
+2.4 GB of memory in use to prevent that, and gives it up first when memory gets short. To install it, copy the script to
+`/usr/local/sbin/sonnenpfad-ballast` and the unit to `/etc/systemd/system/`, then
+`systemctl enable --now sonnenpfad-ballast`.

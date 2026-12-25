@@ -1,83 +1,55 @@
-# Architecture — version 0.23
+# Architecture
 
-## System overview
+```
+Browser ──── static files ────────► Cloudflare (dist/)
+   │  ├────── /api/weather ───────► Worker ──► Open-Meteo, MET Norway
+   │  ├────── /api/event ─────────► Worker ──► D1 (daily totals)
+   │  └────── route request ──────► Routing server (Oracle Cloud, Frankfurt)
+   └───────── map tiles, places ──► OpenFreeMap, OpenStreetMap, LGL, Photon
+```
 
-| Part | Where | What it does |
-| --- | --- | --- |
-| Web app | `dist/` (built from `scripts/*.mjs` by `scripts/build-cloudflare.mjs`) | MapLibre map, routing UI, explore/analysis, live navigation, DE/EN (`scripts/i18n.mjs`) |
-| Browser workers | embedded in `dist/app-v7.mjs` | shadow rasters; emergency routing engine on a copy of the server graph (`dist/city/routing/`) |
-| Cloudflare Worker | `services/weather-worker.mjs` + `services/platform.mjs` | static files, weather proxy, anonymous usage counts, admin login and API, maintenance and emergency switches |
-| Cloudflare D1 | `migrations/` | daily usage totals, admin sessions, settings, security events |
-| Routing server | Oracle VM (Frankfurt), `services/profile-api-v1` | FastAPI + in-memory graph from PostGIS, all profiles, shade model; Nginx `/profile-v2/` |
-| Server operations | `ops/backup`, `ops/metrics` | daily GPG-encrypted backups to a private repository; health metrics for the admin dashboard |
-| Monitoring | `.github/workflows/uptime.yml` | availability check a few times a day (GitHub schedule, irregular), GitHub issue on outage |
-| Data pipeline | `scripts/*.py` (local, reads the atlas GeoPackage) | city tiles, routing graph export, analysis data (`dist/city/planner/`), state outline |
+## App (`src/`)
 
-A route request: browser → `https://138.2.184.1/profile-v2/v1/route` → engine → GeoJSON with per-segment
-attributes and profile violations → blue line with orange sections. Without a ready server the same graph is
-routed in the browser. Explore/analysis reads static tiles and the per-district analysis files only; nothing
-is computed on a server. See also [admin.md](admin.md), [analysis.md](analysis.md), [i18n.md](i18n.md),
-[backup-and-restore.md](backup-and-restore.md), [operations-runbook.md](operations-runbook.md).
+Plain JavaScript modules, built with Vite. No framework: the map does most of the work, and the panel beside it is
+static HTML in `index.html` that the modules fill.
 
-## Details (written for 0.16, still valid unless noted)
+- `state.js` holds the state of the app. Modules tell each other about changes with events (`lib/events.js`).
+- `route/` is the planner: fields, options, result, directions, navigation, sharing.
+- `explore/` is the map and analysis for planners. It exists on large screens only.
+- `map/` contains everything drawn on the map. `map/city3d/` is loaded with the first switch to 3D.
+- `engine/` calculates sun, shadows and routes without touching the page. It runs in `workers/`, so that the map stays
+  smooth, and in the tests.
+- `ui/` and `styles/` are the dialogs, the bottom sheet of the phone version and the styles. The phone version
+  (`(max-width: 800px)`, or touch screens lower than 500px) is a map with one sheet and has fewer functions on purpose.
+- `admin/` is the page behind `/admin`, see [admin.md](admin.md).
 
-## Two application modes
+The address contains the state (`route/share.js`, `explore/filters.js`). People share these links, so parameter names
+must not change.
 
-Routing starts with a quiet basemap, endpoint selection and route controls. It
-loads no Atlas paths, POIs, object attributes, DEM or shadow geometry merely to
-open or pan the map. Every profile is calculated on the Sonnenpfad server
-(Stage 2, `services/profile-api-v1`), including shade and sun weighting; the
-browser only draws the answer, its orange profile violations and the elevation
-profile. The browser routing engine stays bundled as a fallback for when the
-server is unreachable, at start-up or during a session.
+## Data
 
-Explore retains camera/route state while exposing the Atlas themes and optional
-POIs. There is one selected theme, and only that theme's values are requested.
-Details are fetched from a tile shard after a click, on desktop or touch devices.
-Pointer movement never opens cards or fetches attributes. Leaving Explore closes
-cards, hides data layers, stops optional shadow work and discards stale display
-responses. No routing action is triggered by ordinary exploration clicks.
+`npm run tiles` cuts `data/city` into small files under `public/city`: the browser loads only the 1 km tiles in view and
+only the values of the chosen theme. The revision in `manifest.json` is part of every request, so files can be cached
+for a day. Buildings, trees and roof photos of the 3D city are in `public/city3d`; the format is described in
+[pipeline/README.md](../pipeline/README.md).
 
-## Data and display
+Far away the 3D city is one file with simple blocks. Near the camera it is replaced tile by tile by the surveyed
+buildings. Their façades are drawn in the shader according to building type, height and roof; they are not photos.
 
-`build-display-assets.mjs` creates independent immutable data families during the
-build: path geometry and flags, one value array per theme, minimal POI points,
-minimal 3D tree points, and full detail shards. A revision digest controls browser
-cache invalidation. Request deduplication and a bounded LRU retain recent files.
-The original city manifest, graph, elevation assets and shadow obstacles are not
-modified by this build step.
+## Routes
 
-The base style is local application code rather than a blocking external style
-JSON request. OpenFreeMap serves the vector tiles and glyphs. Native extruded OSM
-buildings share that source in both modes and all basemaps. Three loads on first
-3D display and draws only cached opaque tree instances. Native raster-dem terrain
-uses the existing local zoom pyramid 12–14 at 1× height, with a restrained
-hillshade. Tree bases sample the same immutable zoom-14 surface. Atlas route
-elevation remains in the routing metadata and chart. Building display estimates do not alter calculation heights.
+The app sends start, destination, requirements and time to the [routing server](routing-server.md) and checks the answer
+completely before drawing it. If the server cannot be reached, the same graph (`data/city/routing`) is routed in the
+browser. [routing.md](routing.md) describes the rules, which are identical on both sides.
 
-Atlas-wide modelled shadows show in 3D and, since 0.19, on request in 2D (button ◐). This loads
-original obstacle tiles on demand into a separate worker, without loading a graph
-or changing routing weights. The raster has lighter opacity (maximum 0.24) and
-updates after the camera settles. Route shadow analysis stays in its own worker.
+## Weather
 
-The city boundary has an opaque native mask and a camera-clipped screen mask in
-3D. Outside Stuttgart remains grey. Camera transitions and trip replay have a
-single owner and never query elevation or await optional display data.
+`/api/weather` returns the forecast for one fixed point in the city centre, so no position of a visitor leaves the
+Worker. It asks Open-Meteo and, if that fails or takes longer than 1.8 seconds, MET Norway and the German model of
+Open-Meteo. Answers are cached for ten minutes and used for up to two days when both services fail. Weather is shown and
+changes how strong shade looks on the map. It does not change routes.
 
-## Weather and hosting
+## Worker (`worker/`)
 
-Cloudflare serves HTML, JavaScript and immutable data as static assets. Only
-`/api/weather` runs the weather Worker. This endpoint centrally caches a fixed
-Stuttgart forecast, returns valid cached data immediately during refresh, and
-uses Open-Meteo with independent MET Norway fallback. It does not receive route
-endpoints or device location. The client retains valid cached values while
-refreshing, retries after failures and refreshes on reconnect/return to the app.
-Sources, retrieval time and stale state stay explicit. Missing provider radiation
-is not fabricated; MET sun influence uses a labelled cloud-cover estimate.
-
-## Oracle role
-
-Oracle/PostGIS holds the audited routing graph, Atlas attributes and elevation
-metadata. Stage 2 loads them read-only into memory at start and answers all route
-requests; see `server-routing-release.md` for limits, updates and rollback. Static
-application code and display assets stay at the CDN.
+`index.js` contains the routes. Static files are served by Cloudflare without running it, except for the start page and
+the admin page (maintenance mode, login). Statistics are described in [admin.md](admin.md).

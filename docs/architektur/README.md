@@ -1,6 +1,6 @@
 # Systemarchitektur – Präsentation
 
-Überblick über Sonnenpfad Stuttgart für Interessierte, Partner und die Stadtplanung (Stand November 2026, Version 0.23).
+Folien für Interessierte, Partner und die Stadtplanung, Stand November 2026 (Version 0.23). Seitdem hat sich die Oberfläche geändert, der Aufbau ist derselbe.
 Die Präsentation zum Herunterladen: [Sonnenpfad-Systemarchitektur.pptx](Sonnenpfad-Systemarchitektur.pptx). Technische Details stehen in [../architecture.md](../architecture.md).
 
 ## Gesamtarchitektur
