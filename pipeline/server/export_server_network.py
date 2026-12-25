@@ -175,8 +175,8 @@ def main():
     def chunks(stem, data):
         names = []
         for n, offset in enumerate(range(0, len(data), CHUNK)):
-            (out / f"{stem}-{n:03d}.bin").write_bytes(data[offset : offset + CHUNK])
-            names.append(f"routing/{stem}-{n:03d}.bin")
+            (out / f"{stem}-{n:03d}.tile").write_bytes(data[offset : offset + CHUNK])
+            names.append(f"routing/{stem}-{n:03d}.tile")
         return names
 
     items, snap_files = sorted(snap.items()), []

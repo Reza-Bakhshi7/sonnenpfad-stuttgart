@@ -1,7 +1,7 @@
 """Step 2: 3D building models LoD2 (CityGML) -> compact tiles.
 
-Output public/city3d/buildings/<tile>.bin  walls and roofs of every building of a tile
-       public/city3d/overview.bin          one simple block per building for the distance
+Output public/city3d/buildings/<tile>.tile  walls and roofs of every building of a tile
+       public/city3d/overview.tile          one simple block per building for the distance
        cache/footprints.pkl                for the steps after this one
 
 Tile format (little endian): six uint32 (magic, parts, points, faces, indices, buildings), then
@@ -434,7 +434,7 @@ def write_overview(parts, colours):
     delta = np.diff(points, axis=0, prepend=0)
     delta[start] = points[start]
     size = write_packed(
-        "overview.bin",
+        "overview.tile",
         np.array([OVERVIEW_MAGIC, len(rows), len(points)], "<u4"),
         *(rows[:, column].astype("<u2") for column in (1, 2)),
         *((delta[:, axis] & 0xFFFF).astype("<u2") for axis in range(2)),
@@ -458,7 +458,7 @@ def main():
         largest_first = sorted(tiles.items(), key=lambda item: -len(item[1]))
         for (column, row), columns in pool.map(encode, largest_first):
             if columns:
-                size += write_packed(f"buildings/{column}_{row}.bin", *columns)
+                size += write_packed(f"buildings/{column}_{row}.tile", *columns)
     print(f"buildings: {len(tiles)} tiles, {size / 1e6:.1f} MB")
 
 

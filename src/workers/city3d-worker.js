@@ -3,9 +3,9 @@ import { decodeBuildings, decodeOverview, decodeTrees } from '../map/city3d/deco
 import { fetchFile, unpack } from '../map/city3d/files.js';
 
 const tasks = {
-  buildings: async (key) => decodeBuildings(await unpack(`buildings/${key}.bin`)),
-  overview: async () => decodeOverview(await unpack('overview.bin')),
-  trees: async (key) => treeAttributes(decodeTrees(await unpack(`trees/${key}.bin`))),
+  buildings: async (key) => decodeBuildings(await unpack(`buildings/${key}.tile`)),
+  overview: async () => decodeOverview(await unpack('overview.tile')),
+  trees: async (key) => treeAttributes(decodeTrees(await unpack(`trees/${key}.tile`))),
   roofs: async (name) =>
     createImageBitmap(await (await fetchFile(`roofs/${name}.avif`)).blob(), {
       imageOrientation: 'flipY',

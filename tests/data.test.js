@@ -75,7 +75,7 @@ test('the published manifest names no local files', () => {
 const unpack = (file) => new Uint8Array(inflateRawSync(readBytes(file)));
 
 test('3D buildings can be drawn', () => {
-  const { corner, normal, index, quarters } = decodeBuildings(unpack('public/city3d/buildings/0_0.bin'));
+  const { corner, normal, index, quarters } = decodeBuildings(unpack('public/city3d/buildings/0_0.tile'));
   const vertices = corner.length / 4;
   assert.ok(index.length > 10_000);
   assert.ok(index.every((i) => i < vertices));
@@ -89,18 +89,26 @@ test('3D buildings can be drawn', () => {
 });
 
 test('3D overview covers the city', () => {
-  const { position, index, tiles } = decodeOverview(unpack('public/city3d/overview.bin'));
+  const { position, index, tiles } = decodeOverview(unpack('public/city3d/overview.tile'));
   assert.ok(tiles.length > 180);
   assert.ok(index.every((i) => i < position.length / 3));
   assert.ok(position.every(Number.isFinite));
 });
 
 test('3D trees stand in their tile', () => {
-  const trees = decodeTrees(unpack('public/city3d/trees/0_0.bin'));
+  const trees = decodeTrees(unpack('public/city3d/trees/0_0.tile'));
   assert.ok(trees.count > 500);
   for (let i = 0; i < trees.count; i++) {
     const { x, y, height, radius, ground } = trees.at(i);
     if (x < 0 || x > 1000 || y < 0 || y > 1000 || height < 1 || radius <= 0 || ground < 180)
       assert.fail(`tree ${i}`);
   }
+});
+
+test('no published file has an ending that download managers take over', () => {
+  const files = fs.readdirSync('public', { recursive: true }).map(String);
+  assert.deepEqual(
+    files.filter((file) => /\.(bin|zip|gz|img|exe|pdf)$/i.test(file)),
+    [],
+  );
 });

@@ -32,6 +32,15 @@
   ! Cache-Control
   Cache-Control: public, max-age=604800, must-revalidate
 
+# Download managers take over .bin files and application/octet-stream, even inside a page.
+/city3d/*.tile
+  ! Content-Type
+  Content-Type: application/vnd.sonnenpfad.tile
+
+/city/routing/*.tile
+  ! Content-Type
+  Content-Type: application/vnd.sonnenpfad.tile
+
 /dem/*
   ! Cache-Control
   Cache-Control: public, max-age=604800, must-revalidate

@@ -178,7 +178,7 @@ function faceNormal(at, count, areTriangles, x, y, z) {
 export function decodeOverview(bytes) {
   const file = new Columns(bytes, 3);
   const [magic, blockCount, pointCount] = file.header;
-  if (magic !== OVERVIEW.magic) throw new Error('Unknown format of overview.bin');
+  if (magic !== OVERVIEW.magic) throw new Error('Unknown format of overview.tile');
   const [bottom, height] = [file.u16(blockCount), file.u16(blockCount)];
   const [x, y] = [file.u16(pointCount), file.u16(pointCount)];
   const counts = file.u8(blockCount);

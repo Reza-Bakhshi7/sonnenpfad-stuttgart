@@ -10,7 +10,7 @@ let canvas;
 // The trees of the 3D view in the format of the route model
 async function measuredTrees(key) {
   const [west, south] = key.split('_').map((part) => Number(part) * 1000);
-  const trees = decodeTrees(await unpack(`trees/${key}.bin`));
+  const trees = decodeTrees(await unpack(`trees/${key}.tile`));
   return Array.from({ length: trees.count }, (_, i) => {
     const { x, y, height, radius, conifer } = trees.at(i);
     return { p: [west + x, south + y], r: radius, h: height, evergreen: conifer };

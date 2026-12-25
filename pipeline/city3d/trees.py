@@ -5,7 +5,7 @@ Outside forests it also has to be green in the aerial photo, so that lamp posts,
 buses do not become trees. Conifers are only known where OpenStreetMap has the leaf type.
 
 Input  cache/osm_polys.gpkg  land use polygons, `ogr2ogr` from an OpenStreetMap extract
-Output public/city3d/trees/<tile>.bin: uint32 count, then columns
+Output public/city3d/trees/<tile>.tile: uint32 count, then columns
        x, y (uint16, tile width / 65535), ground (uint16, 0.1 m above 150 m), colour (RGB565),
        height (uint8, 0.25 m), crown radius (uint8, 0.1 m), conifer (uint8)
 """
@@ -124,7 +124,7 @@ def make_tile(tile):
     ground = terrain[np.minimum((Y1 - y).astype(int), terrain.shape[0] - 1), (x - X0).astype(int)]
     rgb = colour.astype(np.uint16)
     size = write_packed(
-        f"trees/{tile[0]}_{tile[1]}.bin",
+        f"trees/{tile[0]}_{tile[1]}.tile",
         np.array([len(x)], "<u4"),
         np.round((x - west) / 1000 * 65535).astype("<u2"),
         np.round((y - south) / 1000 * 65535).astype("<u2"),

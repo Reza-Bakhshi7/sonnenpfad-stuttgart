@@ -49,7 +49,7 @@ that app and routing server have in common ([docs/routing-server.md](../docs/rou
 
 ## Graph in `routing/`
 
-Little-endian. `nodes-*.bin`: x and y as float32. `edges-*.bin`: 48 bytes per piece.
+Little-endian. `nodes-*.tile`: x and y as float32. `edges-*.tile`: 48 bytes per piece.
 
 | Byte   | Type    |                                                               |
 | ------ | ------- | ------------------------------------------------------------- |
