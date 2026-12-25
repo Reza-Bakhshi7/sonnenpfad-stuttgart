@@ -1,22 +1,8 @@
-## Purpose
+**What changes, and why?**
 
-Describe the user or operational outcome.
+**Checked**
 
-## Changes
-
-- 
-
-## Verification
-
-- [ ] `npm test` passes
-- [ ] German and English UI checked when text changed
-- [ ] Desktop and mobile behaviour considered
-- [ ] Data source, licence and attribution checked when data changed
-- [ ] Privacy and security impact considered
-- [ ] `CHANGELOG.md` updated when behaviour changed
-- [ ] Rollback is possible by reverting this pull request
-
-## Screenshots or evidence
-
-Add only non-sensitive material when it helps reviewers.
-
+- [ ] `npm test` and `npm run lint`
+- [ ] on a computer and on a phone, in German and English
+- [ ] new data or services: `SOURCES_AND_LICENCES.md`, `public/_headers`, privacy policy
+- [ ] `CHANGELOG.md`

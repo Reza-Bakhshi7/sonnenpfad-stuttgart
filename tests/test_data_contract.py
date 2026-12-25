@@ -7,10 +7,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG_PATH = ROOT / "config" / "data_catalog.json"
-VALIDATOR_PATH = ROOT / "scripts" / "validate_source.py"
+CATALOG_PATH = ROOT / "pipeline" / "data_catalog.json"
+VALIDATOR_PATH = ROOT / "pipeline" / "validate_source.py"
 
 SPEC = importlib.util.spec_from_file_location("validate_source", VALIDATOR_PATH)
 assert SPEC and SPEC.loader
