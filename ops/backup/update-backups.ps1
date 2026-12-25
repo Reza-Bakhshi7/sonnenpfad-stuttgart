@@ -1,6 +1,6 @@
 # Weekly local copy of the encrypted Sonnenpfad backups (kept: newest 8 snapshots).
 $ErrorActionPreference = 'Stop'
-$root = 'C:\Thesis\App\backups'
+$root = $PSScriptRoot  # next to a clone of the backup repository
 $repo = Join-Path $root 'sonnenpfad-backups'
 $archive = Join-Path $root 'archive'
 git -C $repo fetch -q origin
