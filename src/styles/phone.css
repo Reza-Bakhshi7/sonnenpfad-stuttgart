@@ -1,0 +1,366 @@
+/* On phones the map fills the screen and the panel becomes a sheet at the bottom
+   (ui/sheet.js). Planning at other times, exploring and 3D need a larger screen. */
+@media (max-width: 800px), (max-height: 500px) and (pointer: coarse) {
+  body {
+    display: block;
+  }
+
+  main {
+    position: fixed;
+    inset: 0;
+    border: 0;
+  }
+
+  .desktop-only,
+  .brand,
+  .mode-switch,
+  .long,
+  #swap,
+  #calculate,
+  #profile-description,
+  #preference-hint,
+  .tiles .desktop-only {
+    display: none !important;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  #panel {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    max-height: min(78dvh, 640px);
+    padding: 0 16px calc(16px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    background: var(--surface);
+    box-shadow: 0 -2px 18px rgb(16 42 64 / 20%);
+    scrollbar-gutter: auto;
+  }
+
+  #sheet-handle {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    width: 100%;
+    height: 26px;
+    background: var(--surface);
+    touch-action: none;
+  }
+
+  #sheet-handle::before {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: auto;
+    border-radius: 2px;
+    background: #b4c1ca;
+    content: '';
+  }
+
+  #route-panel > * + * {
+    margin-top: 14px;
+  }
+
+  /* Stage "plan": where to, and how */
+  [data-stage='plan'] #result,
+  [data-stage='plan'] #preferences,
+  [data-stage='plan'] #panel:not(.open) #profiles,
+  [data-stage='result'] .fields,
+  [data-stage='result'] #profiles,
+  [data-stage='result'] #preferences legend,
+  [data-stage='result'] #status:not(.error),
+  #preferences:disabled {
+    display: none;
+  }
+
+  .field input {
+    margin-right: 0;
+    font-size: 1rem;
+  }
+
+  #profiles legend {
+    margin-bottom: 6px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tiles label {
+    min-height: 62px;
+  }
+
+  /* Stage "result": the head is always visible, the rest when the sheet is open */
+  [data-stage='result'] #route-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  [data-stage='result'] #route-panel > * {
+    margin: 0;
+  }
+
+  [data-stage='result'] #preferences {
+    order: 1;
+  }
+
+  #result {
+    padding: 0;
+    border: 0;
+  }
+
+  .result-head {
+    flex-wrap: nowrap;
+  }
+
+  .figures strong {
+    font-size: 1.5rem;
+  }
+
+  #edit {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+  }
+
+  #navigate {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+
+  #panel:not(.open) :is(#result-shade ~ *) {
+    display: none;
+  }
+
+  /* Searching covers the whole screen, so the keyboard never hides the suggestions */
+  .searching #panel {
+    top: 0;
+    max-height: none;
+    padding-top: calc(10px + env(safe-area-inset-top));
+    border-radius: 0;
+  }
+
+  .searching #sheet-handle,
+  .searching #profiles,
+  .searching #status,
+  .searching .field::before,
+  .searching #menu-toggle {
+    display: none;
+  }
+
+  .searching .fields {
+    margin-right: 46px;
+  }
+
+  .searching #search-close {
+    display: grid;
+    position: absolute;
+    top: 4px;
+    right: -46px;
+  }
+
+  .searching .field {
+    position: static;
+  }
+
+  .suggestions {
+    top: calc(100% + 8px);
+    right: -46px;
+    max-height: calc(100dvh - 140px);
+    border: 0;
+    box-shadow: none;
+  }
+
+  .field:has(.suggestions:not([hidden])) {
+    z-index: 1;
+  }
+
+  /* Menu */
+  #menu-toggle {
+    display: grid;
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 12px;
+    z-index: 1;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  #site-links {
+    display: none;
+    position: fixed;
+    top: calc(66px + env(safe-area-inset-top));
+    left: 12px;
+    z-index: 3;
+    min-width: 210px;
+    padding: 6px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    font-size: 1rem;
+  }
+
+  #site-links.open {
+    display: grid;
+    gap: 0;
+  }
+
+  #site-links a,
+  #site-links button,
+  #site-links .language-switch {
+    display: flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: var(--ink);
+  }
+
+  #site-links .language-switch {
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 10px 10px;
+  }
+
+  /* Map */
+  .map-controls {
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+  }
+
+  .control-group {
+    border-radius: 23px;
+  }
+
+  .control-group button {
+    width: 46px;
+    height: 46px;
+  }
+
+  #map .maplibregl-ctrl-bottom-right {
+    bottom: var(--sheet-height, 0);
+  }
+
+  #navigation {
+    top: calc(12px + env(safe-area-inset-top));
+    right: 12px;
+    left: 12px;
+    flex-wrap: wrap;
+    width: auto;
+    translate: none;
+  }
+
+  #navigation-reroute {
+    order: 1;
+    width: 100%;
+  }
+
+  .navigating :is(#panel, #menu-toggle, .map-controls),
+  .picking :is(#panel, #menu-toggle, .map-controls) {
+    display: none;
+  }
+
+  #pick-bar {
+    display: grid;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+  }
+
+  #pick-bar strong {
+    grid-column: 1 / -1;
+  }
+
+  #pick-bar .secondary {
+    min-height: 44px;
+  }
+
+  #pick-cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    border: 3px solid var(--navy);
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--navy) 4px, transparent 5px);
+    box-shadow:
+      0 0 0 2px #fff,
+      inset 0 0 0 2px #fff;
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+
+  #toast {
+    top: calc(68px + env(safe-area-inset-top));
+    width: calc(100% - 24px);
+    max-width: none;
+    justify-content: space-between;
+  }
+
+  .card {
+    max-height: 40vh;
+  }
+
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .prose,
+  dialog header {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  dialog header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+
+  .sources {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .sources dd {
+    margin-bottom: 10px;
+  }
+}
+
+/* Held sideways, the sheet stands at the left and leaves the map visible beside it. */
+@media (max-height: 500px) and (pointer: coarse) {
+  #panel {
+    right: auto;
+    left: 12px;
+    width: min(360px, 50vw);
+    max-height: calc(100dvh - 72px);
+  }
+
+  .searching #panel {
+    left: 0;
+    width: 100%;
+  }
+
+  .maplibregl-map {
+    --sheet-height: 0;
+  }
+}

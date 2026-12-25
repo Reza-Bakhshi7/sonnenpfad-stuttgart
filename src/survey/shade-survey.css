@@ -1,0 +1,38 @@
+.survey {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  translate: -50%;
+  z-index: 5;
+  width: min(360px, calc(100vw - 24px));
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.survey h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.survey div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.survey div button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 72px;
+  align-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.survey p {
+  min-height: 1.5em;
+  margin: 8px 0;
+}

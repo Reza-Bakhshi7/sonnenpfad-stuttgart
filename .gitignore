@@ -1,13 +1,14 @@
-.sites-runtime/
-.env
-*.tar.gz
-*.gpkg
-__pycache__/
 node_modules/
-build_data/*.json
-dist/app-v7.mjs
-dist/city/visual/
-dist/vendor/maplibre-v3.js
-dist/vendor/maplibre-gl*.mjs
-dist/vendor/three.mjs
+dist/
+public/city/
+.wrangler/
+.dev.vars
+.env
+
+# Data pipeline
+__pycache__/
 build/
+*.gpkg
+*.tar.gz
+work/
+.venv/

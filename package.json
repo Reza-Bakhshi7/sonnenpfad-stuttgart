@@ -1,16 +1,35 @@
 {
   "name": "sonnenpfad-stuttgart",
-  "version": "0.26.1",
+  "version": "0.27.0",
+  "description": "Route planner for shady, sunny and step-free walks in Stuttgart",
   "private": true,
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "build": "node scripts/build-cloudflare.mjs",
-    "test": "npm run build && node scripts/check_city_manifest.mjs && node scripts/check_step4.mjs && node scripts/check_crossing_accessibility.mjs && node scripts/check_slope_modes.mjs && node scripts/check_mobility_profiles.mjs && node scripts/check_access_blocks.mjs && node scripts/check_step5.mjs && node scripts/check_engine.mjs && node scripts/check_optimizations.mjs && node scripts/check_server_routing.mjs && node scripts/check_route_experience.mjs && node scripts/check_display_pipeline.mjs && node scripts/check_step6.mjs && node scripts/check_weather_service.mjs && node scripts/check_governance.mjs && node scripts/check_next_release.mjs && node scripts/check_public_assets.mjs && node scripts/check_app09.mjs && node scripts/check_mobile_finalize.mjs && node scripts/check_planner_navigation.mjs && node scripts/check_i18n.mjs && node scripts/check_platform.mjs && node scripts/check_shade_validation.mjs",
+    "tiles": "node scripts/build-tiles.js",
+    "dev": "npm run tiles && vite",
+    "build": "npm run tiles && vite build",
+    "preview": "wrangler dev",
+    "test": "npm run tiles && node --test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
     "deploy": "wrangler deploy",
-    "admin-setup": "node scripts/admin-setup.mjs"
+    "admin-setup": "node scripts/admin-setup.js",
+    "demo-data": "node scripts/demo-data.js"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
     "@maplibre/maplibre-gl-style-spec": "26.4.4",
-    "wrangler": "4.157.0"
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "maplibre-gl": "6.12.0",
+    "prettier": "3.10.3",
+    "three": "0.169.0",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
   }
 }

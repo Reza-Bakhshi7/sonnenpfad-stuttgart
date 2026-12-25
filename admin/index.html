@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Verwaltung · Sonnenpfad</title>
+    <link rel="icon" href="/app-icons/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/admin/dashboard.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <a class="brand" href="/">
+        <img src="/app-icons/favicon.svg" alt="" width="30" height="30" />
+        <strong>Sonnenpfad</strong> <span>Verwaltung</span>
+      </a>
+      <nav aria-label="Abschnitte">
+        <a href="#usage">Nutzung</a>
+        <a href="#server">Server</a>
+        <a href="#settings">Einstellungen</a>
+      </nav>
+      <button id="logout" class="secondary" type="button">Abmelden</button>
+    </header>
+
+    <main>
+      <p id="problem" class="banner" role="alert" hidden></p>
+      <p id="switches" class="banner" hidden></p>
+
+      <section id="usage">
+        <div class="section-head">
+          <h1>Nutzung</h1>
+          <p id="today" class="hint"></p>
+          <fieldset id="period" class="segmented">
+            <legend class="visually-hidden">Zeitraum</legend>
+            <label><input type="radio" name="days" value="7" />7 Tage</label>
+            <label><input type="radio" name="days" value="30" checked />30 Tage</label>
+            <label><input type="radio" name="days" value="90" />90 Tage</label>
+            <label><input type="radio" name="days" value="365" />1 Jahr</label>
+          </fieldset>
+        </div>
+
+        <dl id="figures"></dl>
+
+        <article class="wide">
+          <h2>Besucher und Aufrufe</h2>
+          <div id="visits-chart" class="chart"></div>
+          <details>
+            <summary>Als Tabelle</summary>
+            <div class="scroll"><table id="visits-table"></table></div>
+          </details>
+          <p class="hint">
+            Besucher werden pro Tag geschätzt. Wer an zwei Tagen kommt, zählt zweimal. In die Statistik geht
+            nicht ein, wer sie im Browser ablehnt.
+          </p>
+        </article>
+
+        <article>
+          <h2>Uhrzeit</h2>
+          <div id="hours-chart" class="chart"></div>
+        </article>
+        <article>
+          <h2>Wochentag</h2>
+          <div id="weekdays-chart" class="chart"></div>
+        </article>
+
+        <h2 class="group">Routen</h2>
+        <article class="wide">
+          <h3>Profil und Weg</h3>
+          <div class="scroll"><table id="routes-table"></table></div>
+        </article>
+        <article>
+          <h3>Stadtbezirke von Start und Ziel</h3>
+          <div id="route-districts"></div>
+        </article>
+        <article>
+          <h3>Warum keine Route gefunden wurde</h3>
+          <div id="route-failures"></div>
+        </article>
+
+        <h2 class="group">Stadt erkunden</h2>
+        <article class="wide split">
+          <div>
+            <h3>Betrachtete Kartenbereiche</h3>
+            <div id="view-map"></div>
+          </div>
+          <div>
+            <h3>Stadtbezirke in der Analyse</h3>
+            <div id="analysis-districts"></div>
+          </div>
+        </article>
+        <article>
+          <h3>Themen</h3>
+          <div id="themes"></div>
+        </article>
+        <article>
+          <h3>Orte</h3>
+          <div id="places"></div>
+        </article>
+        <article>
+          <h3>Filter der Analyse</h3>
+          <div id="filters"></div>
+        </article>
+        <article>
+          <h3>Weitere Funktionen</h3>
+          <div id="uses"></div>
+        </article>
+        <article class="wide">
+          <h3>In diesem Zeitraum nicht genutzt</h3>
+          <dl id="unused"></dl>
+        </article>
+
+        <h2 class="group">Geräte</h2>
+        <article class="wide columns">
+          <div>
+            <h3>Gerät</h3>
+            <div id="devices"></div>
+          </div>
+          <div>
+            <h3>Browser</h3>
+            <div id="browsers"></div>
+          </div>
+          <div>
+            <h3>System</h3>
+            <div id="systems"></div>
+          </div>
+          <div>
+            <h3>Sprache</h3>
+            <div id="languages"></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="server">
+        <div class="section-head">
+          <h1>Routing-Server</h1>
+          <p id="server-state"></p>
+        </div>
+        <dl id="server-figures"></dl>
+        <article>
+          <h3>Auslastung</h3>
+          <div id="server-meters"></div>
+        </article>
+        <article>
+          <h3>Dienste</h3>
+          <ul id="server-services"></ul>
+        </article>
+        <article class="wide columns" id="server-history">
+          <div>
+            <h3>CPU in Prozent</h3>
+            <div id="cpu-chart" class="chart"></div>
+          </div>
+          <div>
+            <h3>Arbeitsspeicher in Prozent</h3>
+            <div id="memory-chart" class="chart"></div>
+          </div>
+          <div>
+            <h3>Anfragen pro Stunde</h3>
+            <div id="requests-chart" class="chart"></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="settings">
+        <div class="section-head"><h1>Einstellungen</h1></div>
+        <article>
+          <div class="setting">
+            <div>
+              <h3 id="maintenance-label">Wartungsmodus</h3>
+              <p class="hint">Statt der App erscheint ein Hinweis. Diese Verwaltung bleibt erreichbar.</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              data-setting="maintenance"
+              aria-labelledby="maintenance-label"
+            ></button>
+          </div>
+          <div class="setting">
+            <div>
+              <h3 id="browser-routing-label">Routen im Browser berechnen</h3>
+              <p class="hint">
+                Für den Notfall, wenn der Routing-Server ausfällt. Wirkt nach etwa 30 Sekunden.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              data-setting="browserRouting"
+              aria-labelledby="browser-routing-label"
+            ></button>
+          </div>
+          <form id="retention" class="setting">
+            <div>
+              <h3><label for="retention-days">Statistik aufbewahren</label></h3>
+              <p class="hint">30 bis 760 Tage. Ältere Zahlen werden nachts gelöscht.</p>
+            </div>
+            <input id="retention-days" type="number" min="30" max="760" required />
+            <button class="secondary" type="submit">Speichern</button>
+          </form>
+        </article>
+        <article>
+          <h3>Anmeldungen und Änderungen</h3>
+          <div class="scroll"><table id="security-table"></table></div>
+        </article>
+      </section>
+    </main>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <form method="dialog">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-text"></p>
+        <div class="actions">
+          <button class="secondary" value="no">Abbrechen</button>
+          <button id="confirm-yes" class="primary" value="yes"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

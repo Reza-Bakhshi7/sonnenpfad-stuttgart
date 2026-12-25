@@ -1,0 +1,354 @@
+:root {
+  --navy: #143959;
+  --navy-dark: #0d2a43;
+  --sun: #f4c542;
+  --blue: #1a73e8;
+  --orange: #f28c28;
+  --ink: #1c2f3d;
+  --muted: #566773;
+  --line: #d8dfe4;
+  --surface: #fff;
+  --soft: #f2f5f7;
+  --tint: #e6eef5;
+  --error: #a83232;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(16 42 64 / 14%), 0 4px 16px rgb(16 42 64 / 12%);
+  --font: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+button,
+input,
+select {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+a {
+  color: #1558b0;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+h3,
+legend {
+  padding: 0;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+small,
+.hint {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visually-hidden,
+.skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+/* Buttons */
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.primary {
+  background: var(--navy);
+  color: #fff;
+}
+
+.primary:hover {
+  background: var(--navy-dark);
+}
+
+.secondary {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.secondary:hover,
+.icon-button:hover {
+  background: var(--soft);
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--muted);
+}
+
+.icon-button[aria-pressed='true'] {
+  background: var(--navy);
+  color: #fff;
+}
+
+.text-button {
+  min-height: 32px;
+  color: #1558b0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 8px;
+}
+
+/* A row of radio buttons that looks like one switch */
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--tint);
+}
+
+.segmented label {
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.segmented label:has(:checked) {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(16 42 64 / 22%);
+  font-weight: 650;
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+}
+
+.segmented input,
+.tiles input,
+.option input,
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+fieldset:disabled .segmented {
+  opacity: 0.5;
+}
+
+fieldset:disabled .segmented * {
+  cursor: default;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--navy);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button,
+.chip {
+  position: relative;
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.chips button:hover,
+.chip:hover {
+  border-color: var(--navy);
+}
+
+.chip:has(:checked) {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+
+.chip:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+input[type='range'] {
+  height: 24px;
+  margin: 0;
+  accent-color: var(--navy);
+  cursor: pointer;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.pin {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.pin-a {
+  background: #2e7d4f;
+}
+
+.pin-b {
+  background: #b8433a;
+}
+
+.place-symbol {
+  display: grid;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color);
+}
+
+.place-symbol::before {
+  background: var(--glyph);
+  content: '';
+  mask: var(--symbol) center / 17px no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented label,
+  .tiles label,
+  button {
+    transition: background-color 0.12s;
+  }
+}

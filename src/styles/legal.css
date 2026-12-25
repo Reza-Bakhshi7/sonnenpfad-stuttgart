@@ -1,0 +1,85 @@
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+
+:root {
+  color: #1c2f3d;
+  font:
+    400 1.0625rem/1.6 'Atkinson Hyperlegible Next Variable',
+    system-ui,
+    sans-serif;
+}
+
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 24px 20px 64px;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin-bottom: 32px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #d8dfe4;
+}
+
+nav a {
+  padding: 6px 0;
+}
+
+.home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: #143959;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+h1,
+h2 {
+  color: #143959;
+  line-height: 1.25;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin: 32px 0 6px;
+  font-size: 1.1875rem;
+}
+
+p,
+ul {
+  margin: 8px 0;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+a {
+  color: #1558b0;
+}
+
+.muted {
+  color: #566773;
+  font-size: 0.9375rem;
+}
+
+.notice {
+  padding: 12px 16px;
+  border: 1px solid #b9c6cf;
+  border-radius: 8px;
+}
+
+section + section {
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid #d8dfe4;
+}

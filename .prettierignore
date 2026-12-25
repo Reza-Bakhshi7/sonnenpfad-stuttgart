@@ -1,0 +1,8 @@
+dist/
+data/
+public/
+!public/*.json
+services/**/*.json
+tests/fixtures/
+package-lock.json
+CHANGELOG.md

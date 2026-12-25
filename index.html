@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>Sonnenpfad Stuttgart: Fußwege im Schatten oder in der Sonne</title>
+    <meta
+      name="description"
+      content="Routenplaner für Fußwege in Stuttgart: schattig oder sonnig, ohne Treppen und steile Stücke, auch mit Rollstuhl, Rollator oder Kinderwagen. Kostenlos und ohne Konto."
+    />
+    <link rel="canonical" href="https://sonnenpfad-stuttgart.de/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sonnenpfad Stuttgart" />
+    <meta property="og:title" content="Sonnenpfad Stuttgart: Fußwege im Schatten oder in der Sonne" />
+    <meta
+      property="og:description"
+      content="Finde schattige, sonnige und barrierearme Fußwege in ganz Stuttgart."
+    />
+    <meta property="og:url" content="https://sonnenpfad-stuttgart.de/" />
+    <meta property="og:image" content="https://sonnenpfad-stuttgart.de/preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale:alternate" content="en_GB" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#143959" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/app-icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/app-icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sonnenpfad Stuttgart",
+        "url": "https://sonnenpfad-stuttgart.de/",
+        "description": "Routenplaner für schattige, sonnige und barrierearme Fußwege in Stuttgart",
+        "applicationCategory": "TravelApplication",
+        "operatingSystem": "Web",
+        "inLanguage": ["de", "en"],
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "author": { "@type": "Person", "name": "Mohammadreza Bakhshi" },
+        "areaServed": { "@type": "City", "name": "Stuttgart" }
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+
+  <body data-mode="route" data-stage="plan">
+    <a class="skip-link" href="#map" data-t="page.toMap"></a>
+
+    <aside id="panel" class="open" data-t-label="page.panel">
+      <button id="sheet-handle" type="button" aria-controls="panel" data-t-label="page.sheet"></button>
+
+      <header class="brand">
+        <img src="/app-icons/favicon.svg" alt="" width="36" height="36" />
+        <h1>Sonnenpfad <span>Stuttgart</span></h1>
+        <button class="language-switch" type="button">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#language" /></svg>
+          <span data-t="page.otherLanguage"></span>
+        </button>
+      </header>
+
+      <div class="segmented mode-switch" role="radiogroup" data-t-label="mode.label">
+        <label
+          ><input type="radio" name="mode" value="route" checked /><span data-t="mode.route"></span
+        ></label>
+        <label><input type="radio" name="mode" value="explore" /><span data-t="mode.explore"></span></label>
+      </div>
+
+      <div id="route-panel">
+        <div class="fields">
+          <button id="search-close" class="icon-button" type="button" data-t-label="search.back">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+          </button>
+          <div class="field">
+            <label class="pin pin-a" for="start" data-t-label="waypoint.start">A</label>
+            <input
+              id="start"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="start-suggestions"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              data-t-label="waypoint.start"
+              data-t-placeholder="waypoint.desktop.start"
+            />
+            <button
+              id="pick-start"
+              class="icon-button"
+              type="button"
+              aria-pressed="false"
+              data-t-label="pick.start"
+            >
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#map-pin" /></svg>
+            </button>
+            <div
+              id="start-suggestions"
+              class="suggestions"
+              role="listbox"
+              data-t-label="waypoint.start"
+              hidden
+            ></div>
+          </div>
+          <div class="field">
+            <label class="pin pin-b" for="destination" data-t-label="waypoint.destination">B</label>
+            <input
+              id="destination"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="destination-suggestions"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              data-t-label="waypoint.destination"
+              data-t-placeholder="waypoint.desktop.destination"
+            />
+            <button
+              id="pick-destination"
+              class="icon-button"
+              type="button"
+              aria-pressed="false"
+              data-t-label="pick.destination"
+            >
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#map-pin" /></svg>
+            </button>
+            <div
+              id="destination-suggestions"
+              class="suggestions"
+              role="listbox"
+              data-t-label="waypoint.destination"
+              hidden
+            ></div>
+          </div>
+          <button id="swap" class="icon-button" type="button" data-t-label="waypoint.swap">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrows-up-down" /></svg>
+          </button>
+        </div>
+
+        <fieldset id="profiles">
+          <legend data-t="profile.label"></legend>
+          <div class="tiles">
+            <label
+              ><input type="radio" name="profile" value="standard" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#walk" /></svg
+              ><span data-t="profile.standard.name"></span
+            ></label>
+            <label
+              ><input type="radio" name="profile" value="wheelchair" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#wheelchair" /></svg
+              ><span data-t="profile.wheelchair.name"></span
+            ></label>
+            <label
+              ><input type="radio" name="profile" value="powerWheelchair" /><svg
+                class="icon"
+                aria-hidden="true"
+              >
+                <use href="/icons.svg#power-wheelchair" /></svg
+              ><span data-t="profile.powerWheelchair.name"></span
+            ></label>
+            <label
+              ><input type="radio" name="profile" value="walkingAid" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#cane" /></svg
+              ><span data-t="profile.walkingAid.name"></span
+            ></label>
+            <label
+              ><input type="radio" name="profile" value="vision" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#white-cane" /></svg
+              ><span data-t="profile.vision.name"></span
+            ></label>
+            <label
+              ><input type="radio" name="profile" value="stroller" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#baby-carriage" /></svg
+              ><span data-t="profile.stroller.name"></span
+            ></label>
+            <label class="desktop-only"
+              ><input type="radio" name="profile" value="custom" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#adjustments" /></svg
+              ><span data-t="profile.custom.name"></span
+            ></label>
+          </div>
+          <p id="profile-description" class="hint"></p>
+        </fieldset>
+
+        <div id="custom-options" hidden>
+          <fieldset>
+            <legend data-t="custom.slope"></legend>
+            <div class="segmented">
+              <label
+                ><input type="radio" name="slope" value="none" checked /><span data-t="custom.none"></span
+              ></label>
+              <label
+                ><input type="radio" name="slope" value="uphill" /><span data-t="custom.uphill"></span
+              ></label>
+              <label
+                ><input type="radio" name="slope" value="downhill" /><span data-t="custom.downhill"></span
+              ></label>
+              <label
+                ><input type="radio" name="slope" value="both" /><span data-t="custom.both"></span
+              ></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-t="custom.avoid"></legend>
+            <label class="check"
+              ><input id="avoid-steps" type="checkbox" /><span data-t="custom.steps"></span
+            ></label>
+            <label class="check"
+              ><input id="avoid-escalators" type="checkbox" /><span data-t="custom.escalators"></span
+            ></label>
+            <label class="check"
+              ><input id="avoid-surface" type="checkbox" /><span data-t="custom.surface"></span
+            ></label>
+            <label class="check"
+              ><input id="avoid-wheelchair-no" type="checkbox" /><span data-t="custom.wheelchairNo"></span
+            ></label>
+          </fieldset>
+        </div>
+
+        <fieldset id="preferences">
+          <legend data-t="preference.label"></legend>
+          <div class="segmented">
+            <label
+              ><input type="radio" name="preference" value="balanced" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#route" /></svg
+              ><span data-t="preference.balanced"></span
+            ></label>
+            <label
+              ><input type="radio" name="preference" value="shade" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#tree" /></svg
+              ><span data-t="preference.shade"></span
+            ></label>
+            <label
+              ><input type="radio" name="preference" value="sun" /><svg class="icon" aria-hidden="true">
+                <use href="/icons.svg#sun" /></svg
+              ><span data-t="preference.sun"></span
+            ></label>
+          </div>
+          <p id="preference-hint" class="hint" data-t="preference.night" hidden></p>
+        </fieldset>
+
+        <button id="calculate" class="primary" type="button" data-t="route.calculate"></button>
+        <p id="status" role="status"></p>
+
+        <section id="result" data-t-label="result.title" hidden>
+          <div class="result-head">
+            <p class="figures"><strong id="result-time"></strong> <span id="result-distance"></span></p>
+            <button id="edit" class="icon-button" type="button" data-t-label="route.edit">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#pencil" /></svg>
+            </button>
+            <button id="navigate" class="primary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#navigation" /></svg>
+              <span class="long" data-t="navigation.start"></span>
+              <span class="short" data-t="navigation.startShort"></span>
+            </button>
+          </div>
+
+          <div id="result-shade">
+            <div id="shade-bar" aria-hidden="true"></div>
+            <p class="shares"><span id="shade-share"></span><span id="sun-share"></span></p>
+          </div>
+          <p id="comparison" class="hint"></p>
+          <div id="notices"></div>
+
+          <div id="profile" class="desktop-only">
+            <div class="section-head">
+              <h3 data-t="profileChart.title"></h3>
+              <span id="profile-climb"></span>
+            </div>
+            <div class="chart">
+              <svg
+                id="profile-chart"
+                viewBox="0 0 300 80"
+                preserveAspectRatio="none"
+                role="slider"
+                tabindex="0"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                data-t-label="profileChart.label"
+              ></svg>
+              <span id="profile-high"></span>
+              <span id="profile-low"></span>
+            </div>
+            <p class="chart-foot"><span id="profile-position"></span><span id="profile-end"></span></p>
+          </div>
+
+          <div class="actions">
+            <button id="preview" class="secondary desktop-only" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#player-play" /></svg>
+              <span data-t="preview.start"></span>
+            </button>
+            <button id="share" class="secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#link" /></svg>
+              <span data-t="share.button"></span>
+            </button>
+          </div>
+
+          <details id="directions">
+            <summary id="directions-title"></summary>
+            <ol id="directions-list"></ol>
+          </details>
+          <p class="hint" data-t="result.estimate"></p>
+        </section>
+      </div>
+
+      <section id="explore-panel" data-t-label="explore.label" hidden>
+        <div class="tabs" role="tablist" data-t-label="explore.label">
+          <button
+            id="tab-themes"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="pane-themes"
+            data-t="explore.themes"
+          ></button>
+          <button
+            id="tab-places"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="pane-places"
+            tabindex="-1"
+            data-t="explore.places"
+          ></button>
+          <button
+            id="tab-analysis"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="pane-analysis"
+            tabindex="-1"
+            data-t="explore.analysis"
+          ></button>
+        </div>
+
+        <div id="pane-themes" role="tabpanel" aria-labelledby="tab-themes">
+          <div id="theme-list" class="options" role="radiogroup" data-t-label="explore.themes"></div>
+          <p class="hint" data-t="explore.hint"></p>
+        </div>
+
+        <div id="pane-places" role="tabpanel" aria-labelledby="tab-places" hidden>
+          <div id="place-list" class="options"></div>
+          <div id="crossing-legend" hidden></div>
+          <p class="hint" data-t="explore.hint"></p>
+        </div>
+
+        <div id="pane-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+          <details class="picker">
+            <summary>
+              <span data-t="analysis.districts"></span> <strong id="district-summary"></strong>
+            </summary>
+            <div class="picker-actions">
+              <button id="district-all" class="text-button" type="button" data-t="analysis.all"></button>
+              <button id="district-none" class="text-button" type="button" data-t="analysis.none"></button>
+            </div>
+            <div id="district-list"></div>
+          </details>
+
+          <h3 data-t="analysis.presetsLabel"></h3>
+          <div id="filter-presets" class="chips"></div>
+
+          <h3 data-t="analysis.filters"></h3>
+          <div id="filter-list"></div>
+          <select id="filter-add" data-t-label="analysis.addFilter"></select>
+
+          <p id="analysis-result" role="status"></p>
+          <div id="analysis-ways" hidden>
+            <h3 data-t="analysis.ways"></h3>
+            <ol id="analysis-way-list"></ol>
+          </div>
+          <div id="analysis-export" hidden>
+            <h3 data-t="analysis.export"></h3>
+            <div class="actions">
+              <button id="export-csv" class="secondary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>CSV
+              </button>
+              <button id="export-geojson" class="secondary" type="button">
+                <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>GeoJSON
+              </button>
+            </div>
+            <p class="hint" data-t="analysis.exportNote"></p>
+          </div>
+          <div id="analysis-actions" class="actions" hidden>
+            <button id="analysis-link" class="secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#link" /></svg>
+              <span data-t="analysis.link"></span>
+            </button>
+            <button id="analysis-reset" class="secondary" type="button">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh" /></svg>
+              <span data-t="analysis.reset"></span>
+            </button>
+          </div>
+          <p class="hint" data-t="analysis.source"></p>
+        </div>
+      </section>
+    </aside>
+
+    <button
+      id="menu-toggle"
+      class="round-button"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-links"
+      data-t-label="page.menu"
+    >
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#menu-2" /></svg>
+    </button>
+    <footer id="site-links">
+      <button id="open-guide" type="button" data-t="page.guide"></button>
+      <button id="open-about" type="button" data-t="page.about"></button>
+      <a href="/datenschutz" data-legal data-t="page.privacy"></a>
+      <a href="/impressum" data-legal data-t="page.imprint"></a>
+      <button class="language-switch" type="button" data-t="page.otherLanguage"></button>
+    </footer>
+
+    <main>
+      <div id="map"></div>
+
+      <div class="map-controls" role="group" data-t-label="map.controls">
+        <div class="control-group desktop-only">
+          <button id="zoom-in" type="button" data-t-label="map.zoomIn">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#plus" /></svg>
+          </button>
+          <button id="zoom-out" type="button" data-t-label="map.zoomOut">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#minus" /></svg>
+          </button>
+        </div>
+        <div class="control-group">
+          <button id="north" type="button" data-t-label="map.north" hidden>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#compass" /></svg>
+          </button>
+          <button id="locate" type="button" data-t-label="map.locate">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#current-location" /></svg>
+          </button>
+          <button id="fit" type="button" data-t-label="map.fit" hidden>
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#maximize" /></svg>
+          </button>
+        </div>
+        <div class="control-group desktop-only">
+          <button id="view3d" type="button" aria-pressed="false">3D</button>
+          <button id="shade" type="button" aria-pressed="false" data-t-label="shade.toggle">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#shade" /></svg>
+          </button>
+          <button id="basemap-toggle" type="button" popovertarget="basemap-menu" data-t-label="map.basemap">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#stack-2" /></svg>
+          </button>
+        </div>
+      </div>
+      <fieldset id="basemap-menu" popover>
+        <legend data-t="map.basemap"></legend>
+        <label class="check"
+          ><input type="radio" name="basemap" value="osm" /><span data-t="map.osm"></span
+        ></label>
+        <label class="check"
+          ><input type="radio" name="basemap" value="vector" /><span data-t="map.vector"></span
+        ></label>
+        <label class="check"
+          ><input type="radio" name="basemap" value="topo" /><span data-t="map.topo"></span
+        ></label>
+        <label class="check"
+          ><input type="radio" name="basemap" value="aerial" /><span data-t="map.aerial"></span
+        ></label>
+      </fieldset>
+
+      <div id="analysis-chip" hidden>
+        <button id="analysis-chip-text" type="button"></button>
+        <button id="analysis-chip-reset" class="icon-button" type="button" data-t-label="analysis.reset">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+        </button>
+      </div>
+
+      <section id="legend" data-t-label="explore.legend" hidden></section>
+
+      <section id="time-bar" class="desktop-only" data-t-label="time.label">
+        <div class="time-row">
+          <input id="date" type="date" required min="2000-01-01" max="2099-12-31" data-t-label="time.date" />
+          <output id="clock" for="time"></output>
+          <input id="time" type="range" min="0" max="1439" step="1" data-t-label="time.time" />
+          <button id="now" class="secondary" type="button" data-t="time.now"></button>
+        </div>
+        <div class="weather-row">
+          <svg id="sun-dial" viewBox="0 0 32 32" aria-hidden="true">
+            <circle cx="16" cy="16" r="14.5" />
+            <path d="M16 1.5v4" />
+            <g>
+              <path d="M16 16V9" />
+              <circle cx="16" cy="6" r="3.5" />
+            </g>
+          </svg>
+          <span id="sun-text"></span>
+          <span class="weather">
+            <span id="weather-icon"
+              ><svg class="icon" aria-hidden="true"><use href="/icons.svg#cloud" /></svg
+            ></span>
+            <strong id="weather-temperature"></strong>
+            <span id="weather-condition"></span>
+          </span>
+          <span id="weather-values" hidden>
+            <span data-t-title="weather.clouds"
+              ><span class="visually-hidden" data-t="weather.clouds"></span
+              ><svg class="icon" aria-hidden="true"><use href="/icons.svg#cloud" /></svg
+              ><span id="weather-clouds"></span
+            ></span>
+            <span data-t-title="weather.radiation"
+              ><span class="visually-hidden" data-t="weather.radiation"></span
+              ><svg class="icon" aria-hidden="true"><use href="/icons.svg#sun" /></svg
+              ><span id="weather-radiation"></span
+            ></span>
+            <span data-t-title="weather.wind"
+              ><span class="visually-hidden" data-t="weather.wind"></span
+              ><svg id="wind-arrow" class="icon" aria-hidden="true"><use href="/icons.svg#arrow-up" /></svg
+              ><span id="weather-wind"></span
+            ></span>
+          </span>
+          <span id="weather-source" hidden></span>
+        </div>
+      </section>
+
+      <section id="navigation" aria-live="polite" hidden>
+        <span id="navigation-icon"
+          ><svg class="icon" aria-hidden="true"><use href="/icons.svg#current-location" /></svg
+        ></span>
+        <p><strong id="navigation-text"></strong><span id="navigation-detail"></span></p>
+        <button id="navigation-reroute" type="button" data-t="navigation.reroute" hidden></button>
+        <button id="navigation-stop" type="button" data-t="navigation.stop"></button>
+      </section>
+
+      <section id="preview-bar" data-t-label="preview.start" hidden>
+        <button id="preview-pause" class="icon-button" type="button">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#player-pause" /></svg>
+        </button>
+        <div class="speeds" role="group" data-t-label="preview.speed">
+          <button type="button" data-speed="1" aria-pressed="true">1×</button>
+          <button type="button" data-speed="2" aria-pressed="false">2×</button>
+          <button type="button" data-speed="4" aria-pressed="false">4×</button>
+        </div>
+        <button id="preview-stop" class="secondary" type="button" data-t="preview.stop"></button>
+      </section>
+
+      <div id="pick-cross" aria-hidden="true" hidden></div>
+      <section id="pick-bar" hidden>
+        <strong id="pick-label"></strong>
+        <button id="pick-cancel" class="secondary" type="button" data-t="pick.cancel"></button>
+        <button id="pick-confirm" class="primary" type="button" data-t="pick.confirm"></button>
+      </section>
+
+      <div id="toast" hidden>
+        <p id="toast-text" role="status"></p>
+        <button id="toast-close" class="icon-button" type="button" data-t-label="close">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+        </button>
+      </div>
+
+      <div id="cover"><p id="cover-text" role="status" data-t="cover.loading"></p></div>
+    </main>
+
+    <dialog id="guide-dialog" aria-labelledby="guide-title">
+      <header>
+        <h2 id="guide-title" data-t="guide.title"></h2>
+        <button class="icon-button dialog-close" type="button" data-t-label="close">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+        </button>
+      </header>
+      <div id="guide-content" class="prose"></div>
+    </dialog>
+
+    <dialog id="about-dialog" aria-labelledby="about-title">
+      <header>
+        <h2 id="about-title" data-t="about.title"></h2>
+        <button class="icon-button dialog-close" type="button" data-t-label="close">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#x" /></svg>
+        </button>
+      </header>
+      <div id="about-content" class="prose"></div>
+    </dialog>
+
+    <noscript>
+      <p>Sonnenpfad braucht JavaScript, um die Karte und die Routen zu zeigen.</p>
+    </noscript>
+  </body>
+</html>
