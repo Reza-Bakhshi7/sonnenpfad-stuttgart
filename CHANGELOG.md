@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.28.0 — 26 December 2026
 
 - New pages in German and English: shady walks, routes by wheelchair, routes without stairs. They show figures from the district report and open the app with the matching setting.
 - The legend of the map stands in the bottom left corner, next to the bar with the time.
