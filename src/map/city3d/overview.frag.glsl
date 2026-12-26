@@ -12,10 +12,10 @@ void main() {
   vec3 normal = normalize(vNormal);
   float sun = sunlight(vPosition, normal);
   if (vRoof.a > 0.5) {
-    fragColor = vec4(haze(tone(illuminate(vRoof.rgb, normal, 1.0, sun))), 1.0);
+    fragColor = vec4(haze(tone(illuminate(painted(vRoof.rgb, vPosition), normal, 1.0, sun))), 1.0);
     return;
   }
-  vec3 color = illuminate(vec3(0.40, 0.36, 0.30), normal, 0.75, sun);
+  vec3 color = illuminate(painted(vec3(0.40, 0.36, 0.30), vPosition), normal, 0.75, sun);
   vec2 grid = vec2(dot(vPosition.xy, vec2(-normal.y, normal.x)) / 2.9, vPosition.z / 3.05);
   vec2 pixel = max(fwidth(grid), 0.02);
   vec2 window = clamp((vec2(0.20, 0.27) - abs(fract(grid) - 0.5)) / pixel + 0.5, 0.0, 1.0);

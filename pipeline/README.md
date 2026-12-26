@@ -13,6 +13,7 @@ python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-dat
 python pipeline/generate_terrain.py
 python pipeline/export_planner_data.py --network Netz_Arbeitsbestand_Stadtbezirke.gpkg --districts OpenData_KLGL_GENERALISIERT.gpkg
 python pipeline/export_boundaries.py --atlas Fussgaengeratlas_Stuttgart.gpkg --vg25 DE_VG25.gpkg
+python pipeline/export_district_report.py --results Analyse
 npm test
 ```
 
@@ -22,6 +23,8 @@ npm test
 3. **generate_terrain** draws the hills of the 3D map (`public/dem`) from the heights of the paths.
 4. **export_planner_data** writes the network of the analysis.
 5. **export_boundaries** writes the outlines of city and state.
+6. **export_district_report** writes the figures of the districts and the values around the houses. `Analyse` is the
+   folder with the layers of the network analysis.
 
 `city3d/` makes the buildings, trees and roof photos of the 3D view ([README](city3d/README.md)), `server/` the files
 that app and routing server have in common ([docs/routing-server.md](../docs/routing-server.md)).
@@ -43,6 +46,7 @@ that app and routing server have in common ([docs/routing-server.md](../docs/rou
 | `poi-details.json`                                              | attributes of the places for the popups                                                 |
 | `slope-directions.bin`, `step-flags.bin`, `structure-flags.bin` | one byte per path piece: uphill direction (−1, 0, 1), stairs, bridge (1) and tunnel (2) |
 | `planner/`                                                      | per district: sections with all attributes                                              |
+| `planner/report.json`, `planner/around/`                        | figures of the 23 districts; the same within 250 m, one byte per cell of 50 m           |
 | `routing/`                                                      | the graph of the routing server for routes in the browser                               |
 
 `npm run tiles` cuts these into the smaller files the browser loads.

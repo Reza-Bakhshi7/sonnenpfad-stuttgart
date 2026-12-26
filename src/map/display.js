@@ -16,6 +16,7 @@ const BESIDE_ROUTE = 50; // metres
 let shown = '';
 let request = 0;
 let city3d;
+let houses = null; // colours of the city report
 
 // Places and tree crowns also accompany a route on phones and during navigation.
 export const aroundRoute = () =>
@@ -23,9 +24,13 @@ export const aroundRoute = () =>
 
 export function setUpDisplay() {
   map.on('moveend', refresh);
-  for (const event of ['mode', 'view', 'route', 'theme', 'places', 'navigation', 'analysis'])
+  for (const event of ['mode', 'view', 'route', 'theme', 'places', 'navigation', 'analysis', 'report'])
     on(event, refresh);
-  for (const event of ['time', 'forecast']) on(event, updateLight);
+  for (const event of ['time', 'forecast', 'report', 'mode']) on(event, updateLight);
+  on('houses', (colors = null) => {
+    houses = colors;
+    city3d?.setHouseColors(houses);
+  });
   on('route', updateRoute);
   refresh();
 }
@@ -40,9 +45,9 @@ function refresh() {
 
 const reportError = (error) => console.warn('Map data:', error);
 
-// The analysis draws its own network, so the ordinary one steps back while it is active.
+// The analysis draws its own network and the report colours the districts, so the ordinary one steps back while it is active.
 function styleNetwork() {
-  const visible = state.mode === 'explore' && !analysisActive();
+  const visible = state.mode === 'explore' && !analysisActive() && !state.report;
   const slope = visible && state.theme === 'slope';
   const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   show('network-line', visible);
@@ -60,7 +65,7 @@ async function loadView() {
   if (isSwitchingView()) return;
   const zoom = map.getZoom();
   const phone = isPhone();
-  const exploring = state.mode === 'explore';
+  const exploring = state.mode === 'explore' && !state.report;
   if (state.view3d || city3d) showCity3d(zoom, toLocal(map.getCenter().toArray())).catch(reportError);
   const needed = neededLayers({
     exploring,
@@ -183,13 +188,21 @@ async function showCity3d(zoom, centre) {
       map.addLayer(city3d, 'surroundings');
       updateLight();
       updateRoute();
+      city3d.setHouseColors(houses);
     }
   }
   city3d.setVisible(state.view3d);
   if (state.view3d) city3d.setView(centre, zoom, map.queryTerrainElevation(map.getCenter()) ?? 300);
 }
 
+// The colours of the city report need daylight at any hour.
+const REPORT_SUN = { altitude: 50, azimuth: 215 };
+
 function updateLight() {
+  if (state.report && state.mode === 'explore') {
+    city3d?.setTime(REPORT_SUN, 1, 6);
+    return;
+  }
   city3d?.setTime(state.sun, state.forecast?.directSun, Number(state.date.slice(5, 7)));
 }
 

@@ -5,6 +5,7 @@ import { HttpError, json, readJson } from './http.js';
 import { getServerReport, saveServerReport } from './server-report.js';
 import { readSettings, saveSettings } from './settings.js';
 import { countEvents, getSummary, rollUp } from './stats.js';
+import { networkOf } from './visitor.js';
 import { getWeather } from './weather.js';
 
 const API = {
@@ -38,11 +39,16 @@ export default {
   },
 };
 
-function callApi(pathname, request, env, context) {
+async function callApi(pathname, request, env, context) {
   const methods = Object.hasOwn(API, pathname) ? API[pathname] : null;
   if (!methods) throw new HttpError(404, 'not-found');
   const handler = methods[request.method];
   if (!handler) throw new HttpError(405, 'method', { Allow: Object.keys(methods).join(', ') });
+  // Everything that writes: one connection must not use up the daily limit of the database.
+  if (request.method === 'POST' && env.WRITES) {
+    const { success } = await env.WRITES.limit({ key: networkOf(request) });
+    if (!success) throw new HttpError(429, 'too-many', { 'Retry-After': '60' });
+  }
   return handler(request, env, context);
 }
 

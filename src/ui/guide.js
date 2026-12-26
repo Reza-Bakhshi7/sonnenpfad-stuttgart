@@ -6,16 +6,6 @@ import { t } from '../i18n/index.js';
 import { PROFILES } from '../route/options.js';
 import { button, dot, paragraph, textButton } from './content.js';
 
-export const PROFILE_ICONS = {
-  standard: 'walk',
-  wheelchair: 'wheelchair',
-  powerWheelchair: 'power-wheelchair',
-  walkingAid: 'cane',
-  vision: 'white-cane',
-  stroller: 'baby-carriage',
-  custom: 'adjustments',
-};
-
 const parts = () => ({
   pick: button('map-pin'),
   swap: button('arrows-up-down'),
@@ -47,7 +37,7 @@ const definitions = (rows) =>
 const profiles = (names) =>
   definitions(
     names.map((name) => [
-      icon(PROFILE_ICONS[name]),
+      h('img', { src: `/profiles/${name}.svg`, alt: '', width: 32, height: 32 }),
       t(`profile.${name}.name`),
       t(`profile.${name}.description`),
     ]),

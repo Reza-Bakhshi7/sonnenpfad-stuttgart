@@ -136,7 +136,7 @@ legend {
   align-content: center;
   justify-items: center;
   gap: 4px;
-  min-height: 66px;
+  min-height: 80px;
   border: 1px solid var(--line);
   border-radius: 10px;
   font-size: 0.8125rem;
@@ -146,19 +146,15 @@ legend {
   cursor: pointer;
 }
 
-.tiles .icon {
-  width: 24px;
-  height: 24px;
-}
-
 .tiles label:hover {
   background: var(--soft);
 }
 
 .tiles label:has(:checked) {
   border-color: var(--navy);
-  background: var(--navy);
-  color: #fff;
+  background: var(--tint);
+  box-shadow: inset 0 0 0 1px var(--navy);
+  font-weight: 650;
 }
 
 .tiles label:has(:focus-visible) {

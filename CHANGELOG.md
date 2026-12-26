@@ -2,9 +2,12 @@
 
 ## 0.27.0 — unreleased
 
-A new look for the whole app, the 3D city, and tidied code. No function was added; routes are calculated as before.
+A new look for the whole app, the 3D city, a report on the districts, and tidied code. Routes are calculated as before.
 
 - New design for computer, phone and admin page: one set of icons, a font that is easy to read (Atkinson Hyperlegible Next), more space, shorter texts in guide, "Über" and notices.
+- New on the computer: the tab "Bezirke" compares the 23 districts in 20 topics. Close up and in 3D the houses carry the colours, with the value within 250 m.
+- Analysis: the map theme follows the first filter and can still be changed.
+- New logo, and drawn pictures for the mobility profiles.
 - Phone: a full-screen map with one sheet for search, options and result. Map themes, 3D and analysis are on the computer only.
 - 3D: surveyed buildings with roofs from the aerial photo and façades drawn by building type, 720,000 trees where trees stand, sunlight and shadows of the chosen time.
 - Admin page: clear overview with comparison to the period before, map of use, state of the routing server. Everybody has to log in again once.
@@ -12,6 +15,7 @@ A new look for the whole app, the 3D city, and tidied code. No function was adde
 - Fixed: two empty tiles in the 3D terrain.
 - Fixed: names from OpenStreetMap can no longer be read as formulas when an exported CSV is opened in Excel.
 - The weather no longer has a switch and no longer recalculates a route when it changes.
+- Security: at most 30 writing requests per minute and connection.
 - Security: stricter Content-Security-Policy without inline code, login attempts limited per connection, session tokens stored as hashes only.
 - Code: rewritten as small modules with Vite, ESLint and Prettier. `dist/` is no longer in the repository. The data scripts are in `pipeline/`, the old check scripts became tests.
 

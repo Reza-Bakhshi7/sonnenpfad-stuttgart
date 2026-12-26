@@ -12,7 +12,8 @@ Password and a one-time code from an authenticator app. There is one account and
   happens after 100 failed attempts from everybody together.
 - The session is a random token in a `__Host-` cookie (HttpOnly, Secure, SameSite=Strict); the database holds only its
   hash. It ends with the logout, after 30 minutes without activity, or after 8 hours.
-- Requests that change something need the same origin.
+- Requests that change something need the same origin. One connection may send 30 of them per minute (`ratelimits` in
+  `wrangler.jsonc`), so that nobody uses up the daily limit of the database.
 
 Set password and authenticator, now or later, in a terminal in this folder:
 

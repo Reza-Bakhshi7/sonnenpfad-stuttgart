@@ -6,9 +6,10 @@ import { t } from '../i18n/index.js';
 import { showToast } from '../ui/toast.js';
 import { badgeVars } from './place-symbols.js';
 import { CROSSING, CROSSING_QUALITY, PLACE_KINDS } from './places.js';
+import { reportLegend } from './report.js';
 import { THEMES } from './themes.js';
 
-const TABS = ['themes', 'places', 'analysis'];
+const TABS = ['themes', 'places', 'analysis', 'report'];
 
 export function setMode(mode) {
   if (mode === state.mode) return;
@@ -26,6 +27,12 @@ function showMode() {
   renderLegend();
 }
 
+export function setTheme(name) {
+  if (name === state.theme) return;
+  state.theme = name;
+  emit('theme');
+}
+
 export function openTab(name) {
   for (const tab of TABS) {
     const selected = tab === name;
@@ -33,6 +40,10 @@ export function openTab(name) {
     $(`tab-${tab}`).tabIndex = selected ? 0 : -1;
     $(`pane-${tab}`).hidden = !selected;
   }
+  if (state.report === (name === 'report')) return;
+  state.report = name === 'report';
+  renderLegend();
+  emit('report');
 }
 
 export function setUpExplore() {
@@ -57,7 +68,11 @@ export function setUpExplore() {
     renderPlaces();
     renderLegend();
   });
-  on('theme', renderLegend);
+  on('theme', () => {
+    $('theme-list').querySelector(`[value="${state.theme}"]`).checked = true;
+    renderLegend();
+  });
+  on('legend', renderLegend);
   showMode();
 }
 
@@ -88,10 +103,7 @@ function renderThemes() {
           name: 'theme',
           value: name,
           checked: name === state.theme,
-          onchange: () => {
-            state.theme = name;
-            emit('theme');
-          },
+          onchange: () => setTheme(name),
         }),
         icon(theme.icon),
         h('span', {}, t(`theme.${name}.name`)),
@@ -147,13 +159,20 @@ function renderPlaces() {
 function renderLegend() {
   const theme = THEMES[state.theme];
   $('legend').hidden = state.mode !== 'explore';
+  const report = reportLegend();
+  const { title, entries, help } = report ?? {
+    title: t(`theme.${state.theme}.name`),
+    entries: theme.legend,
+    help: t(`theme.${state.theme}.help`),
+  };
+  $('legend').classList.toggle('areas', Boolean(report));
   $('legend').replaceChildren(
-    h('h2', {}, t(`theme.${state.theme}.name`)),
+    h('h2', {}, title),
     h(
       'ul',
       {},
-      theme.legend.map(([color, label]) => h('li', { vars: { '--color': color } }, legendLabel(label))),
+      entries.map(([color, label]) => h('li', { vars: { '--color': color } }, legendLabel(label))),
     ),
-    h('p', {}, t(`theme.${state.theme}.help`)),
+    ...(help ? [h('p', {}, help)] : []),
   );
 }

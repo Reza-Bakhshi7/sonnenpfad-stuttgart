@@ -41,6 +41,10 @@
   ! Content-Type
   Content-Type: application/vnd.sonnenpfad.tile
 
+/city/planner/around/*.tile
+  ! Content-Type
+  Content-Type: application/vnd.sonnenpfad.tile
+
 /dem/*
   ! Cache-Control
   Cache-Control: public, max-age=604800, must-revalidate

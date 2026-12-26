@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
     />
-    <title>Sonnenpfad Stuttgart: Fußwege im Schatten oder in der Sonne</title>
+    <title>Sonnenpfad Stuttgart</title>
     <meta
       name="description"
       content="Routenplaner für Fußwege in Stuttgart: schattig oder sonnig, ohne Treppen und steile Stücke, auch mit Rollstuhl, Rollator oder Kinderwagen. Kostenlos und ohne Konto."
@@ -14,7 +14,7 @@
     <link rel="canonical" href="https://sonnenpfad-stuttgart.de/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Sonnenpfad Stuttgart" />
-    <meta property="og:title" content="Sonnenpfad Stuttgart: Fußwege im Schatten oder in der Sonne" />
+    <meta property="og:title" content="Sonnenpfad Stuttgart" />
     <meta
       property="og:description"
       content="Finde schattige, sonnige und barrierearme Fußwege in ganz Stuttgart."
@@ -152,42 +152,53 @@
           <legend data-t="profile.label"></legend>
           <div class="tiles">
             <label
-              ><input type="radio" name="profile" value="standard" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#walk" /></svg
-              ><span data-t="profile.standard.name"></span
+              ><input type="radio" name="profile" value="standard" /><img
+                src="/profiles/standard.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.standard.name"></span
             ></label>
             <label
-              ><input type="radio" name="profile" value="wheelchair" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#wheelchair" /></svg
-              ><span data-t="profile.wheelchair.name"></span
+              ><input type="radio" name="profile" value="wheelchair" /><img
+                src="/profiles/wheelchair.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.wheelchair.name"></span
             ></label>
             <label
-              ><input type="radio" name="profile" value="powerWheelchair" /><svg
-                class="icon"
-                aria-hidden="true"
-              >
-                <use href="/icons.svg#power-wheelchair" /></svg
-              ><span data-t="profile.powerWheelchair.name"></span
+              ><input type="radio" name="profile" value="powerWheelchair" /><img
+                src="/profiles/powerWheelchair.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.powerWheelchair.name"></span
             ></label>
             <label
-              ><input type="radio" name="profile" value="walkingAid" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#cane" /></svg
-              ><span data-t="profile.walkingAid.name"></span
+              ><input type="radio" name="profile" value="walkingAid" /><img
+                src="/profiles/walkingAid.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.walkingAid.name"></span
             ></label>
             <label
-              ><input type="radio" name="profile" value="vision" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#white-cane" /></svg
-              ><span data-t="profile.vision.name"></span
+              ><input type="radio" name="profile" value="vision" /><img
+                src="/profiles/vision.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.vision.name"></span
             ></label>
             <label
-              ><input type="radio" name="profile" value="stroller" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#baby-carriage" /></svg
-              ><span data-t="profile.stroller.name"></span
+              ><input type="radio" name="profile" value="stroller" /><img
+                src="/profiles/stroller.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.stroller.name"></span
             ></label>
             <label class="desktop-only"
-              ><input type="radio" name="profile" value="custom" /><svg class="icon" aria-hidden="true">
-                <use href="/icons.svg#adjustments" /></svg
-              ><span data-t="profile.custom.name"></span
+              ><input type="radio" name="profile" value="custom" /><img
+                src="/profiles/custom.svg"
+                alt=""
+                width="42"
+                height="42" /><span data-t="profile.custom.name"></span
             ></label>
           </div>
           <p id="profile-description" class="hint"></p>
@@ -343,6 +354,15 @@
             tabindex="-1"
             data-t="explore.analysis"
           ></button>
+          <button
+            id="tab-report"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="pane-report"
+            tabindex="-1"
+            data-t="explore.report"
+          ></button>
         </div>
 
         <div id="pane-themes" role="tabpanel" aria-labelledby="tab-themes">
@@ -404,6 +424,10 @@
           </div>
           <p class="hint" data-t="analysis.source"></p>
         </div>
+
+        <div id="pane-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+          <div id="report"></div>
+        </div>
       </section>
     </aside>
 
@@ -416,6 +440,7 @@
       data-t-label="page.menu"
     >
       <svg class="icon" aria-hidden="true"><use href="/icons.svg#menu-2" /></svg>
+      <img src="/app-icons/favicon.svg" alt="" width="34" height="34" />
     </button>
     <footer id="site-links">
       <button id="open-guide" type="button" data-t="page.guide"></button>

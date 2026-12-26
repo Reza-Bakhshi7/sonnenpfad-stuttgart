@@ -10,7 +10,8 @@ import { t } from '../i18n/index.js';
 import { isLoaded, loadDistricts, loadSections } from './districts.js';
 import { exportColumns, fileName, toCsv, toGeoJson } from './export.js';
 import { analysis, analysisActive, decodeFilters, encodeFilters, mapFilter, summarize } from './filters.js';
-import { THEMES } from './themes.js';
+import { setTheme } from './panel.js';
+import { themeOf, THEMES } from './themes.js';
 
 const STAIRS = '#4a4f54';
 const FOCUS_PADDING = 80;
@@ -41,8 +42,16 @@ export async function setUpAnalysis() {
     );
   addLayers();
   on('mode', updateAnalysis);
+  on('report', updateLayers);
   on('theme', colorSections);
+  followFirstFilter();
   await updateAnalysis({ fit: analysis.districts.size > 0 });
+}
+
+// The lines show what the first filter asks for. Every other theme can still be chosen afterwards.
+export function followFirstFilter() {
+  const theme = themeOf(analysis.filters[0]?.key);
+  if (theme) setTheme(theme);
 }
 
 function readAddress() {
@@ -67,7 +76,7 @@ function publish(status, values = { summary: null, features: [] }) {
 }
 
 function addLayers() {
-  const labels = districtIndex.districts.map(({ label, name }) => feature('Point', label, { name }));
+  const labels = districtIndex.districts.map(({ id, label, name }) => feature('Point', label, { id, name }));
   const data = {
     districts: districtIndex.boundaries,
     'district-names': featureCollection(labels),
@@ -146,7 +155,7 @@ function colorSections() {
 }
 
 function updateLayers() {
-  const exploring = state.mode === 'explore';
+  const exploring = state.mode === 'explore' && !state.report;
   const active = exploring && analysisActive();
   const chosen = ['in', ['get', 'id'], ['literal', [...analysis.districts]]];
   const visible = {

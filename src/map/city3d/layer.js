@@ -26,7 +26,7 @@ import facadeFragment from './facade.frag.glsl?raw';
 import facadeVertex from './facade.vert.glsl?raw';
 import { createFrame } from './frame.js';
 import { createHiddenRoute, updateHiddenRoute } from './hidden-route.js';
-import { createMaterial, setLight, ShadowMap, uniforms } from './light.js';
+import { createMaterial, setHouseColors, setLight, ShadowMap, uniforms } from './light.js';
 import overviewFragment from './overview.frag.glsl?raw';
 import overviewVertex from './overview.vert.glsl?raw';
 import { photographTrees } from './tree-model.js';
@@ -152,6 +152,12 @@ export class CityLayer {
     this.tree.leaves.value = month >= 4 && month <= 10 ? 1 : 0;
     this.tree.autumn.value = month === 10 ? 0.8 : 0;
     this.changed();
+  }
+
+  // See light.js
+  setHouseColors(colors) {
+    setHouseColors(colors);
+    this.map.triggerRepaint();
   }
 
   // centre in local metres, ground: height there in metres above sea level

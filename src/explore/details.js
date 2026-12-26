@@ -19,10 +19,10 @@ let request = 0;
 export function setUpDetails() {
   map.on('click', open);
   map.on('mousemove', ({ point }) => {
-    if (state.mode !== 'explore') return;
+    if (state.mode !== 'explore' || state.report) return;
     map.getCanvas().style.cursor = map.getZoom() >= FROM_ZOOM && itemAt(point) ? 'pointer' : '';
   });
-  on('mode', closePopup);
+  for (const event of ['mode', 'report']) on(event, closePopup);
   on('language', closePopup);
 }
 
@@ -39,7 +39,7 @@ function itemAt({ x, y }) {
 }
 
 async function open({ point, lngLat }) {
-  if (state.mode !== 'explore' || isFlying() || map.getZoom() < FROM_ZOOM) return;
+  if (state.mode !== 'explore' || state.report || isFlying() || map.getZoom() < FROM_ZOOM) return;
   if (!inCity([lngLat.lng, lngLat.lat])) return;
   const id = ++request;
   const item = itemAt(point);

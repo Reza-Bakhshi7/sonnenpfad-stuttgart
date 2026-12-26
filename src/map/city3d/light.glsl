@@ -11,6 +11,8 @@ uniform sampler2DShadow shadowMap;
 uniform mat4 shadowMatrix;
 uniform float shadowTexel; // metres
 uniform float shadowStrength;
+uniform sampler2D houseColors;
+uniform vec4 houseColorArea;
 
 float random(float n) {
   return fract(sin(n * 91.3458) * 47453.5453);
@@ -52,6 +54,15 @@ vec3 skyLight(vec3 normal) {
 
 vec3 illuminate(vec3 color, vec3 normal, float openness, float sun) {
   return color * (sunColor * max(dot(normal, sunDirection), 0.0) * sun + skyLight(normal) * openness);
+}
+
+// Paints a surface in the colour of the city report; light and dark parts stay recognisable.
+vec3 painted(vec3 color, vec3 position) {
+  vec4 paint = texture(houseColors, (position.xy - houseColorArea.xy) / houseColorArea.zw);
+  if (paint.a < 0.01) return color;
+  vec3 base = pow(paint.rgb / paint.a, vec3(2.2));
+  float light = dot(color, vec3(0.3, 0.59, 0.11));
+  return mix(color, base * (0.55 + 1.1 * light), 0.9 * paint.a);
 }
 
 // Linear light to screen colours, bright parts softly rounded off

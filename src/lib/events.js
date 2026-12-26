@@ -9,6 +9,9 @@
 // theme      another line theme was chosen
 // places     other kinds of places were chosen
 // analysis   districts or filters changed, or their data arrived
+// report     the city report was opened, closed or turned to another page
+// houses     the city report colours the houses of the 3D view; without a value it stops
+// legend     the figures of the legend changed
 // navigation started or stopped
 const bus = new EventTarget();
 

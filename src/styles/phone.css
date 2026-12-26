@@ -91,10 +91,6 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .tiles label {
-    min-height: 62px;
-  }
-
   /* Stage "result": the head is always visible, the rest when the sheet is open */
   [data-stage='result'] #route-panel {
     display: flex;
@@ -184,15 +180,17 @@
 
   /* Menu */
   #menu-toggle {
-    display: grid;
+    display: flex;
     position: fixed;
     top: calc(12px + env(safe-area-inset-top));
     left: 12px;
     z-index: 1;
-    place-items: center;
-    width: 46px;
+    gap: 8px;
+    align-items: center;
+    width: auto;
     height: 46px;
-    border-radius: 50%;
+    padding: 0 6px 0 12px;
+    border-radius: 23px;
     background: var(--surface);
     box-shadow: var(--shadow);
   }

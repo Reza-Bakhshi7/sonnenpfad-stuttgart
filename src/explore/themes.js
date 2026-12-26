@@ -9,6 +9,10 @@ const value = (key) => ['get', key];
 const known = (key, colors) => ['case', ['==', ['typeof', value(key)], 'number'], colors, NO_VALUE];
 const ramp = (key, ...stops) => known(key, ['interpolate', ['linear'], value(key), ...stops]);
 
+// The theme that shows an attribute of the analysis, if there is one.
+export const themeOf = (attribute) =>
+  ['surfaceQuality', 'smoothness'].includes(attribute) ? 'surface' : attribute in THEMES ? attribute : null;
+
 export const THEMES = {
   slope: {
     key: 'sl',

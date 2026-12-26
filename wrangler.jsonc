@@ -20,6 +20,8 @@
       "migrations_dir": "migrations",
     },
   ],
+  // POST requests per connection in 60 seconds, counted by every Cloudflare location for itself
+  "ratelimits": [{ "name": "WRITES", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   // Shortly after midnight in Stuttgart, in winter and in summer
   "triggers": { "crons": ["15 23 * * *"] },
 }

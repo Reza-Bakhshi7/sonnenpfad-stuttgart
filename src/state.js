@@ -23,4 +23,5 @@ export const state = {
 
   theme: 'slope',
   placeKinds: new Set(),
+  report: false, // the city report is open and colours the districts
 };

@@ -4,7 +4,14 @@ import { track } from '../lib/usage.js';
 import { state } from '../state.js';
 import { formatKilometres, formatNumber, formatPercent, t } from '../i18n/index.js';
 import { copyLink } from '../route/share.js';
-import { districtIndex, exportSections, focusWay, result, updateAnalysis } from './analysis.js';
+import {
+  districtIndex,
+  exportSections,
+  focusWay,
+  followFirstFilter,
+  result,
+  updateAnalysis,
+} from './analysis.js';
 import {
   analysis,
   analysisActive,
@@ -51,6 +58,7 @@ export function setUpAnalysisPanel() {
   $('filter-add').onchange = ({ target }) => {
     const attribute = attributeOf(target.value);
     analysis.filters.push(createFilter(attribute));
+    if (analysis.filters.length === 1) followFirstFilter();
     track('filter', attribute.key);
     updateAnalysis();
   };
@@ -68,7 +76,7 @@ export function setUpAnalysisPanel() {
         result.features.filter(({ properties }) => matches(properties, analysis)),
         describeFilter,
       );
-  on('analysis', render);
+  for (const event of ['analysis', 'report']) on(event, render);
   on('language', () => {
     dragging = false;
     render();
@@ -88,7 +96,7 @@ function render() {
   if (!dragging) $('filter-list').replaceChildren(...analysis.filters.map(filterCard));
   $('analysis-actions').hidden = !active;
   $('analysis-export').hidden = !result.summary?.count;
-  $('analysis-chip').hidden = !active || state.mode !== 'explore';
+  $('analysis-chip').hidden = !active || state.mode !== 'explore' || state.report;
   $('analysis-chip-text').textContent = [areaName(), ...analysis.filters.map(describeFilter)].join(' · ');
   showResult();
 }
@@ -137,6 +145,7 @@ function renderPresets() {
           type: 'button',
           onclick: () => {
             applyPreset(name);
+            followFirstFilter();
             for (const { key } of filters) track('filter', key);
             updateAnalysis();
           },

@@ -21,6 +21,8 @@ export function loadDistricts() {
   return index;
 }
 
+export const loadReport = () => getJson('report.json', { cache: 'no-cache' });
+
 export function loadSections(district, attributes) {
   if (!districtFiles.has(district.id)) {
     const sections = getJson(`${district.file}?v=${district.rev}`).then((data) =>

@@ -105,3 +105,20 @@ test('visitors are described coarsely', () => {
   assert.equal(network('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2');
   assert.equal(network('2001:db8::1'), '2001:db8:0:0');
 });
+
+test('one connection cannot flood the database', async () => {
+  const used = {};
+  const WRITES = { limit: async ({ key }) => ({ success: (used[key] = (used[key] ?? 0) + 1) <= 2 }) };
+  const worker = await createWorker({ WRITES });
+  const send = (agent, address) =>
+    worker.send(
+      'POST /api/event',
+      event(pageView, { 'User-Agent': `${FIREFOX} ${agent}`, 'CF-Connecting-IP': address }),
+    );
+  // A new browser name for every request does not help.
+  const answers = [];
+  for (const agent of ['a', 'b', 'c']) answers.push((await send(agent, '203.0.113.7')).status);
+  assert.deepEqual(answers, [204, 204, 429]);
+  assert.equal((await send('a', '203.0.113.8')).status, 204);
+  assert.equal((await worker.send('GET /city-config.json')).status, 200);
+});

@@ -4,7 +4,8 @@ import { loadCity } from './data/city.js';
 import { setUpAnalysis } from './explore/analysis.js';
 import { setUpAnalysisPanel } from './explore/analysis-panel.js';
 import { setUpDetails } from './explore/details.js';
-import { setUpExplore } from './explore/panel.js';
+import { openTab, setUpExplore } from './explore/panel.js';
+import { setUpReport } from './explore/report.js';
 import { LANGUAGES, setLanguage, t } from './i18n/index.js';
 import { $ } from './lib/dom.js';
 import { applyCountSwitch, flushOnLeave } from './lib/usage.js';
@@ -97,4 +98,5 @@ async function start() {
   if (new URLSearchParams(location.search).get('validierung') === '1')
     import('./survey/shade-survey.js').then(({ setUpSurvey }) => setUpSurvey());
   await setUpAnalysis();
+  if (setUpReport()) openTab('report');
 }

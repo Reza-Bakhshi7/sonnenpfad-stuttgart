@@ -1,6 +1,6 @@
 # Analysis of the walking network
 
-On a computer: **Karte und Analyse**, tab **Analyse**.
+On a computer: **Stadt erkunden**, tab **Analyse**.
 
 **Network:** 63,012 sections with 4,305 km, cut at the borders of the 23 districts. This is the working network of the
 master's thesis behind the atlas.
@@ -17,3 +17,15 @@ greater, less, equal or between; categories "only these" or "all but these".
 
 **Export:** the matching sections as CSV (UTF-8, geometry as WKT) or GeoJSON, in WGS 84, simplified to 0.5 m. The files
 fall under the ODbL 1.0, © OpenStreetMap contributors.
+
+## Report on the districts
+
+Tab **Bezirke**: 20 topics and the overall ranking for the 23 districts, with the figures of the
+[network analysis](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart). Kerbs are left out, because they are not
+recorded everywhere.
+
+- **Districts:** share of the walking network or objects per km², in five groups of about the same size.
+- **Houses:** close up and in 3D every house has the colour for the same figure within 250 m around it. The limits between
+  the colours lie halfway between two groups of districts. Where hardly any path is (less than 150 m), houses stay
+  neutral. For the ranking and for plain numbers they have the colour of their district.
+- **Link:** `bericht=slope` opens a topic, `bericht=slope-10` a district.

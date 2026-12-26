@@ -52,7 +52,7 @@ vec3 roofColor(vec3 normal, float sun) {
     color *= 1.0 - 0.24 * between(mod(down, 0.36), 0.0, 0.05, pixel) * smoothstep(0.3, 0.05, pixel);
   }
   color *= 0.92 + 0.16 * noise(vPosition.xy * 0.7);
-  return illuminate(color, normal, 1.0, sun);
+  return illuminate(painted(color, vPosition), normal, 1.0, sun);
 }
 
 struct Wall {
@@ -98,7 +98,7 @@ vec3 wallColor(vec3 normal, float sun) {
   float openness = mix(0.5, 1.0, smoothstep(-2.0, 14.0, height));
 
   Wall w = wallOf(type, a, b, c);
-  vec3 color = w.color * w.color * (0.86 + 0.28 * b);
+  vec3 color = painted(w.color * w.color * (0.86 + 0.28 * b), vPosition);
   color *= 0.92 + 0.16 * noise(vec2(along * 0.6 + vSeed, height * 0.4));
   color *= 1.0 - 0.22 * exp(-max(height, 0.0) * 1.1); // splashes near the ground
 

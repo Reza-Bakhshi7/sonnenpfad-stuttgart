@@ -1,6 +1,7 @@
 // Colours of sun and sky for the time on the slider, and the shadow map.
 import {
   Camera,
+  DataTexture,
   DepthTexture,
   DoubleSide,
   GLSL3,
@@ -11,6 +12,7 @@ import {
   ShaderMaterial,
   UnsignedIntType,
   Vector3,
+  Vector4,
   WebGLRenderTarget,
 } from 'three';
 import light from './light.glsl?raw';
@@ -29,7 +31,26 @@ export const uniforms = {
   shadowMatrix: { value: new Matrix4() },
   shadowTexel: { value: 1 },
   shadowStrength: { value: 0 },
+  houseColors: { value: new DataTexture(new Uint8Array(4), 1, 1) }, // seen from above
+  houseColorArea: { value: new Vector4(0, 0, 1, 1) }, // west, south, width, height in metres
 };
+
+// colours: { pixels, width, height, cell, origin }, or null for the natural look
+export function setHouseColors(colors) {
+  uniforms.houseColors.value.dispose();
+  const { pixels, width, height, cell, origin } = colors ?? {
+    pixels: new Uint8Array(4),
+    width: 1,
+    height: 1,
+    cell: 1,
+    origin: [0, 0],
+  };
+  const texture = new DataTexture(pixels, width, height);
+  texture.minFilter = texture.magFilter = LinearFilter;
+  texture.needsUpdate = true;
+  uniforms.houseColors.value = texture;
+  uniforms.houseColorArea.value.set(...origin, width * cell, height * cell);
+}
 
 // One material for the picture and one for the shadow map from the same shaders.
 export function createMaterial(vertex, fragment, own = {}, { cutOut = false, ...options } = {}) {
