@@ -21,7 +21,7 @@ export const state = {
   directRoute: null, // the shortest route with the same profile, for comparison
   navigating: false,
 
-  theme: 'slope',
+  theme: 'slope', // a name in explore/themes.js, or 'none'
   placeKinds: new Set(),
   report: false, // the city report is open and colours the districts
 };

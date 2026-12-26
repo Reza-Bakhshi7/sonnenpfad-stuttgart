@@ -287,11 +287,14 @@ export const de = {
     analysis: 'Analyse',
     report: 'Bezirke',
     hint: 'Klicke auf einen Weg oder ein Symbol, um Details zu sehen.',
+    showAll: 'Alle einblenden',
+    hideAll: 'Alle ausblenden',
     legend: 'Legende',
     desktopOnly: 'Karte und Analyse der Stadt gibt es am Computer.',
   },
 
   theme: {
+    none: { name: 'Keine' },
     slope: { name: 'Steigung', help: 'Pfeile zeigen bergauf, schwarz-weiße Balken sind Treppen.' },
     surface: { name: 'Belag', help: 'Wie gut sich der Belag begehen und befahren lässt.' },
     shadeSummer: {
@@ -571,12 +574,11 @@ export const de = {
     reset: 'Zurücksetzen',
     export: 'Herunterladen',
     exportFiltered: 'Nur Länge und Merkmale der Filter',
-    exportPlaces: 'Auch Orte herunterladen',
+    exportPlaces: 'Orte dazunehmen',
     exportPlacesArea:
-      'Welche Orte in {area} möchtest du dazu? Sie kommen als zweite Datei. Falls der Browser nach mehreren Downloads fragt, erlaube sie.',
-    exportPlacesHint: 'Bänke, Aufzüge und andere Orte dazu? Wähle oben einzelne Stadtbezirke.',
+      'Welche Orte möchtest du dazu? Gebiet: {area}. Du siehst sie auf der Karte, beim Herunterladen kommen sie als zweite Datei. Falls der Browser nach mehreren Downloads fragt, erlaube sie.',
     exportPlacesCount: '{count} gewählt',
-    exportPlacesNone: 'Diese Orte gibt es in den gewählten Stadtbezirken nicht.',
+    exportPlacesNone: 'Diese Orte gibt es im gewählten Gebiet nicht.',
     exportPlacesFailed: 'Die Orte konnten nicht geladen werden.',
     exportNote: 'Nur die passenden Abschnitte, WGS 84. Daten: ODbL 1.0, © OpenStreetMap-Mitwirkende.',
     source:
@@ -665,7 +667,7 @@ export const de = {
           },
           {
             title: 'Analyse',
-            text: 'Wähle Stadtbezirke und Filter. Die Karte zeigt passende Wege farbig und die übrigen grau, darunter stehen Anzahl, Länge und die auffälligsten Wege. Das Balkendiagramm am Filter zeigt, welche Werte im Gebiet vorkommen. Die Auswahl lässt sich als Link teilen oder als CSV und GeoJSON herunterladen, mit allen Merkmalen oder nur mit denen der Filter. Für gewählte Stadtbezirke gibt es auf Wunsch auch die Orte dazu, zum Beispiel Bänke.',
+            text: 'Wähle Stadtbezirke und Filter. Die Karte zeigt passende Wege farbig und die übrigen grau, darunter stehen Anzahl, Länge und die auffälligsten Wege. Das Balkendiagramm am Filter zeigt, welche Werte im Gebiet vorkommen. Die Auswahl lässt sich als Link teilen oder als CSV und GeoJSON herunterladen, mit allen Merkmalen oder nur mit denen der Filter. Du kannst die Orte im Gebiet dazunehmen, zum Beispiel Bänke: auf der Karte und in der Datei.',
           },
           {
             title: 'Bezirke',

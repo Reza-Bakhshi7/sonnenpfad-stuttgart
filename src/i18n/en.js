@@ -285,11 +285,14 @@ export const en = {
     analysis: 'Analysis',
     report: 'Districts',
     hint: 'Click a path or a symbol to see details.',
+    showAll: 'Show all',
+    hideAll: 'Hide all',
     legend: 'Legend',
     desktopOnly: 'Maps and analysis of the city are available on a computer.',
   },
 
   theme: {
+    none: { name: 'None' },
     slope: { name: 'Gradient', help: 'Arrows point uphill, black and white bars are stairs.' },
     surface: { name: 'Surface', help: 'How easy the surface is to walk and roll on.' },
     shadeSummer: { name: 'Shade in summer', help: 'Share in the shade on a typical summer day (model).' },
@@ -560,12 +563,11 @@ export const en = {
     reset: 'Reset',
     export: 'Download',
     exportFiltered: 'Only length and the attributes of the filters',
-    exportPlaces: 'Download places, too',
+    exportPlaces: 'Add places',
     exportPlacesArea:
-      'Which places in {area} do you want as well? They come as a second file. If the browser asks about several downloads, allow them.',
-    exportPlacesHint: 'Benches, lifts and other places as well? Choose single districts above.',
+      'Which places do you want as well? Area: {area}. You see them on the map, and the download has them as a second file. If the browser asks about several downloads, allow them.',
     exportPlacesCount: '{count} chosen',
-    exportPlacesNone: 'The chosen districts have none of these places.',
+    exportPlacesNone: 'The chosen area has none of these places.',
     exportPlacesFailed: 'The places could not be loaded.',
     exportNote: 'Matching sections only, WGS 84. Data: ODbL 1.0, © OpenStreetMap contributors.',
     source:
@@ -654,7 +656,7 @@ export const en = {
           },
           {
             title: 'Analysis',
-            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON, with all attributes or only those of the filters. For chosen districts you can add the places, for example benches.',
+            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON, with all attributes or only those of the filters. You can add the places in the area, for example benches: on the map and in the file.',
           },
           {
             title: 'Districts',

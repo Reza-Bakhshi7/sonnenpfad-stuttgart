@@ -21,7 +21,7 @@ export function setUpUsageEvents() {
   });
   on('mode', () => track('mode', state.mode));
   on('view', () => state.view3d && track('view3d', 'on'));
-  on('theme', () => track('layer', state.theme));
+  on('theme', () => state.theme !== 'none' && track('layer', state.theme));
 
   const counted = new Set();
   on('places', () => {

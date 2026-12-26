@@ -371,6 +371,10 @@
         </div>
 
         <div id="pane-places" role="tabpanel" aria-labelledby="tab-places" hidden>
+          <div class="picker-actions">
+            <button id="places-all" class="text-button" type="button" data-t="explore.showAll"></button>
+            <button id="places-none" class="text-button" type="button" data-t="explore.hideAll"></button>
+          </div>
           <div id="place-list" class="options"></div>
           <div id="crossing-legend" hidden></div>
           <p class="hint" data-t="explore.hint"></p>
@@ -412,7 +416,6 @@
               <p id="export-places-area" class="hint"></p>
               <div id="export-place-list"></div>
             </details>
-            <p id="export-places-hint" class="hint" data-t="analysis.exportPlacesHint"></p>
             <div class="actions">
               <button id="export-csv" class="secondary" type="button">
                 <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>CSV

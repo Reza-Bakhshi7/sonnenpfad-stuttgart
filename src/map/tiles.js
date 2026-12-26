@@ -5,9 +5,9 @@ export const ROUTE_EXTRAS_ZOOM = 15;
 
 // On a phone the paths of the whole city (14 MB) are too much, so they wait for a closer zoom.
 // `aroundRoute`: places and tree crowns next to the route, on phones and while navigating.
-export function neededLayers({ exploring, view3d, zoom, anyPlaces, phone, aroundRoute }) {
+export function neededLayers({ exploring, pathsShown, view3d, zoom, anyPlaces, phone, aroundRoute }) {
   return {
-    paths: exploring && zoom >= (phone ? PATHS_FROM_PHONE : OVERVIEW_ZOOM),
+    paths: pathsShown && zoom >= (phone ? PATHS_FROM_PHONE : OVERVIEW_ZOOM),
     places: (exploring && anyPlaces && zoom >= OVERVIEW_ZOOM) || (aroundRoute && zoom >= ROUTE_EXTRAS_ZOOM),
     crowns: aroundRoute && !view3d && zoom >= ROUTE_EXTRAS_ZOOM,
   };

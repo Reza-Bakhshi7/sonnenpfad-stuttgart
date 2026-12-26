@@ -3,9 +3,16 @@
 //   number filter    { key, type: 'number', op: 'gt'|'lt'|'eq'|'between', value, value2, missing }
 //   category filter  { key, type: 'category', mode: 'include'|'exclude', codes: Set, missing }
 // `missing` keeps sections without a value; they are never treated as "no".
-export const analysis = { districts: new Set(), filters: [] };
+// placeKinds: places shown and downloaded together with the sections
+export const analysis = { districts: new Set(), filters: [], placeKinds: new Set() };
 
 export const analysisActive = () => analysis.districts.size > 0 || analysis.filters.length > 0;
+
+// Without chosen districts the analysis covers the whole city.
+export const isAnalysisPlace = (kind, district) =>
+  analysisActive() &&
+  analysis.placeKinds.has(kind) &&
+  (!analysis.districts.size || analysis.districts.has(district));
 
 // Slider ranges [from, to, step]. Values beyond the ends belong to the last bar.
 export const RANGES = {

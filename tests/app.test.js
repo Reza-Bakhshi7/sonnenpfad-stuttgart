@@ -133,6 +133,7 @@ test('phones load paths only when zoomed in', () => {
   const layers = (options) =>
     neededLayers({
       exploring: true,
+      pathsShown: true,
       view3d: false,
       zoom: 12,
       anyPlaces: false,
@@ -142,6 +143,8 @@ test('phones load paths only when zoomed in', () => {
   assert.equal(layers({ phone: false }).paths, true);
   assert.equal(layers({ phone: true }).paths, false);
   assert.equal(layers({ phone: true, zoom: 15 }).paths, true);
+  const { paths, places } = layers({ phone: false, pathsShown: false, anyPlaces: true });
+  assert.deepEqual([paths, places], [false, true]);
 });
 
 test('a missing aerial image comes from the next lower zoom', () => {

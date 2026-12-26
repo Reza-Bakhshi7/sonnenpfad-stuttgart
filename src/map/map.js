@@ -2,6 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { MAP_BOUNDS, MIN_ZOOM, MIN_ZOOM_3D } from '../config.js';
+import { analysisActive } from '../explore/filters.js';
 import { state } from '../state.js';
 import { $, describe, isPhone, setPressed } from '../lib/dom.js';
 import { emit, on } from '../lib/events.js';
@@ -76,7 +77,9 @@ const basemapInputs = () => $('basemap-menu').querySelectorAll('input');
 function updateBasemap() {
   const selected = currentBasemap();
   for (const input of basemapInputs()) input.checked = input.value === selected;
-  showBasemap(map, selected, { view3d: state.view3d, exploring: state.mode === 'explore' });
+  if (!map.getLayer('basemap-osm')) return; // still loading, the start calls this again
+  const colored = state.theme !== 'none' || analysisActive() || state.report;
+  showBasemap(map, selected, { view3d: state.view3d, exploring: state.mode === 'explore' && colored });
   emit('basemap');
 }
 
@@ -102,7 +105,7 @@ function setUpControls() {
       updateBasemap();
     };
 
-  on('mode', updateBasemap);
+  for (const event of ['mode', 'theme', 'analysis', 'report']) on(event, updateBasemap);
   on('language', () => {
     map.getCanvas().setAttribute('aria-label', t('map.label'));
     Object.assign(map._locale, mapTexts());

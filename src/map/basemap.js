@@ -48,7 +48,7 @@ export function addBasemaps(map, before) {
 }
 
 // Only the chosen map stays visible: MapLibre neither loads nor credits hidden ones.
-// While exploring the printed maps turn pale, so that the coloured paths stand out.
+// `exploring`: paths or districts are coloured. Then the printed maps turn pale, so that the coloured paths stand out.
 export function showBasemap(map, selected, { view3d, exploring }) {
   const show = (id, visible) => map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
   for (const name of Object.keys(RASTER_MAPS)) {

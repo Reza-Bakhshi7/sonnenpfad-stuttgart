@@ -10,11 +10,20 @@ import { state } from '../state.js';
 import { t } from '../i18n/index.js';
 import { isLoaded, loadDistricts, loadSections } from './districts.js';
 import { exportColumns, fileName, placeColumns, toCsv, toGeoJson } from './export.js';
-import { analysis, analysisActive, decodeFilters, encodeFilters, mapFilter, summarize } from './filters.js';
+import {
+  analysis,
+  analysisActive,
+  decodeFilters,
+  encodeFilters,
+  isAnalysisPlace,
+  mapFilter,
+  summarize,
+} from './filters.js';
 import { setTheme } from './panel.js';
 import { themeOf, THEMES } from './themes.js';
 
 const STAIRS = '#4a4f54';
+const WITHOUT_THEME = '#143959';
 const FOCUS_PADDING = 80;
 
 // What the panel shows. summary is null while nothing is chosen or data is loading.
@@ -44,7 +53,7 @@ export async function setUpAnalysis() {
   addLayers();
   on('mode', updateAnalysis);
   on('report', updateLayers);
-  on('theme', colorSections);
+  on('theme', updateLayers);
   followFirstFilter();
   await updateAnalysis({ fit: analysis.districts.size > 0 });
 }
@@ -151,17 +160,18 @@ function colorSections() {
     'case',
     ['==', ['get', 'stairs'], 'yes'],
     STAIRS,
-    THEMES[state.theme].colors,
+    THEMES[state.theme]?.colors ?? WITHOUT_THEME,
   ]);
 }
 
 function updateLayers() {
   const exploring = state.mode === 'explore' && !state.report;
   const active = exploring && analysisActive();
+  const borders = exploring && (state.theme !== 'none' || active);
   const chosen = ['in', ['get', 'id'], ['literal', [...analysis.districts]]];
   const visible = {
-    'district-borders': exploring,
-    'district-names': exploring,
+    'district-borders': borders,
+    'district-names': borders,
     'district-chosen': exploring && analysis.districts.size > 0,
     'district-dim': exploring && analysis.districts.size > 0,
     sections: active,
@@ -174,6 +184,7 @@ function updateLayers() {
   map.setFilter('district-dim', ['!', chosen]);
   map.setFilter('sections', mapFilter(analysis));
   map.setFilter('sections-other', ['!', mapFilter(analysis)]);
+  colorSections();
 }
 
 // Call after every change of `analysis`.
@@ -246,9 +257,9 @@ export function exportSections(format, matching, describe, onlyFiltered) {
 
 export const loadPlaces = () => cityFile('tiles/places.json');
 
-// Places of the given kinds in the chosen districts; false if there are none
-export async function exportPlaces(format, kinds) {
-  const places = (await loadPlaces()).filter(({ k, d }) => kinds.has(k) && analysis.districts.has(d));
+// false if the chosen districts have none of these places
+export async function exportPlaces(format) {
+  const places = (await loadPlaces()).filter(({ k, d }) => isAnalysisPlace(k, d));
   if (!places.length) return false;
   const features = places.map((place) =>
     feature(
@@ -257,7 +268,7 @@ export async function exportPlaces(format, kinds) {
       place,
     ),
   );
-  save(format, 'orte', features, placeColumns(kinds, districtIndex.districts), {
+  save(format, 'orte', features, placeColumns(analysis.placeKinds, districtIndex.districts), {
     source: `Fußgängeratlas Stuttgart, ${state.city.sourceDate}`,
   });
   return true;

@@ -5,9 +5,11 @@ import './helpers/browser.js';
 import { readSections } from '../src/explore/districts.js';
 import { exportColumns, fileName, placeColumns, toCsv, toGeoJson } from '../src/explore/export.js';
 import {
+  analysis,
   decodeFilters,
   encodeFilters,
   histogram,
+  isAnalysisPlace,
   mapFilter,
   matches,
   PRESETS,
@@ -142,4 +144,16 @@ test('a cell never starts a formula', () => {
   const line = { type: 'LineString', coordinates: [[9, 48]] };
   const csv = toCsv([{ geometry: line, properties: { name: '=HYPERLINK("x")' } }], columns);
   assert.ok(!/(^|[,\n"])[=+@]/.test(csv.slice(1)));
+});
+
+test('places of the analysis follow the chosen area', () => {
+  analysis.placeKinds.add(9);
+  assert.equal(isAnalysisPlace(9, 6), false); // nothing is analysed
+  analysis.filters = [{}];
+  assert.equal(isAnalysisPlace(9, 6), true); // the whole city
+  analysis.districts.add(6);
+  assert.deepEqual(
+    [isAnalysisPlace(9, 6), isAnalysisPlace(9, 7), isAnalysisPlace(1, 6)],
+    [true, false, false],
+  );
 });

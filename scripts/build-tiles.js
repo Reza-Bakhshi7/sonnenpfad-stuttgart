@@ -61,7 +61,7 @@ export function buildTiles(source, target) {
       details[id] = correctPlace(k, placeDetails[id] ?? {});
       const d = districtAt(toLngLat(p), boundaries);
       if (d) allPlaces.push({ p, k, d, id, ...details[id] });
-      return { p, k, q: details[id].q, id };
+      return { p, k, q: details[id].q, id, d: d ?? undefined };
     });
 
     write(`paths/${key}.json`, { lines: tile.lines, edgeIds: tile.edgeIds, flags });

@@ -37,7 +37,7 @@ export function readAddress(search) {
       slopeMode:
         oneOf(query.get('slope'), ['uphill', 'downhill', 'both']) ?? (on('gentle') ? 'both' : 'none'),
     },
-    theme: oneOf(query.get('theme'), Object.keys(THEMES)),
+    theme: oneOf(query.get('theme'), ['none', ...Object.keys(THEMES)]),
     placeKinds: (query.get('poi') ?? '')
       .split(',')
       .map(Number)

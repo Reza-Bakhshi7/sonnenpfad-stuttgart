@@ -34,6 +34,8 @@ export function setTheme(name) {
 }
 
 export function openTab(name) {
+  // The analysis starts with an empty map; it has its own choice of places.
+  if (name === 'analysis' && $('pane-analysis').hidden) showPlaces([]);
   for (const tab of TABS) {
     const selected = tab === name;
     $(`tab-${tab}`).setAttribute('aria-selected', String(selected));
@@ -46,7 +48,15 @@ export function openTab(name) {
   emit('report');
 }
 
+function showPlaces(kinds) {
+  state.placeKinds = new Set(kinds);
+  renderPlaces();
+  emit('places');
+}
+
 export function setUpExplore() {
+  $('places-all').onclick = () => showPlaces(PLACE_KINDS.map(({ kind }) => kind));
+  $('places-none').onclick = () => showPlaces([]);
   for (const radio of document.querySelectorAll('input[name="mode"]'))
     radio.onchange = () => setMode(radio.value);
   TABS.forEach((name, i) => {
@@ -92,9 +102,11 @@ const swatches = ({ legend }) =>
     legend.map(([color]) => h('i', { vars: { '--color': color } })),
   );
 
+const NO_THEME = { icon: 'x', legend: [] };
+
 function renderThemes() {
   $('theme-list').replaceChildren(
-    ...Object.entries(THEMES).map(([name, theme]) =>
+    ...Object.entries({ none: NO_THEME, ...THEMES }).map(([name, theme]) =>
       h(
         'label',
         { class: 'option' },
@@ -157,9 +169,10 @@ function renderPlaces() {
 }
 
 function renderLegend() {
-  const theme = THEMES[state.theme];
-  $('legend').hidden = state.mode !== 'explore';
   const report = reportLegend();
+  const theme = THEMES[state.theme];
+  $('legend').hidden = state.mode !== 'explore' || !(report || theme);
+  if ($('legend').hidden) return;
   const { title, entries, help } = report ?? {
     title: t(`theme.${state.theme}.name`),
     entries: theme.legend,

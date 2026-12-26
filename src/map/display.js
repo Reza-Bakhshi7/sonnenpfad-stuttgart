@@ -2,11 +2,11 @@
 // tree crowns next to a route and the city in 3D.
 import { state } from '../state.js';
 import { cityFile, toLngLat, toLocal } from '../data/city.js';
-import { THEMES } from '../explore/themes.js';
+import { NO_VALUE, THEMES } from '../explore/themes.js';
 import { isPhone } from '../lib/dom.js';
 import { on } from '../lib/events.js';
 import { feature, featureCollection } from '../lib/geo.js';
-import { analysisActive } from '../explore/filters.js';
+import { analysis, analysisActive, isAnalysisPlace } from '../explore/filters.js';
 import { locate, measureLine } from '../route/line.js';
 import { isSwitchingView, map } from './map.js';
 import { neededLayers, tilesInView } from './tiles.js';
@@ -45,9 +45,12 @@ function refresh() {
 
 const reportError = (error) => console.warn('Map data:', error);
 
+const pathsShown = () =>
+  state.mode === 'explore' && !analysisActive() && !state.report && state.theme !== 'none';
+
 // The analysis draws its own network and the report colours the districts, so the ordinary one steps back while it is active.
 function styleNetwork() {
-  const visible = state.mode === 'explore' && !analysisActive() && !state.report;
+  const visible = pathsShown();
   const slope = visible && state.theme === 'slope';
   const show = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   show('network-line', visible);
@@ -57,7 +60,7 @@ function styleNetwork() {
     'case',
     ['>', ['get', 'st'], 0],
     '#aeb8bd',
-    THEMES[state.theme].colors,
+    THEMES[state.theme]?.colors ?? NO_VALUE,
   ]);
 }
 
@@ -69,14 +72,16 @@ async function loadView() {
   if (state.view3d || city3d) showCity3d(zoom, toLocal(map.getCenter().toArray())).catch(reportError);
   const needed = neededLayers({
     exploring,
+    pathsShown: pathsShown(),
     view3d: state.view3d,
     zoom,
-    anyPlaces: state.placeKinds.size > 0,
+    anyPlaces: state.placeKinds.size > 0 || (analysisActive() && analysis.placeKinds.size > 0),
     phone,
     aroundRoute: aroundRoute(),
   });
   const overview = !phone && zoom < 13;
-  const limit = needed.paths ? (overview ? 600 : 18) : needed.places && exploring ? 600 : 9;
+  const limit = exploring ? 600 : 9;
+  const pathLimit = overview ? 600 : 18; // paths are large, places are not
   const bounds = map.getBounds();
   const centre = toLocal(map.getCenter().toArray());
   const keys = Object.values(needed).some(Boolean)
@@ -93,6 +98,7 @@ async function loadView() {
     needed,
     state.theme,
     [...state.placeKinds].sort(),
+    analysisActive() && [[...analysis.placeKinds].sort(), [...analysis.districts].sort()],
     exploring,
     aroundRoute() && state.route.coords,
     keys.toSorted(),
@@ -103,11 +109,12 @@ async function loadView() {
 
   const { theme } = state;
   const tiles = await Promise.all(
-    keys.map(async (key) => {
+    keys.map(async (key, i) => {
+      const withPaths = needed.paths && i < pathLimit;
       const { places, trees } = state.city.tiles[key];
       const [paths, values, placeList, treeList] = await Promise.all([
-        needed.paths && cityFile(`tiles/paths/${key}.json`),
-        needed.paths && cityFile(`tiles/themes/${theme}/${key}.json`),
+        withPaths && cityFile(`tiles/paths/${key}.json`),
+        withPaths && cityFile(`tiles/themes/${theme}/${key}.json`),
         needed.places && places && cityFile(`tiles/places/${key}.json`),
         needed.crowns && trees && cityFile(`tiles/trees/${key}.json`),
       ]);
@@ -136,7 +143,9 @@ async function loadView() {
     'places',
     tiles.flatMap(({ key, places }) =>
       places
-        .filter(({ k, p }) => (exploring ? state.placeKinds.has(k) : besideRoute(p)))
+        .filter(({ k, p, d }) =>
+          exploring ? state.placeKinds.has(k) || isAnalysisPlace(k, d) : besideRoute(p),
+        )
         .map(({ p, ...properties }) => feature('Point', toLngLat(p), { ...properties, tile: key })),
     ),
   );
