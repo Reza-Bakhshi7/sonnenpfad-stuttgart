@@ -18,6 +18,27 @@ import { readJson } from './helpers/city.js';
 const report = readJson('data/city/planner/report.json');
 const round = (value, digits = 2) => Number(value.toFixed(digits));
 
+test('aids at crossings follow the corrected columns, the ranking as well', () => {
+  const total = (topic) => report.count[topic].reduce((a, b) => a + b);
+  assert.deepEqual(['audible', 'vibration', 'tactile'].map(total), [324, 908, 937]);
+  // Wangen, Birkach, Hedelfingen
+  const first = report.districts
+    .toSorted((a, b) => report.ranking[a - 1] - report.ranking[b - 1])
+    .slice(0, 3);
+  assert.deepEqual(first, [21, 7, 11]);
+});
+
+test('the browser network and the routing server know the same crossings', () => {
+  const counts = Object.groupBy(
+    readJson('services/profile-api-v1/poi_points.json').points.filter(([kind]) => kind === 1),
+    ([, quality]) => quality,
+  );
+  assert.deepEqual(
+    [0, 1, 2, 3].map((quality) => counts[quality].length),
+    [2333, 480, 854, 594],
+  );
+});
+
 test('the report has the published figures of the network analysis', () => {
   assert.equal(round(report.networkKm.reduce((a, b) => a + b)), 4305.45);
   assert.equal(round(cityValue(report, 'slope', true)), 15.76);

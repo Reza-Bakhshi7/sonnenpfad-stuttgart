@@ -51,10 +51,10 @@ The colours follow the pedestrian atlas and count how many of three aids are rec
 
 |               | rule                          | crossings |
 | ------------- | ----------------------------- | --------- |
-| well equipped | two or three aids             | 702       |
-| partly        | one                           | 1,216     |
-| none          | all three recorded as missing | 251       |
-| unknown       | everything else               | 2,092     |
+| well equipped | two or three aids             | 594       |
+| partly        | one                           | 854       |
+| none          | all three recorded as missing | 480       |
+| unknown       | everything else               | 2,333     |
 
 Crossings, kerbs and barriers are points beside the network and not tied to a path piece, so they are shown but do not
 exclude a path.

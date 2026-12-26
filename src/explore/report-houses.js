@@ -2,16 +2,19 @@
 // classes as the districts. One byte per cell of 50 m, see pipeline/export_district_report.py.
 import { cityBase, toLngLat } from '../data/city.js';
 import { feature } from '../lib/geo.js';
+import { state } from '../state.js';
 
 const NO_VALUE = 255;
 const files = new Map();
 
 function loadCells(name) {
   if (!files.has(name)) {
-    const cells = fetch(new URL(`planner/around/${name}.tile`, cityBase)).then(async (response) => {
-      if (!response.ok) throw new Error(`${name}: ${response.status}`);
-      return new Uint8Array(await response.arrayBuffer());
-    });
+    const cells = fetch(new URL(`planner/around/${name}.tile?v=${state.city.revision}`, cityBase)).then(
+      async (response) => {
+        if (!response.ok) throw new Error(`${name}: ${response.status}`);
+        return new Uint8Array(await response.arrayBuffer());
+      },
+    );
     cells.catch(() => files.delete(name));
     files.set(name, cells);
   }

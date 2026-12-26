@@ -11,6 +11,10 @@ planner/around/*.tile  the same figures for the surroundings of every spot, whic
                        byte per cell of 50 m, rows from south to north. Share of the paths or objects per
                        km² within 250 m, divided by the step in report.json; 255 where hardly any path is
 planner/around/districts.tile  number of the district in each cell, 0 outside the city
+
+In the atlas of 15 September 2026 the aids at crossings stand one column too far (scripts/correct-places.js):
+the layer "Querungen_Akustisch_Geprueft" counts buttons, "Querungen_Vibration" sound, and vibration stands in
+"kerb_height". The figures here are corrected, the published slides are not.
 """
 
 from __future__ import annotations
@@ -25,6 +29,7 @@ import numpy as np
 import shapely
 from build_city_data import BOUNDS, geometry, local
 from scipy.signal import fftconvolve
+from scipy.stats import rankdata
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -43,9 +48,8 @@ OBJECTS = {
     "stairs": ("Treppen_Bereinigt", "treppe_n"),
     "barriers": ("Barrieren_Tore", "barriere_n"),
     "crossings": ("Querungen", "crossing_n"),
-    "audible": ("Querungen_Akustisch_Geprueft", "akustik_n"),
+    "audible": ("Querungen_Vibration", "vibration_n"),
     "tactile": ("Querungen_Taktil", "taktil_n"),
-    "vibration": ("Querungen_Vibration", "vibration_n"),
     "ramps": ("Rampen", "rampe_n"),
     "elevators": ("Aufzuege", "aufzug_n"),
     "escalators": ("Rolltreppen", "rolltreppe_n"),
@@ -70,9 +74,9 @@ POINTS = {
     "stairs": ("Treppen_Punkte_Gesamt", "Treppen_Punkte_Gesamt"),
     "barriers": (ATLAS, "Barriers_and_Gates"),
     "crossings": (ATLAS, "Signalized_Crossings"),
-    "audible": ("Querungen_Akustisch_Geprueft",) * 2,
+    "audible": ("Querungen_Vibration",) * 2,
     "tactile": ("Querungen_Taktil",) * 2,
-    "vibration": ("Querungen_Vibration",) * 2,
+    "vibration": (ATLAS, "Signalized_Crossings", "kerb_height = 'yes'"),
     "ramps": (ATLAS, "Ramps"),
     "elevators": (ATLAS, "Elevators"),
     "escalators": (ATLAS, "Escalators"),
@@ -85,7 +89,7 @@ FEW_PATHS = 150  # metres of path within the radius, below that a share says not
 NO_VALUE = 255
 
 # Overall value of the published ranking (slides 73 to 75), districts 1 to 23. Low: look here first.
-RANKING = {
+PUBLISHED_RANKING = {
     "Wangen": 7.65,
     "Birkach": 9.61,
     "Hedelfingen": 9.84,
@@ -189,9 +193,37 @@ def read_network(folder):
     )
 
 
-def read_points(folder, file, layer):
-    rows = open_layer(folder, file).execute(f'SELECT geom FROM "{layer}"').fetchall()  # noqa: S608
-    return [local(*geometry(blob).coords[0][:2]) for (blob,) in rows if blob]
+def read_geometries(folder, file, layer, where="1"):
+    rows = open_layer(folder, file).execute(f'SELECT geom FROM "{layer}" WHERE {where}').fetchall()  # noqa: S608
+    return [geometry(blob) for (blob,) in rows if blob]
+
+
+def read_points(folder, *source):
+    return [local(*point.coords[0][:2]) for point in read_geometries(folder, *source)]
+
+
+def count_in_districts(folder, *source):
+    """Points in each of the 23 districts, with the borders of the network analysis."""
+    layer = "Querungen_Stadtbezirke"
+    points = np.array(read_geometries(folder, *source))
+    rows = open_layer(folder, layer).execute(f"SELECT STADTBEZIRKNR, geom FROM {layer}").fetchall()  # noqa: S608
+    return {int(number): int(shapely.covers(geometry(blob), points).sum()) for number, blob in rows}
+
+
+def corrected_ranking(published, crossings, before, after):
+    """The published values with the right counts of sound and vibration.
+
+    The overall value is the mean of 7 burden themes and 3 themes of equipment, half and half. A theme is the mean
+    of its ranks (few aids for the crossings of a district: low rank), and sound, vibration and tactile paving
+    form one theme. So each of the three ranks counts 1/18, and nothing else in the ranking changes.
+    """
+
+    def ranks(counts):
+        return sum(rankdata(np.divide(count, crossings)) for count in counts)
+
+    return [
+        round(float(value), 2) for value in np.array(published) + (ranks(after) - ranks(before)) / 2 / 3 / 3
+    ]
 
 
 def write_surroundings(folder, output, boundaries, report):
@@ -260,11 +292,22 @@ def main():
         "districts": ids,
         "networkKm": column("Steigung_Ueber6", "netz_km", 2),
         "areaKm2": column("Querungen", "flaeche_km2", 4),
-        "ranking": [RANKING[names[i]] for i in ids],
         "km": {topic: column(*source, 3) for topic, source in PATHS.items()},
         "count": {topic: column(*source, 0) for topic, source in OBJECTS.items()},
     }
+    vibration = count_in_districts(args.results, *POINTS["vibration"])
+    report["count"]["vibration"] = [vibration[i] for i in ids]
     report["count"] = {topic: [int(n) for n in values] for topic, values in report["count"].items()}
+    count = report["count"]
+    report["ranking"] = corrected_ranking(
+        [PUBLISHED_RANKING[names[i]] for i in ids],
+        count["crossings"],
+        [
+            column("Querungen_Akustisch_Geprueft", "akustik_n", 0),
+            column("Querungen_Vibration", "vibration_n", 0),
+        ],
+        [count["audible"], count["vibration"]],
+    )
     report["around"] = write_surroundings(
         args.results, args.output.parent / "around", index["boundaries"], report
     )
