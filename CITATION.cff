@@ -6,7 +6,7 @@ abstract: 'Sun/shade-aware pedestrian routing and planning web app for Stuttgart
 authors:
   - family-names: 'Bakhshi'
     given-names: 'Mohammadreza'
-version: '0.28.0'
+version: '0.28.1'
 date-released: '2026-12-26'
 url: 'https://sonnenpfad-stuttgart.de/'
 repository-code: 'https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart'

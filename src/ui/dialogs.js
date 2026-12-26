@@ -15,8 +15,10 @@ export function setUpDialogs() {
       dialog.scrollTop = 0;
     };
     dialog.querySelector('.dialog-close').onclick = () => dialog.close();
-    // A click on the dimmed page next to the dialog closes it.
-    dialog.onclick = ({ target }) => target === dialog && dialog.close();
+    // A click on the dimmed page next to the dialog closes it. (An `onclick` that returns false would block the links.)
+    dialog.onclick = ({ target }) => {
+      if (target === dialog) dialog.close();
+    };
     on('language', () => dialog.open && fill());
   }
 }
