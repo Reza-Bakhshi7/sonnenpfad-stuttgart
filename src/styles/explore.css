@@ -489,6 +489,12 @@
   display: none;
 }
 
+.report #legend {
+  right: 14px;
+  bottom: 30px;
+  left: auto;
+}
+
 .report-card strong {
   font-size: 1.5rem;
   line-height: 1.2;

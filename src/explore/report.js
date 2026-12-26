@@ -199,7 +199,7 @@ async function update() {
     emit('houses');
     return;
   }
-  if (!fitted) fitTo(cityCorners(), { padding: { top: 24, right: 70, bottom: 36, left: 130 } });
+  if (!fitted) fitTo(cityCorners(), { padding: { top: 24, right: 70, bottom: 36, left: 40 } });
   fitted = true;
   render();
 }

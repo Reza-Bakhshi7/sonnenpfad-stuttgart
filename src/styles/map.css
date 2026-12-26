@@ -79,10 +79,10 @@
   color: inherit;
 }
 
-/* Legend and active filter, top left */
+/* Legend and active filter, bottom and top left */
 #legend {
   position: absolute;
-  top: 14px;
+  bottom: 30px; /* leaves the credits of the map free */
   left: 14px;
   width: 218px;
   padding: 12px 14px;
@@ -128,10 +128,6 @@
   align-items: center;
   max-width: calc(100% - 90px);
   padding-left: 14px;
-}
-
-#analysis-chip:not([hidden]) ~ #legend {
-  top: 70px;
 }
 
 #analysis-chip-text {
@@ -249,6 +245,25 @@
 
 #map .maplibregl-ctrl-bottom-right {
   z-index: 0;
+}
+
+/* The bar stays in the middle, or next to the legend when there is less room */
+#legend:not([hidden]) ~ #time-bar {
+  right: 14px;
+  left: max(50% - 310px, 246px);
+  width: auto;
+  max-width: 620px;
+  translate: none;
+}
+
+@container map (width < 680px) {
+  #legend {
+    bottom: 152px;
+  }
+
+  #legend:not([hidden]) ~ #time-bar {
+    left: 14px;
+  }
 }
 
 /* Navigation, preview, picking a point */
