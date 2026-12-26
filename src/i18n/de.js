@@ -576,9 +576,9 @@ export const de = {
     exportFiltered: 'Nur Länge und Merkmale der Filter',
     exportPlaces: 'Orte dazunehmen',
     exportPlacesArea:
-      'Welche Orte möchtest du dazu? Gebiet: {area}. Du siehst sie auf der Karte, beim Herunterladen kommen sie als zweite Datei. Falls der Browser nach mehreren Downloads fragt, erlaube sie.',
+      'Welche Orte möchtest du dazu? Gebiet: {area}. Du siehst sie auf der Karte, beim Herunterladen bekommt jede Art eine eigene Datei. Falls der Browser nach mehreren Downloads fragt, erlaube sie.',
     exportPlacesCount: '{count} gewählt',
-    exportPlacesNone: 'Diese Orte gibt es im gewählten Gebiet nicht.',
+    exportPlacesNone: 'Im gewählten Gebiet nicht vorhanden: {places}',
     exportPlacesFailed: 'Die Orte konnten nicht geladen werden.',
     exportNote: 'Nur die passenden Abschnitte, WGS 84. Daten: ODbL 1.0, © OpenStreetMap-Mitwirkende.',
     source:
@@ -667,7 +667,7 @@ export const de = {
           },
           {
             title: 'Analyse',
-            text: 'Wähle Stadtbezirke und Filter. Die Karte zeigt passende Wege farbig und die übrigen grau, darunter stehen Anzahl, Länge und die auffälligsten Wege. Das Balkendiagramm am Filter zeigt, welche Werte im Gebiet vorkommen. Die Auswahl lässt sich als Link teilen oder als CSV und GeoJSON herunterladen, mit allen Merkmalen oder nur mit denen der Filter. Du kannst die Orte im Gebiet dazunehmen, zum Beispiel Bänke: auf der Karte und in der Datei.',
+            text: 'Wähle Stadtbezirke und Filter. Die Karte zeigt passende Wege farbig und die übrigen grau, darunter stehen Anzahl, Länge und die auffälligsten Wege. Das Balkendiagramm am Filter zeigt, welche Werte im Gebiet vorkommen. Die Auswahl lässt sich als Link teilen oder als CSV und GeoJSON herunterladen, mit allen Merkmalen oder nur mit denen der Filter. Du kannst die Orte im Gebiet dazunehmen, zum Beispiel Bänke: auf der Karte und als eigene Datei je Art.',
           },
           {
             title: 'Bezirke',

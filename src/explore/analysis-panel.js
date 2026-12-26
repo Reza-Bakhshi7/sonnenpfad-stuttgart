@@ -85,7 +85,10 @@ export function setUpAnalysisPanel() {
       );
       if (analysis.placeKinds.size)
         exportPlaces(format).then(
-          (found) => found || showToast(t('analysis.exportPlacesNone')),
+          (missing) => {
+            const places = missing.map(({ name }) => t(`place.${name}`)).join(', ');
+            if (places) showToast(t('analysis.exportPlacesNone', { places }));
+          },
           (error) => {
             console.warn(error);
             showToast(t('analysis.exportPlacesFailed'));

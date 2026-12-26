@@ -20,8 +20,10 @@ import {
   summarize,
 } from './filters.js';
 import { setTheme } from './panel.js';
+import { PLACE_KINDS } from './places.js';
 import { themeOf, THEMES } from './themes.js';
 
+const DOWNLOAD_PAUSE = 400;
 const STAIRS = '#4a4f54';
 const WITHOUT_THEME = '#143959';
 const FOCUS_PADDING = 80;
@@ -257,21 +259,31 @@ export function exportSections(format, matching, describe, onlyFiltered) {
 
 export const loadPlaces = () => cityFile('tiles/places.json');
 
-// false if the chosen districts have none of these places
+// One file per kind, so that each is a layer of its own in a GIS. Returns the kinds the area has none of.
 export async function exportPlaces(format) {
   const places = (await loadPlaces()).filter(({ k, d }) => isAnalysisPlace(k, d));
-  if (!places.length) return false;
-  const features = places.map((place) =>
-    feature(
-      'Point',
-      toLngLat(place.p).map((degrees) => +degrees.toFixed(6)),
-      place,
-    ),
-  );
-  save(format, 'orte', features, placeColumns(analysis.placeKinds, districtIndex.districts), {
-    source: `Fußgängeratlas Stuttgart, ${state.city.sourceDate}`,
-  });
-  return true;
+  const missing = [];
+  for (const place of PLACE_KINDS.filter(({ kind }) => analysis.placeKinds.has(kind))) {
+    const features = places
+      .filter(({ k }) => k === place.kind)
+      .map((item) =>
+        feature(
+          'Point',
+          toLngLat(item.p).map((degrees) => +degrees.toFixed(6)),
+          item,
+        ),
+      );
+    if (!features.length) {
+      missing.push(place);
+      continue;
+    }
+    // Browsers drop files when more than ten start at the same moment.
+    await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_PAUSE));
+    save(format, t(`place.${place.name}`), features, placeColumns(place, districtIndex.districts), {
+      source: `Fußgängeratlas Stuttgart, ${state.city.sourceDate}`,
+    });
+  }
+  return missing;
 }
 
 function save(format, content, features, columns, about) {

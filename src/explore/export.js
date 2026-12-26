@@ -1,6 +1,6 @@
 // CSV and GeoJSON of the matching sections and of the places. Column names are used in evaluations outside
 // the app, so they stay as they are.
-import { CROSSING, CROSSING_QUALITY, PLACE_KINDS, PLACE_ROWS, placeValue } from './places.js';
+import { CROSSING, CROSSING_QUALITY, PLACE_ROWS, placeValue } from './places.js';
 
 const UNITS = { '%': 'pct', '°C': 'c', dB: 'db', m: 'm', cm: 'cm', s: 's' };
 const snakeCase = (key) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
@@ -22,28 +22,20 @@ export function exportColumns(attributes, filtered) {
   ];
 }
 
-// One table for all chosen kinds: the same attribute of two kinds shares a column.
-export function placeColumns(kinds, districts) {
-  const chosen = PLACE_KINDS.filter(({ kind }) => kinds.has(kind));
-  const kindName = new Map(PLACE_KINDS.map(({ kind, name }) => [kind, name]));
-  const attributes = new Map();
-  for (const { kind, name } of chosen)
-    for (const row of PLACE_ROWS[name]) {
-      const column = columnName(row[0], row[2]);
-      if (!attributes.has(column)) attributes.set(column, []);
-      attributes.get(column).push({ kind, row });
-    }
+export function placeColumns({ kind, name: kindName }, districts) {
+  const rows = PLACE_ROWS[kindName].map((row) => ({ row, column: columnName(row[0], row[2]) }));
   return [
     { name: 'place_id', value: ({ id }) => id },
-    { name: 'kind', value: ({ k }) => snakeCase(kindName.get(k)) },
+    { name: 'kind', value: () => snakeCase(kindName) },
     { name: 'district_id', value: ({ d }) => d },
     { name: 'district', value: ({ d }) => districts.find(({ id }) => id === d).name },
-    ...(kinds.has(CROSSING) ? [{ name: 'aids', value: ({ q }) => CROSSING_QUALITY[q]?.name }] : []),
-    ...[...attributes].map(([name, rows]) => ({
+    ...(kind === CROSSING ? [{ name: 'aids', value: ({ q }) => CROSSING_QUALITY[q]?.name }] : []),
+    // The type of a barrier stands in one of two fields.
+    ...[...new Set(rows.map(({ column }) => column))].map((name) => ({
       name,
       value: (place) =>
         rows
-          .filter(({ kind }) => kind === place.k)
+          .filter(({ column }) => column === name)
           .map(({ row }) => placeValue(place, row))
           .find((value) => value !== undefined),
     })),
@@ -94,14 +86,15 @@ export const toGeoJson = (features, columns, name, about) =>
     })),
   });
 
-export function fileName(districts, content = 'analyse') {
-  const area = (districts.join('-') || 'stuttgart')
+const UMLAUTS = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+const slug = (text) =>
+  text
     .toLowerCase()
-    .replaceAll('ß', 'ss')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[äöüß]/g, (letter) => UMLAUTS[letter])
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, 60);
+
+export function fileName(districts, content = 'analyse') {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13).replace('T', '-');
-  return `sonnenpfad-${content}_${area}_${stamp}`;
+  return `sonnenpfad-${slug(content)}_${slug(districts.join('-') || 'stuttgart')}_${stamp}`;
 }

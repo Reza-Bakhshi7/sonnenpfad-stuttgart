@@ -565,9 +565,9 @@ export const en = {
     exportFiltered: 'Only length and the attributes of the filters',
     exportPlaces: 'Add places',
     exportPlacesArea:
-      'Which places do you want as well? Area: {area}. You see them on the map, and the download has them as a second file. If the browser asks about several downloads, allow them.',
+      'Which places do you want as well? Area: {area}. You see them on the map, and the download has a file of its own for each kind. If the browser asks about several downloads, allow them.',
     exportPlacesCount: '{count} chosen',
-    exportPlacesNone: 'The chosen area has none of these places.',
+    exportPlacesNone: 'Not found in the chosen area: {places}',
     exportPlacesFailed: 'The places could not be loaded.',
     exportNote: 'Matching sections only, WGS 84. Data: ODbL 1.0, © OpenStreetMap contributors.',
     source:
@@ -656,7 +656,7 @@ export const en = {
           },
           {
             title: 'Analysis',
-            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON, with all attributes or only those of the filters. You can add the places in the area, for example benches: on the map and in the file.',
+            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON, with all attributes or only those of the filters. You can add the places in the area, for example benches: on the map and as one file per kind.',
           },
           {
             title: 'Districts',

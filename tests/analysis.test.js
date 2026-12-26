@@ -17,6 +17,7 @@ import {
   strikingWays,
   summarize,
 } from '../src/explore/filters.js';
+import { PLACE_KINDS } from '../src/explore/places.js';
 import { correctPlace } from '../scripts/correct-places.js';
 import { readJson } from './helpers/city.js';
 
@@ -99,7 +100,7 @@ test('exports open in Excel and QGIS', () => {
   const geoJson = JSON.parse(toGeoJson([feature], columns, 'test', {}));
   assert.equal(geoJson.features[0].properties.district, 'Mitte');
   assert.match(geoJson.sonnenpfad.licence, /ODbL/);
-  assert.match(fileName(['Süd', 'West']), /^sonnenpfad-analyse_sud-west_\d{8}-\d{4}$/);
+  assert.match(fileName(['Süd', 'West']), /^sonnenpfad-analyse_sued-west_\d{8}-\d{4}$/);
 });
 
 test('the export can be limited to the attributes of the filters', () => {
@@ -110,23 +111,28 @@ test('the export can be limited to the attributes of the filters', () => {
 test('places can be exported', () => {
   const places = readJson('public/city/tiles/places.json');
   assert.ok(places.length > 13_000);
-  const kinds = new Set([1, 6, 7, 9]);
-  const columns = placeColumns(kinds, districts);
-  const names = columns.map(({ name }) => name);
-  assert.equal(new Set(names).size, names.length);
   const point = { type: 'Point', coordinates: [9.18, 48.77] };
+  const columnsOf = (kind) =>
+    placeColumns(
+      PLACE_KINDS.find((place) => place.kind === kind),
+      districts,
+    );
+  for (const { kind } of PLACE_KINDS) {
+    const names = columnsOf(kind).map(({ name }) => name);
+    assert.equal(new Set(names).size, names.length);
+  }
   const row = (kind, test) => {
     const place = places.find((candidate) => candidate.k === kind && test(candidate));
-    return JSON.parse(toGeoJson([{ geometry: point, properties: place }], columns, 'test')).features[0]
-      .properties;
+    return JSON.parse(toGeoJson([{ geometry: point, properties: place }], columnsOf(kind), 'test'))
+      .features[0].properties;
   };
   assert.equal(row(9, ({ br }) => br === 'yes').backrest, 'yes');
-  assert.equal(row(9, ({ br }) => br === 'yes').sound, null);
+  assert.ok(!('sound' in row(9, ({ br }) => br === 'yes')));
   assert.equal(row(6, ({ bt }) => bt === 'gate').type, 'gate');
   assert.equal(row(7, ({ kh }) => kh).kind, 'lowered_kerb');
   assert.ok(row(7, ({ kh }) => kh).kerb_height_cm > 0);
   assert.match(
-    toCsv([{ geometry: point, properties: places[0] }], columns),
+    toCsv([{ geometry: point, properties: places[0] }], columnsOf(places[0].k)),
     /,POINT\(9\.18 48\.77\),EPSG:4326/,
   );
 });
