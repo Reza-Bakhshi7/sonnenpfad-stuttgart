@@ -76,6 +76,7 @@ The code is under the [MIT licence](LICENSE). The data are not: they are derived
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); all sources and required credits are in
 [SOURCES_AND_LICENCES.md](SOURCES_AND_LICENCES.md).
 
-To cite the project use [CITATION.cff](CITATION.cff). Version
+To cite the project use [CITATION.cff](CITATION.cff). The archives of the releases do not contain the imprint and the
+privacy policy, because they show a postal address; to build the app, clone the repository. Version
 [0.25.4](https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart/releases) is the one shown to experts in December 2026.
 The data set behind it is the [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart).

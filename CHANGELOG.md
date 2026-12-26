@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.2 — unreleased
+
+- Details for citing the project: ORCID, university and a longer description. Release archives leave out the pages with the postal address.
+
 ## 0.28.1 — 26 December 2026
 
 - The links in "Über Sonnenpfad" open again.

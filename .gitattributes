@@ -1,0 +1,3 @@
+# Release archives are kept for good (Zenodo), so they leave out the pages with the postal address.
+/impressum.html export-ignore
+/datenschutz.html export-ignore

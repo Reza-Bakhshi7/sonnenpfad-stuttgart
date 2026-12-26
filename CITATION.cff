@@ -2,11 +2,18 @@ cff-version: 1.2.0
 message: 'If you use this software, please cite it using these metadata.'
 type: software
 title: 'Sonnenpfad Stuttgart'
-abstract: 'Sun/shade-aware pedestrian routing and planning web app for Stuttgart, built on the Pedestrian Atlas Stuttgart.'
+abstract: >-
+  Pedestrian route planner for Stuttgart, Germany. It calculates direct, shady and sunny walking routes for a chosen date
+  and time from the position of the sun, buildings and trees, with profiles for wheelchair, power chair, walking aid, low
+  vision and pushchair. Maps and a district report show gradient, surface, shade, heat, noise and barriers. The paths come
+  from the Pedestrian Atlas Stuttgart. The code is under the MIT licence; the path and place data are derived from
+  OpenStreetMap and fall under the ODbL 1.0, see SOURCES_AND_LICENCES.md.
 authors:
   - family-names: 'Bakhshi'
     given-names: 'Mohammadreza'
-version: '0.28.1'
+    affiliation: 'Hochschule für Wirtschaft und Umwelt Nürtingen-Geislingen (HfWU)'
+    orcid: 'https://orcid.org/0009-0000-9260-6541'
+version: '0.28.2'
 date-released: '2026-12-26'
 url: 'https://sonnenpfad-stuttgart.de/'
 repository-code: 'https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart'

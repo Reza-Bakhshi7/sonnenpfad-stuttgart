@@ -1,6 +1,6 @@
 {
   "name": "sonnenpfad-stuttgart",
-  "version": "0.28.1",
+  "version": "0.28.2",
   "description": "Route planner for shady, sunny and step-free walks in Stuttgart",
   "private": true,
   "license": "MIT",
