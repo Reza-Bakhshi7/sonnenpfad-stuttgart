@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.28.1 — unreleased
+## 0.28.1 — 26 December 2026
 
 - The links in "Über Sonnenpfad" open again.
+- The route view always shows the shade, also from further away. The button to switch it off is only in "Stadt erkunden".
 
 ## 0.28.0 — 26 December 2026
 

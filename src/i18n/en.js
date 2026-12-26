@@ -615,7 +615,7 @@ export const en = {
         items: [
           {
             title: 'Map',
-            text: '{view3d} shows terrain, buildings and trees. Heights and roofs are surveyed, the facades are imitated. {shade} shows the shade once you have zoomed in far enough. {fit} shows the whole route, {layers} changes the background, for example to the aerial image. Hold the right mouse button to turn the map.',
+            text: '{view3d} shows terrain, buildings and trees. Heights and roofs are surveyed, the facades are imitated. The shade appears once you have zoomed in far enough. Under “Explore the city” you switch it on and off with {shade}. {fit} shows the whole route, {layers} changes the background, for example to the aerial image. Hold the right mouse button to turn the map.',
           },
           {
             title: 'Time',

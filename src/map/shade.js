@@ -1,24 +1,24 @@
-// The shadow picture on the map. It is drawn in a worker for the visible area and appears in
-// 3D, when switched on, and next to a route on phones and during navigation.
+// The shadow picture on the map. It is drawn in a worker for the visible area. The route view
+// always shows it; elsewhere it appears in 3D and when switched on.
 import { state } from '../state.js';
 import { cityFile, toLocal } from '../data/city.js';
 import { shadowOpacity } from '../engine/shade-raster.js';
-import { $, isPhone, setPressed } from '../lib/dom.js';
+import { $, setPressed } from '../lib/dom.js';
 import { on } from '../lib/events.js';
 import { berlinToDate, hasLeaves } from '../lib/time.js';
 import { track } from '../lib/usage.js';
 import { t } from '../i18n/index.js';
 import { showToast } from '../ui/toast.js';
-import { aroundRoute } from './display.js';
 import { currentBasemap, isSwitchingView, map } from './map.js';
 import { tilesInView } from './tiles.js';
 
-const FROM_ZOOM = 14;
-const MAX_TILES = 16;
+// The route view starts further out, so that a route of a few kilometres still shows its shade.
+// shortcut: longer routes show it only after zooming in, a coarse picture of the whole city would help
+const NEAR = { zoom: 14, tiles: 16 };
+const FAR = { zoom: 13, tiles: 80 };
 const MAX_PIXELS = 2048;
 
 let switchedOn = false;
-let switchedOnOnce = false;
 let worker;
 let busy = false;
 let waiting = null;
@@ -26,21 +26,31 @@ let obstacleTiles = '';
 let latest = 0;
 let timer = 0;
 
-const active = () => switchedOn || state.view3d || aroundRoute();
+// Who records shade on site must not see the calculated one (survey/shade-survey.js).
+const surveying = new URLSearchParams(location.search).get('validierung') === '1';
+const always = () => state.mode === 'route' && !surveying;
+const range = () => (always() && !state.view3d ? FAR : NEAR);
+const active = () => (always() || switchedOn || state.view3d) && map.getZoom() >= range().zoom;
 
 export function setUpShade() {
   $('shade').onclick = () => {
     setShade(!switchedOn);
     if (!switchedOn) return;
     track('shade', 'on');
-    if (map.getZoom() < FROM_ZOOM) showToast(t('shade.zoomIn'));
+    if (map.getZoom() < NEAR.zoom) showToast(t('shade.zoomIn'));
   };
   map.on('moveend', () => refreshSoon(400));
   for (const event of ['view', 'route', 'navigation', 'mode']) on(event, () => refreshSoon(200));
-  on('route', showShadeOnce);
+  on('mode', showButton);
   on('time', () => refreshSoon(0));
   on('forecast', updateOpacity);
   on('basemap', updateOpacity);
+  showButton();
+  refreshSoon(0);
+}
+
+function showButton() {
+  $('shade').hidden = always();
 }
 
 function setShade(value) {
@@ -49,20 +59,13 @@ function setShade(value) {
   refreshSoon(0);
 }
 
-// The first shady or sunny route also shows where the shade is.
-function showShadeOnce() {
-  if (switchedOnOnce || isPhone() || !state.route || state.preference === 'balanced') return;
-  switchedOnOnce = true;
-  setShade(true);
-}
-
 function refreshSoon(delay) {
   clearTimeout(timer);
   timer = setTimeout(() => refresh().catch((error) => console.warn('Shade:', error)), delay);
 }
 
 async function refresh() {
-  if (!active() || map.getZoom() < FROM_ZOOM || isSwitchingView()) {
+  if (!active() || isSwitchingView()) {
     latest++;
     map.setLayoutProperty('shade', 'visibility', 'none');
     return;
@@ -73,7 +76,7 @@ async function refresh() {
   const [east, north] = toLocal(bounds.getNorthEast().toArray());
   const centre = map.getCenter().toArray();
   const keys = tilesInView(state.city, [west, south], [east, north], toLocal(centre), {
-    limit: MAX_TILES,
+    limit: range().tiles,
     bearing: map.getBearing(),
   });
   const signature = [state.view3d, ...keys.toSorted()].join();
@@ -145,7 +148,7 @@ function finish() {
 }
 
 function show({ picture, corners }) {
-  if (active() && map.getZoom() >= FROM_ZOOM) {
+  if (active()) {
     const source = map.getSource('shade');
     const canvas = source.getCanvas();
     canvas.width = picture.width;

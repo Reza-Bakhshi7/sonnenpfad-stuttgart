@@ -626,7 +626,7 @@ export const de = {
         items: [
           {
             title: 'Karte',
-            text: '{view3d} zeigt Gelände, Häuser und Bäume. Höhen und Dächer sind vermessen, die Fassaden nachempfunden. {shade} blendet die Schatten ein, wenn du nah genug herangezoomt hast. {fit} zeigt die ganze Route, {layers} wechselt den Hintergrund, zum Beispiel zum Luftbild. Mit gedrückter rechter Maustaste drehst du die Karte.',
+            text: '{view3d} zeigt Gelände, Häuser und Bäume. Höhen und Dächer sind vermessen, die Fassaden nachempfunden. Die Schatten erscheinen, wenn du nah genug herangezoomt hast. Unter „Stadt erkunden“ schaltest du sie mit {shade} ein und aus. {fit} zeigt die ganze Route, {layers} wechselt den Hintergrund, zum Beispiel zum Luftbild. Mit gedrückter rechter Maustaste drehst du die Karte.',
           },
           {
             title: 'Zeit',
