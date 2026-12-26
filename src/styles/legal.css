@@ -67,6 +67,58 @@ a {
   color: #1558b0;
 }
 
+.button {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 12px 22px;
+  border-radius: 8px;
+  background: #143959;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 8px 32px;
+}
+
+table {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+}
+
+caption {
+  padding-bottom: 4px;
+  font-weight: 700;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid #d8dfe4;
+  text-align: left;
+  vertical-align: top;
+}
+
+tbody th {
+  font-weight: 400;
+}
+
+thead th {
+  color: #566773;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.pair :is(th, td):not(:first-child) {
+  padding-right: 0;
+  text-align: right;
+}
+
 .muted {
   color: #566773;
   font-size: 0.9375rem;

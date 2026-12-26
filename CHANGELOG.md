@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New pages in German and English: shady walks, routes by wheelchair, routes without stairs. They show figures from the district report and open the app with the matching setting.
+- The legend of the map is at the top left.
+
 ## 0.27.0 — 26 December 2026
 
 A new look for the whole app, the 3D city, a report on the districts, and tidied code. Routes are calculated as before.

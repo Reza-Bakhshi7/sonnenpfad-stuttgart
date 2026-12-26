@@ -700,7 +700,7 @@ export const de = {
 
   about: {
     title: 'Über Sonnenpfad',
-    text: 'Sonnenpfad ist ein Projekt von Mohammadreza Bakhshi. Die Wege stammen aus dem [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart), der für jeden Abschnitt Steigung, Belag, Schatten, Hitze, Lärm und Barrieren beschreibt.\nEs gibt keine Werbung, kein Konto und keine Cookies. Der Quelltext ist offen.',
+    text: 'Sonnenpfad ist ein Projekt von Mohammadreza Bakhshi. Die Wege stammen aus dem [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart), der für jeden Abschnitt Steigung, Belag, Schatten, Hitze, Lärm und Barrieren beschreibt.\nEs gibt keine Werbung, kein Konto und keine Cookies. Der Quelltext ist offen.\nMehr lesen: [Schattige Wege](/schattige-wege) · [Mit dem Rollstuhl](/rollstuhl-routen) · [Ohne Treppen](/wege-ohne-treppen)',
     limitsTitle: 'Was die App nicht weiß',
     limits:
       'Schatten und Gehzeit sind berechnet. Baustellen, Eis oder parkende Autos kennt die Karte nicht, und nicht überall ist erfasst, ob ein Weg für Rollstühle geeignet ist. Verlass dich im Zweifel auf das, was du vor Ort siehst.',

@@ -5,9 +5,26 @@ import test from 'node:test';
 import { PLACE_SEARCH_API, ROUTING_API } from '../src/config.js';
 import { de } from '../src/i18n/de.js';
 import { en } from '../src/i18n/en.js';
+import { valuesOf } from '../src/explore/report-data.js';
 import { readText, root } from './helpers/city.js';
 
-const pages = ['index', '404', 'impressum', 'datenschutz', 'maintenance', 'admin/index', 'admin/login'];
+// Text pages: German, English, topic of the district report, columns with figures.
+const articles = [
+  ['schattige-wege', 'en/shady-walks', 'shadeSummer'],
+  ['rollstuhl-routen', 'en/wheelchair-routes', 'slope'],
+  ['wege-ohne-treppen', 'en/step-free-routes', 'stairs'],
+];
+const articlePages = articles.flatMap(([german, english]) => [german, english]);
+const pages = [
+  'index',
+  '404',
+  'impressum',
+  'datenschutz',
+  'maintenance',
+  'admin/index',
+  'admin/login',
+  ...articlePages,
+];
 const sources = fs
   .readdirSync(path.join(root, 'src'), { recursive: true })
   .filter((file) => file.endsWith('.js'))
@@ -91,6 +108,7 @@ test('no inline scripts, styles or handlers', () => {
 
 test('search engines find the public pages only', () => {
   const canonical = { index: '/', impressum: '/impressum', datenschutz: '/datenschutz' };
+  for (const page of articlePages) canonical[page] = `/${page}`;
   const sitemap = readText('public/sitemap.xml');
   for (const [page, address] of Object.entries(canonical)) {
     const html = readText(`${page}.html`);
@@ -103,8 +121,39 @@ test('search engines find the public pages only', () => {
 });
 
 test('every page links the legal notices', () => {
-  for (const page of ['index', 'datenschutz', '404', 'maintenance'])
+  for (const page of ['index', 'datenschutz', '404', 'maintenance', ...articlePages])
     assert.match(readText(`${page}.html`), /href="\/impressum"/, page);
+});
+
+test('the text pages show the figures of the district report', () => {
+  const report = JSON.parse(readText('data/city/planner/report.json'));
+  const districts = JSON.parse(readText('data/city/planner/districts.json')).districts;
+  for (const [german, english, topic] of articles) {
+    const values = valuesOf(report, topic, true);
+    const order = values.map((_, i) => i).sort((a, b) => values[a] - values[b]);
+    const expected = [...order.slice(0, 5), ...order.slice(-5).reverse()];
+    for (const [page, locale] of [
+      [german, 'de'],
+      [english, 'en'],
+    ]) {
+      const number = (value) =>
+        value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      const html = readText(`${page}.html`);
+      const rows = [...html.split('class="pair"')[1].matchAll(/<th scope="row">([^<]+)<\/th>(.*?)<\/tr>/gs)];
+      assert.deepEqual(
+        rows.map(([, name, cells]) => [name, cells.match(/([\d.,]+)(?: %)?<\/td>\s*$/)[1]]),
+        expected.map((i) => [districts.find((d) => d.id === report.districts[i]).name, number(values[i])]),
+        page,
+      );
+      for (const other of [german, english])
+        assert.ok(
+          html.includes(
+            `hreflang="${other === german ? 'de' : 'en'}" href="https://sonnenpfad-stuttgart.de/${other}"`,
+          ),
+          page,
+        );
+    }
+  }
 });
 
 test('the citation file names the current version', () => {

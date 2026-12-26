@@ -689,7 +689,7 @@ export const en = {
 
   about: {
     title: 'About Sonnenpfad',
-    text: 'Sonnenpfad is a project by Mohammadreza Bakhshi. The paths come from the [Stuttgart Pedestrian Atlas](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart), which describes gradient, surface, shade, heat, noise and barriers for every section.\nThere are no ads, no accounts and no cookies. The source code is open.',
+    text: 'Sonnenpfad is a project by Mohammadreza Bakhshi. The paths come from the [Stuttgart Pedestrian Atlas](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart), which describes gradient, surface, shade, heat, noise and barriers for every section.\nThere are no ads, no accounts and no cookies. The source code is open.\nRead more: [Shady walks](/en/shady-walks) · [By wheelchair](/en/wheelchair-routes) · [Step-free routes](/en/step-free-routes)',
     limitsTitle: 'What the app does not know',
     limits:
       'Shade and walking time are calculated. The map knows nothing about building sites, ice or parked cars, and it is not recorded everywhere whether a path is suitable for wheelchairs. If in doubt, trust what you see on site.',

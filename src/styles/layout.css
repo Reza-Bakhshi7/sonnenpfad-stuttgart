@@ -22,7 +22,6 @@ body {
 main {
   position: relative;
   grid-area: map;
-  container: map / inline-size;
   overflow: hidden;
   border-left: 1px solid var(--line);
 }
