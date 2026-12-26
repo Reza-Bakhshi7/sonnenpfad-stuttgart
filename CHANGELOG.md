@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.27.0 — unreleased
+## 0.27.0 — 26 December 2026
 
 A new look for the whole app, the 3D city, a report on the districts, and tidied code. Routes are calculated as before.
 
