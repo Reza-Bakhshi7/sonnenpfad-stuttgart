@@ -2,17 +2,22 @@
 import { decodeBuildings, decodeOverview, decodeTrees } from '../map/city3d/decode.js';
 import { fetchFile, unpack } from '../map/city3d/files.js';
 
+// Each task returns null if there is no such file.
 const tasks = {
-  buildings: async (key) => decodeBuildings(await unpack(`buildings/${key}.tile`)),
+  buildings: async (key) => read(await unpack(`buildings/${key}.tile`), decodeBuildings),
   overview: async () => decodeOverview(await unpack('overview.tile')),
-  trees: async (key) => treeAttributes(decodeTrees(await unpack(`trees/${key}.tile`))),
+  trees: async (key) => read(await unpack(`trees/${key}.tile`), (file) => treeAttributes(decodeTrees(file))),
   roofs: async (name) =>
-    createImageBitmap(await (await fetchFile(`roofs/${name}.avif`)).blob(), {
-      imageOrientation: 'flipY',
-      premultiplyAlpha: 'none',
-      colorSpaceConversion: 'none',
-    }),
+    read(await fetchFile(`roofs/${name}.avif`), async (file) =>
+      createImageBitmap(await file.blob(), {
+        imageOrientation: 'flipY',
+        premultiplyAlpha: 'none',
+        colorSpaceConversion: 'none',
+      }),
+    ),
 };
+
+const read = (file, decode) => (file ? decode(file) : null);
 
 // In random order, so that the first half of a tile is a thinner wood and not half a wood.
 function treeAttributes(trees) {
@@ -44,7 +49,7 @@ self.onmessage = async ({ data: { id, task, argument } }) => {
     const transfer =
       result instanceof ImageBitmap
         ? [result]
-        : Object.values(result)
+        : Object.values(result ?? {})
             .filter(ArrayBuffer.isView)
             .map((array) => array.buffer);
     self.postMessage({ id, result }, transfer);

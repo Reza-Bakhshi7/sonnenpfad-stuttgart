@@ -25,3 +25,115 @@ export const CROSSING_QUALITY = [
   { name: 'partial', color: '#f9a825' },
   { name: 'good', color: '#2e7d32' },
 ];
+
+// Signal crossings are stored as numbers.
+const CROSSING_ANSWERS = ['unknown', 'yes', 'no', 'other'];
+const WHEELCHAIR_ANSWERS = ['unknown', 'yes', 'limited', 'no'];
+const KERBS = ['unknown', 'lowered', 'flush', 'raised', 'none'];
+
+// [label, property, unit, words for numbers] per kind of place, for the popup and the export;
+// the short names come from the atlas export.
+export const PLACE_ROWS = {
+  crossing: [
+    ['crossing', 'ty'],
+    ['sound', 'a', '', CROSSING_ANSWERS],
+    ['vibration', 'v', '', CROSSING_ANSWERS],
+    ['tactilePaving', 't', '', CROSSING_ANSWERS],
+    ['wheelchair', 'w', '', WHEELCHAIR_ANSWERS],
+    ['kerb', 'c', '', KERBS],
+    ['button', 'b', '', CROSSING_ANSWERS],
+    ['island', 'is'],
+    ['lit', 'li'],
+    ['surface', 'sf'],
+  ],
+  elevator: [
+    ['doorWidth', 'dw', 'cm'],
+    ['cabinWidth', 'cw', 'cm'],
+    ['cabinLength', 'cl', 'cm'],
+    ['wheelchair', 'wc'],
+    ['connects', 'cf'],
+    ['levels', 'lv'],
+    ['speech', 'sp'],
+    ['tactileWriting', 'tw'],
+    ['access', 'ac'],
+    ['operator', 'op'],
+    ['recorded', 'dt'],
+  ],
+  ramp: [
+    ['length', 'le', 'cm'],
+    ['width', 'wi', 'cm'],
+    ['slope', 'sl', '%'],
+    ['crossSlope', 'cs', '%'],
+    ['connects', 'cn'],
+    ['recorded', 'dt'],
+  ],
+  escalator: [
+    ['direction', 'di'],
+    ['reversible', 'rv'],
+    ['duration', 'du', 's'],
+    ['connects', 'cn'],
+    ['recorded', 'dt'],
+  ],
+  stairs: [
+    ['steps', 'sc'],
+    ['stepHeight', 'sh', 'cm'],
+    ['handrailLeft', 'hl'],
+    ['handrailRight', 'hr'],
+    ['handrailCentre', 'hc'],
+    ['bicycleRamp', 'bg'],
+    ['connects', 'cn'],
+    ['recorded', 'dt'],
+  ],
+  barrier: [
+    ['type', 'bt'],
+    ['type', 'gt'],
+    ['passageWidth', 'wi', 'm'],
+    ['wheelchair', 'wc'],
+    ['access', 'ac'],
+    ['onFoot', 'ft'],
+    ['bicycle', 'bi'],
+    ['locked', 'lk'],
+    ['openingHours', 'oh'],
+  ],
+  loweredKerb: [
+    ['kerb', 'kb'],
+    ['kerbHeight', 'kh', 'cm'],
+    ['tactilePaving', 'tp'],
+    ['wheelchair', 'wc'],
+    ['surface', 'sf'],
+  ],
+  raisedKerb: [
+    ['kerb', 'kb'],
+    ['kerbHeight', 'kh', 'cm'],
+    ['tactilePaving', 'tp'],
+    ['wheelchair', 'wc'],
+    ['surface', 'sf'],
+  ],
+  bench: [
+    ['backrest', 'br'],
+    ['armrest', 'ar'],
+    ['seats', 'se'],
+    ['wheelchair', 'wc'],
+    ['covered', 'cv'],
+    ['lit', 'li'],
+    ['material', 'ma'],
+    ['surface', 'sf'],
+    ['access', 'ac'],
+    ['openingHours', 'oh'],
+  ],
+  shelter: [
+    ['type', 'ty'],
+    ['bench', 'be'],
+    ['bin', 'bi'],
+    ['wheelchair', 'wc'],
+    ['lit', 'li'],
+    ['tactilePaving', 'tp'],
+    ['departureBoard', 'db'],
+    ['surface', 'sf'],
+    ['covered', 'cv'],
+    ['openingHours', 'oh'],
+  ],
+};
+
+export const placeValue = (details, [, property, , words]) =>
+  words ? (words[details[property]] ?? 'unknown') : details[property];

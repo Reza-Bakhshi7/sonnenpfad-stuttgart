@@ -14,6 +14,12 @@ export const pointInPolygon = (point, [outer, ...holes]) =>
 export const pointInMultiPolygon = (point, polygons) =>
   polygons.some((polygon) => pointInPolygon(point, polygon));
 
+export function districtAt(point, { features }) {
+  const inside = ({ geometry: { type, coordinates } }) =>
+    type === 'Polygon' ? pointInPolygon(point, coordinates) : pointInMultiPolygon(point, coordinates);
+  return features.find(inside)?.properties.id ?? null;
+}
+
 // The city data uses metres east and north of a fixed origin in Stuttgart.
 export function createProjection({ origin, scale }) {
   return {

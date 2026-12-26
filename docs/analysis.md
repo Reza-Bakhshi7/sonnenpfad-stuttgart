@@ -16,7 +16,12 @@ greater, less, equal or between; categories "only these" or "all but these".
 **Link:** the address contains districts and filters, so a link opens the same result.
 
 **Export:** the matching sections as CSV (UTF-8, geometry as WKT) or GeoJSON, in WGS 84, simplified to 0.5 m. The files
-fall under the ODbL 1.0, © OpenStreetMap contributors.
+fall under the ODbL 1.0, © OpenStreetMap contributors. With a tick the file holds only the length and the attributes of the
+filters. If some of the districts are chosen, the places in them can be added, by kind, as a second file.
+
+Some columns of the places in the atlas hold the value of a neighbouring OpenStreetMap tag. `scripts/correct-places.js`
+puts them right for map, popup and export. The district report still counts signal crossings with sound and vibration from
+the old columns, and so does the routing server for the class of a crossing.
 
 ## Report on the districts
 

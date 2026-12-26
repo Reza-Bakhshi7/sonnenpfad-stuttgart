@@ -91,6 +91,10 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
+  .tiles label {
+    font-size: 0.8125rem;
+  }
+
   /* Stage "result": the head is always visible, the rest when the sheet is open */
   [data-stage='result'] #route-panel {
     display: flex;

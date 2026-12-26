@@ -79,6 +79,15 @@
   color: inherit;
 }
 
+/* An ordinary legend sits on the border, and the box begins at half its height. */
+#basemap-menu legend {
+  float: left;
+}
+
+#basemap-menu label {
+  clear: both;
+}
+
 /* Legend and active filter, bottom and top left */
 #legend {
   position: absolute;

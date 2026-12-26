@@ -244,7 +244,7 @@ export const en = {
   time: { label: 'Time and weather', date: 'Date', time: 'Time', now: 'Now' },
 
   sun: {
-    night: 'The sun has set',
+    night: 'Sun below the horizon',
     low: 'The sun is too low for shade',
     position: 'Sun {altitude}° high in the {direction}',
     directions: {
@@ -387,7 +387,6 @@ export const en = {
     levels: 'Levels',
     lit: 'Lit',
     locked: 'Locked',
-    marking: 'Marking',
     material: 'Material',
     onFoot: 'On foot',
     openingHours: 'Opening hours',
@@ -560,6 +559,14 @@ export const en = {
     link: 'Copy link',
     reset: 'Reset',
     export: 'Download',
+    exportFiltered: 'Only length and the attributes of the filters',
+    exportPlaces: 'Download places, too',
+    exportPlacesArea:
+      'Which places in {area} do you want as well? They come as a second file. If the browser asks about several downloads, allow them.',
+    exportPlacesHint: 'Benches, lifts and other places as well? Choose single districts above.',
+    exportPlacesCount: '{count} chosen',
+    exportPlacesNone: 'The chosen districts have none of these places.',
+    exportPlacesFailed: 'The places could not be loaded.',
     exportNote: 'Matching sections only, WGS 84. Data: ODbL 1.0, © OpenStreetMap contributors.',
     source:
       'Paths are cut at the district borders. Gradients over 30 % are treated as errors and left out. “Without a value” means not recorded, not “no”.',
@@ -635,7 +642,11 @@ export const en = {
             text: 'All paths are coloured by one theme. Click a path to see its values.',
             list: 'themes',
           },
-          { title: 'Places', text: 'You can show and click these places:', list: 'places' },
+          {
+            title: 'Places',
+            text: 'You can show and click these places:',
+            list: 'places',
+          },
           {
             title: 'Colours of the crossings',
             text: 'The colour shows which aids for blind people are recorded.',
@@ -643,7 +654,7 @@ export const en = {
           },
           {
             title: 'Analysis',
-            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON.',
+            text: 'Choose districts and filters. The map shows matching paths in colour and the others in grey, with their number, length and the most striking paths below. The bar chart of a filter shows which values occur in the area. You can share the selection as a link or download it as CSV and GeoJSON, with all attributes or only those of the filters. For chosen districts you can add the places, for example benches.',
           },
           {
             title: 'Districts',

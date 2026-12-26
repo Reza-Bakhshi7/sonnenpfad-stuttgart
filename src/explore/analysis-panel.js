@@ -4,11 +4,14 @@ import { track } from '../lib/usage.js';
 import { state } from '../state.js';
 import { formatKilometres, formatNumber, formatPercent, t } from '../i18n/index.js';
 import { copyLink } from '../route/share.js';
+import { showToast } from '../ui/toast.js';
 import {
   districtIndex,
+  exportPlaces,
   exportSections,
   focusWay,
   followFirstFilter,
+  loadPlaces,
   result,
   updateAnalysis,
 } from './analysis.js';
@@ -26,6 +29,7 @@ import {
   RANGES,
   strikingWays,
 } from './filters.js';
+import { PLACE_KINDS } from './places.js';
 
 const DRAG_PAUSE = 140;
 
@@ -39,6 +43,7 @@ const GROUPS = {
 };
 
 let dragging = false;
+const exportKinds = new Set(); // places to download with the sections
 
 const localName = (item) => item[state.lang];
 const attributeOf = (key) => districtIndex.attributes.find((attribute) => attribute.key === key);
@@ -70,17 +75,62 @@ export function setUpAnalysisPanel() {
     };
   $('analysis-link').onclick = () => copyLink(location.href);
   for (const format of ['csv', 'geojson'])
-    $(`export-${format}`).onclick = () =>
+    $(`export-${format}`).onclick = () => {
       exportSections(
         format,
         result.features.filter(({ properties }) => matches(properties, analysis)),
         describeFilter,
+        $('export-filtered').checked && analysis.filters.length > 0,
       );
+      if (exportKinds.size && placesOffered())
+        exportPlaces(format, exportKinds).then(
+          (found) => found || showToast(t('analysis.exportPlacesNone')),
+          (error) => {
+            console.warn(error);
+            showToast(t('analysis.exportPlacesFailed'));
+          },
+        );
+    };
   for (const event of ['analysis', 'report']) on(event, render);
   on('language', () => {
     dragging = false;
+    renderExportKinds();
     render();
   });
+}
+
+// Only for chosen districts, never for the whole city at once
+const placesOffered = () =>
+  analysis.districts.size > 0 && analysis.districts.size < districtIndex.districts.length;
+
+function renderExportKinds() {
+  $('export-place-list').replaceChildren(
+    ...PLACE_KINDS.map(({ kind, name }) =>
+      h(
+        'label',
+        { class: 'check' },
+        h('input', {
+          type: 'checkbox',
+          value: kind,
+          checked: exportKinds.has(kind),
+          onchange: ({ target }) => {
+            if (target.checked) exportKinds.add(kind);
+            else exportKinds.delete(kind);
+            loadPlaces().catch(() => {}); // so that the download starts at once
+            countExportKinds();
+          },
+        }),
+        t(`place.${name}`),
+      ),
+    ),
+  );
+  countExportKinds();
+}
+
+function countExportKinds() {
+  $('export-places-summary').textContent = exportKinds.size
+    ? t('analysis.exportPlacesCount', { count: exportKinds.size })
+    : '';
 }
 
 function render() {
@@ -96,6 +146,10 @@ function render() {
   if (!dragging) $('filter-list').replaceChildren(...analysis.filters.map(filterCard));
   $('analysis-actions').hidden = !active;
   $('analysis-export').hidden = !result.summary?.count;
+  $('export-filtered-row').hidden = !analysis.filters.length;
+  $('export-places').hidden = !placesOffered();
+  $('export-places-hint').hidden = placesOffered();
+  $('export-places-area').textContent = t('analysis.exportPlacesArea', { area: areaName() });
   $('analysis-chip').hidden = !active || state.mode !== 'explore' || state.report;
   $('analysis-chip-text').textContent = [areaName(), ...analysis.filters.map(describeFilter)].join(' · ');
   showResult();

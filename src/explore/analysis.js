@@ -1,5 +1,6 @@
 // District analysis: loads the sections, shows the matching ones on the map and publishes
 // the figures for the panel.
+import { cityFile, toLngLat } from '../data/city.js';
 import { saveFile } from '../lib/dom.js';
 import { emit, on } from '../lib/events.js';
 import { feature, featureCollection } from '../lib/geo.js';
@@ -8,7 +9,7 @@ import { fitTo, map } from '../map/map.js';
 import { state } from '../state.js';
 import { t } from '../i18n/index.js';
 import { isLoaded, loadDistricts, loadSections } from './districts.js';
-import { exportColumns, fileName, toCsv, toGeoJson } from './export.js';
+import { exportColumns, fileName, placeColumns, toCsv, toGeoJson } from './export.js';
 import { analysis, analysisActive, decodeFilters, encodeFilters, mapFilter, summarize } from './filters.js';
 import { setTheme } from './panel.js';
 import { themeOf, THEMES } from './themes.js';
@@ -234,23 +235,48 @@ export function focusWay(features) {
   );
 }
 
-export function exportSections(format, matching, describe) {
-  const columns = exportColumns(districtIndex.attributes);
+export function exportSections(format, matching, describe, onlyFiltered) {
+  const filtered = onlyFiltered && analysis.filters.map(({ key }) => key);
+  save(format, 'analyse', matching, exportColumns(districtIndex.attributes, filtered), {
+    filters: analysis.filters.map(describe),
+    source: districtIndex.source,
+  });
+  track('export', format);
+}
+
+export const loadPlaces = () => cityFile('tiles/places.json');
+
+// Places of the given kinds in the chosen districts; false if there are none
+export async function exportPlaces(format, kinds) {
+  const places = (await loadPlaces()).filter(({ k, d }) => kinds.has(k) && analysis.districts.has(d));
+  if (!places.length) return false;
+  const features = places.map((place) =>
+    feature(
+      'Point',
+      toLngLat(place.p).map((degrees) => +degrees.toFixed(6)),
+      place,
+    ),
+  );
+  save(format, 'orte', features, placeColumns(kinds, districtIndex.districts), {
+    source: `Fußgängeratlas Stuttgart, ${state.city.sourceDate}`,
+  });
+  return true;
+}
+
+function save(format, content, features, columns, about) {
   const names = districtIndex.districts
     .filter(({ id }) => analysis.districts.has(id))
     .map(({ name }) => name);
-  const name = fileName(names);
+  const name = fileName(names, content);
   const [text, type] =
     format === 'csv'
-      ? [toCsv(matching, columns), 'text/csv;charset=utf-8']
+      ? [toCsv(features, columns), 'text/csv;charset=utf-8']
       : [
-          toGeoJson(matching, columns, name, {
+          toGeoJson(features, columns, name, {
             area: names.join(', ') || t('analysis.wholeCity'),
-            filters: analysis.filters.map(describe),
-            source: districtIndex.source,
+            ...about,
           }),
           'application/geo+json',
         ];
   saveFile(new Blob([text], { type }), `${name}.${format}`);
-  track('export', format);
 }

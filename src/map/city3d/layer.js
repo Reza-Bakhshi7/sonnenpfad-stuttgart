@@ -44,6 +44,7 @@ const DETAIL = {
   roofs: { zoom: 15.4, radius: 650 },
   trees: { zoom: 13.8, radius: 2400 },
 };
+const RETRY = 5000; // milliseconds after a failed request
 const KEEP = 1.4; // times the radius before it is removed again
 
 export class CityLayer {
@@ -99,9 +100,16 @@ export class CityLayer {
     this.renderer = new WebGLRenderer({ canvas: map.getCanvas(), context: gl, antialias: true });
     this.renderer.autoClear = false;
     this.shadows = new ShadowMap(this.renderer);
+    this.loadOverview();
+  }
+
+  loadOverview() {
     this.request('overview').then(
       (data) => this.addOverview(data),
-      (error) => console.warn('3D city:', error),
+      (error) => {
+        console.warn('3D city:', error);
+        setTimeout(() => this.loadOverview(), RETRY);
+      },
     );
   }
 
@@ -209,11 +217,20 @@ export class CityLayer {
   async load({ kind, name, id }) {
     this.loading.add(id);
     const add = { buildings: this.addBuildings, roofs: this.addRoofPhoto, trees: this.addTrees }[kind];
+    let data;
+    try {
+      data = await this.request(kind, name);
+    } catch (error) {
+      console.warn('3D city:', error);
+      // Stays in `loading` until then, so that it is not asked for without a pause.
+      setTimeout(() => {
+        this.loading.delete(id);
+        this.loadNearby();
+      }, RETRY);
+      return;
+    }
     // A tile without buildings has no file; it counts as loaded and empty.
-    const remove = await this.request(kind, name).then(
-      (data) => add.call(this, name, data),
-      () => () => {},
-    );
+    const remove = data ? add.call(this, name, data) : () => {};
     this.loading.delete(id);
     this.loaded.set(id, remove);
     this.changed();

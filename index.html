@@ -400,8 +400,19 @@
             <h3 data-t="analysis.ways"></h3>
             <ol id="analysis-way-list"></ol>
           </div>
-          <div id="analysis-export" hidden>
+          <div id="analysis-export" class="export" hidden>
             <h3 data-t="analysis.export"></h3>
+            <label id="export-filtered-row" class="check"
+              ><input id="export-filtered" type="checkbox" /><span data-t="analysis.exportFiltered"></span
+            ></label>
+            <details id="export-places" class="picker">
+              <summary>
+                <span data-t="analysis.exportPlaces"></span> <strong id="export-places-summary"></strong>
+              </summary>
+              <p id="export-places-area" class="hint"></p>
+              <div id="export-place-list"></div>
+            </details>
+            <p id="export-places-hint" class="hint" data-t="analysis.exportPlacesHint"></p>
             <div class="actions">
               <button id="export-csv" class="secondary" type="button">
                 <svg class="icon" aria-hidden="true"><use href="/icons.svg#download" /></svg>CSV

@@ -139,8 +139,8 @@ legend {
   min-height: 80px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  font-size: 0.8125rem;
-  letter-spacing: -0.01em;
+  font-size: 0.75rem;
+  letter-spacing: -0.015em;
   line-height: 1.15;
   text-align: center;
   cursor: pointer;

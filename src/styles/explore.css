@@ -147,7 +147,8 @@
   padding: 0 14px;
 }
 
-#district-list {
+#district-list,
+#export-place-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0 10px;
@@ -253,12 +254,22 @@
   margin: 0 -10px;
 }
 
-#analysis-export {
+#export-place-list {
+  grid-template-columns: 1fr;
+  max-height: none;
+}
+
+#export-places-area {
+  padding: 0 14px;
+}
+
+/* Download buttons */
+.export {
   display: grid;
   gap: 8px;
 }
 
-#analysis-export h3 + * {
+#explore-panel .export > * {
   margin: 0;
 }
 

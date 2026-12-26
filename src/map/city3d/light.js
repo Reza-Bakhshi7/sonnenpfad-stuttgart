@@ -95,8 +95,8 @@ export function setLight({ altitude, azimuth }, directSun = 1) {
   const warm = mix([1, 0.52, 0.24], [1, 0.95, 0.87], ramp(0, 28, altitude));
   uniforms.sunColor.value.fromArray(warm.map((c) => c * 2.6 * ramp(-1, 10, altitude) * clear));
   // The background map stays bright at night, so the city only turns bluish, not black.
-  uniforms.skyColor.value.fromArray(mix([0.2, 0.26, 0.4], [0.5, 0.64, 0.92], day));
-  uniforms.horizonColor.value.fromArray(mix([0.26, 0.3, 0.4], [0.62, 0.68, 0.76], day));
+  uniforms.skyColor.value.fromArray(mix([0.5, 0.57, 0.72], [0.5, 0.64, 0.92], day));
+  uniforms.horizonColor.value.fromArray(mix([0.55, 0.6, 0.69], [0.62, 0.68, 0.76], day));
 }
 
 export class ShadowMap {
@@ -115,7 +115,12 @@ export class ShadowMap {
   update(scene, centre, radius, version) {
     const sun = uniforms.sunDirection.value;
     uniforms.shadowStrength.value = ramp(0.01, 0.08, sun.z);
-    if (sun.z <= 0.01) return;
+    if (sun.z <= 0.01) {
+      // Nothing to draw at night, but without a depth texture the GPU refuses every house.
+      this.renderer.initRenderTarget(this.target);
+      uniforms.shadowMap.value = this.target.depthTexture;
+      return;
+    }
     const step = radius / 4;
     const [x, y] = [Math.round(centre.x / step) * step, Math.round(centre.y / step) * step];
     const key = [x, y, radius, version, ...sun.toArray().map((value) => value.toFixed(4))].join();

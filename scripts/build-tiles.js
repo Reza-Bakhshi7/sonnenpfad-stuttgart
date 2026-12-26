@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { THEMES } from '../src/explore/themes.js';
+import { createProjection, districtAt } from '../src/lib/geo.js';
+import { correctPlace } from './correct-places.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -24,6 +26,8 @@ export function buildTiles(source, target) {
   const structures = fs.readFileSync(path.join(source, 'structure-flags.bin'));
   const network = { ...readJson('routing/routing.json'), source: undefined };
   const placeDetails = readJson('poi-details.json');
+  const { boundaries } = readJson('planner/districts.json');
+  const { toLngLat } = createProjection(manifest);
 
   fs.rmSync(target, { recursive: true, force: true });
   for (const entry of ['routing', 'planner', 'stuttgart-boundary.json', 'bw-boundary.json'])
@@ -43,6 +47,7 @@ export function buildTiles(source, target) {
 
   const themes = Object.entries(THEMES);
   const tiles = {};
+  const allPlaces = []; // for the export, only within the city
   for (const key of manifest.tiles) {
     const tile = readJson(`display/${key}.json`);
     const { buildings, trees } = readJson(`shade/${key}.json`);
@@ -50,12 +55,14 @@ export function buildTiles(source, target) {
     const values = tile.themes.map(([slope, ...rest], i) =>
       !flags[i][1] && Math.abs(slope) > MAX_SLOPE ? [null, ...rest] : [slope, ...rest],
     );
-    const places = tile.pois.map(({ p, k, q }) => ({
-      p,
-      k,
-      q,
-      id: `${k}:${p[0].toFixed(2)}:${p[1].toFixed(2)}`,
-    }));
+    const details = {};
+    const places = tile.pois.map(({ p, k }) => {
+      const id = `${k}:${p[0].toFixed(2)}:${p[1].toFixed(2)}`;
+      details[id] = correctPlace(k, placeDetails[id] ?? {});
+      const d = districtAt(toLngLat(p), boundaries);
+      if (d) allPlaces.push({ p, k, d, id, ...details[id] });
+      return { p, k, q: details[id].q, id };
+    });
 
     write(`paths/${key}.json`, { lines: tile.lines, edgeIds: tile.edgeIds, flags });
     themes.forEach(([theme], column) =>
@@ -69,7 +76,7 @@ export function buildTiles(source, target) {
     write(`places/${key}.json`, places);
     write(`obstacles/${key}.json`, { buildings, trees: crowns });
     write(`details/${key}.json`, {
-      places: Object.fromEntries(places.map(({ id }) => [id, placeDetails[id] ?? {}])),
+      places: details,
       lines: Object.fromEntries(
         tile.edgeIds.map((id, i) => [
           id,
@@ -85,6 +92,8 @@ export function buildTiles(source, target) {
     });
     tiles[key] = { trees: trees.length, places: places.length };
   }
+
+  write('places.json', allPlaces);
 
   const { origin, scale, bounds, grid, sourceDate } = manifest;
   const published = {

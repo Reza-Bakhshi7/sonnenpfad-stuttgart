@@ -24,8 +24,8 @@ export function createMap() {
   map = new maplibregl.Map({
     container: 'map',
     style: baseStyle,
-    center: [9.1779, 48.7775],
-    zoom: 12.2,
+    bounds: state.city.bounds,
+    fitBoundsOptions: { padding: mapPadding() },
     minZoom: MIN_ZOOM,
     maxZoom: 20,
     maxPitch: 0,
@@ -145,11 +145,14 @@ export async function setView3d(on3d) {
   map.setTerrain(on3d ? { source: 'terrain', exaggeration: 1 } : null);
   map.setLayoutProperty('relief', 'visibility', on3d ? 'visible' : 'none');
   updateBasemap();
-  map.setMinZoom(on3d ? MIN_ZOOM_3D : MIN_ZOOM);
+  if (!on3d) map.setMinZoom(MIN_ZOOM);
   map.setMaxPitch(60);
-  await easeTo({ pitch: on3d ? 55 : 0, duration: 450, essential: true });
-  if (on3d) map.touchPitch.enable();
-  else {
+  const zoom = Math.max(map.getZoom(), on3d ? MIN_ZOOM_3D : 0);
+  await easeTo({ pitch: on3d ? 55 : 0, zoom, duration: 450, essential: true });
+  if (on3d) {
+    map.setMinZoom(MIN_ZOOM_3D); // only now, or the map would jump
+    map.touchPitch.enable();
+  } else {
     map.touchPitch.disable();
     map.setMaxPitch(0);
   }
@@ -172,7 +175,7 @@ export const isSwitchingView = () => switching;
 // Free space around the visible part of the map, in pixels.
 export function mapPadding() {
   if (!isPhone()) return { top: 80, right: 80, bottom: 170, left: 60 };
-  const height = map.getContainer().clientHeight;
+  const height = $('map').clientHeight;
   const sheet = height - $('panel').getBoundingClientRect().top;
   return { top: 76, right: 56, bottom: Math.min(sheet + 24, height * 0.6), left: 32 };
 }

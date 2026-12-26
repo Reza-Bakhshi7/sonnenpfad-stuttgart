@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.29.0 — 26 December 2026
+
+- 3D: the houses are there after sunset, too. Tiles that fail to load are asked for again.
+- The map opens with the whole city.
+- Analysis: a tick limits the download to the length and the attributes of the filters.
+- Analysis: places such as benches or lifts in the chosen districts can be downloaded together with the paths.
+- Fixed: details of signal crossings, kerbs, shelters and barriers stood under the wrong name, for example the button of a signal under "sound". The colours of the signals follow the corrected values.
+- Tidier: title of the map menu, names of the profiles, links at the bottom. The project has a DOI.
+
 ## 0.28.2 — 26 December 2026
 
 - Details for citing the project: ORCID, university and a longer description. Release archives leave out the pages with the postal address.

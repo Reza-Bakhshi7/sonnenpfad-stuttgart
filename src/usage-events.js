@@ -1,7 +1,8 @@
 // Which events count for the statistics (worker/stats.js knows the same names). Route ends
 // are only counted as districts, map views only as square kilometres.
 import { inCity, toLocal } from './data/city.js';
-import { districtAt, loadDistricts } from './explore/districts.js';
+import { loadDistricts } from './explore/districts.js';
+import { districtAt } from './lib/geo.js';
 import { on } from './lib/events.js';
 import { track } from './lib/usage.js';
 import { map } from './map/map.js';

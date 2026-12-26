@@ -1,6 +1,6 @@
 // The network of the analysis: one file per district, ways cut at the district borders.
 import { cityBase } from '../data/city.js';
-import { feature, pointInMultiPolygon, pointInPolygon } from '../lib/geo.js';
+import { feature } from '../lib/geo.js';
 import { THEMES } from './themes.js';
 
 let index = null;
@@ -62,10 +62,4 @@ export function readSections({ lines, n: numbers, c: categories, nm: names, a: w
     if (section.surfaceQuality) section.su = SURFACE_CLASSES[section.surfaceQuality];
     return feature('LineString', line, section);
   });
-}
-
-export function districtAt(point, { features }) {
-  const inside = ({ geometry: { type, coordinates } }) =>
-    type === 'Polygon' ? pointInPolygon(point, coordinates) : pointInMultiPolygon(point, coordinates);
-  return features.find(inside)?.properties.id ?? null;
 }

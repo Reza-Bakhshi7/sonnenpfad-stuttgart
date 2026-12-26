@@ -40,7 +40,7 @@ main {
 
 #site-links a,
 #site-links button {
-  min-height: 24px;
+  line-height: 24px;
   color: var(--muted);
   text-decoration: none;
 }

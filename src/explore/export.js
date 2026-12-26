@@ -1,13 +1,17 @@
-// CSV and GeoJSON of the matching sections. Column names are used in evaluations outside
+// CSV and GeoJSON of the matching sections and of the places. Column names are used in evaluations outside
 // the app, so they stay as they are.
-const UNITS = { '%': 'pct', '°C': 'c', dB: 'db', m: 'm' };
+import { CROSSING, CROSSING_QUALITY, PLACE_KINDS, PLACE_ROWS, placeValue } from './places.js';
+
+const UNITS = { '%': 'pct', '°C': 'c', dB: 'db', m: 'm', cm: 'cm', s: 's' };
 const snakeCase = (key) => key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
 
-export function exportColumns(attributes) {
-  const values = attributes.map(({ key, unit }) => ({
-    name: [snakeCase(key), UNITS[unit]].filter(Boolean).join('_'),
-    value: (section) => section[key],
-  }));
+const columnName = (key, unit) => [snakeCase(key), UNITS[unit]].filter(Boolean).join('_');
+
+// filtered: the keys of the filters, if only their attributes are wanted
+export function exportColumns(attributes, filtered) {
+  const values = attributes
+    .filter(({ key }) => !filtered || key === 'length' || filtered.includes(key))
+    .map(({ key, unit }) => ({ name: columnName(key, unit), value: (section) => section[key] }));
   return [
     { name: 'segment_id', value: ({ id }) => id },
     { name: 'atlas_id', value: (section) => section.wayId },
@@ -15,6 +19,35 @@ export function exportColumns(attributes) {
     { name: 'district', value: ({ districtName }) => districtName },
     { name: 'name', value: ({ name }) => name },
     ...values,
+  ];
+}
+
+// One table for all chosen kinds: the same attribute of two kinds shares a column.
+export function placeColumns(kinds, districts) {
+  const chosen = PLACE_KINDS.filter(({ kind }) => kinds.has(kind));
+  const kindName = new Map(PLACE_KINDS.map(({ kind, name }) => [kind, name]));
+  const attributes = new Map();
+  for (const { kind, name } of chosen)
+    for (const row of PLACE_ROWS[name]) {
+      const column = columnName(row[0], row[2]);
+      if (!attributes.has(column)) attributes.set(column, []);
+      attributes.get(column).push({ kind, row });
+    }
+  return [
+    { name: 'place_id', value: ({ id }) => id },
+    { name: 'kind', value: ({ k }) => snakeCase(kindName.get(k)) },
+    { name: 'district_id', value: ({ d }) => d },
+    { name: 'district', value: ({ d }) => districts.find(({ id }) => id === d).name },
+    ...(kinds.has(CROSSING) ? [{ name: 'aids', value: ({ q }) => CROSSING_QUALITY[q]?.name }] : []),
+    ...[...attributes].map(([name, rows]) => ({
+      name,
+      value: (place) =>
+        rows
+          .filter(({ kind }) => kind === place.k)
+          .map(({ row }) => placeValue(place, row))
+          .find((value) => value !== undefined),
+    })),
+    { name: 'source', value: ({ src }) => src },
   ];
 }
 
@@ -26,8 +59,10 @@ function csvCell(value) {
 }
 
 export function toCsv(features, columns) {
-  const wkt = ({ geometry }) =>
-    `LINESTRING(${geometry.coordinates.map((point) => point.join(' ')).join(', ')})`;
+  const wkt = ({ geometry: { type, coordinates } }) =>
+    type === 'Point'
+      ? `POINT(${coordinates.join(' ')})`
+      : `LINESTRING(${coordinates.map((point) => point.join(' ')).join(', ')})`;
   const rows = [
     [...columns.map(({ name }) => name), 'geometry_wkt', 'crs'],
     ...features.map((feature) => [
@@ -59,7 +94,7 @@ export const toGeoJson = (features, columns, name, about) =>
     })),
   });
 
-export function fileName(districts) {
+export function fileName(districts, content = 'analyse') {
   const area = (districts.join('-') || 'stuttgart')
     .toLowerCase()
     .replaceAll('ß', 'ss')
@@ -68,5 +103,5 @@ export function fileName(districts) {
     .replace(/[^a-z0-9]+/g, '-')
     .slice(0, 60);
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 13).replace('T', '-');
-  return `sonnenpfad-analyse_${area}_${stamp}`;
+  return `sonnenpfad-${content}_${area}_${stamp}`;
 }

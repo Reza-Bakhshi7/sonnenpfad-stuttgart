@@ -9,7 +9,7 @@ import { isFlying } from '../route/preview.js';
 import { state } from '../state.js';
 import { formatNumber, formatTagValue, t } from '../i18n/index.js';
 import { districtIndex } from './analysis.js';
-import { CROSSING, CROSSING_QUALITY, PLACE_KINDS } from './places.js';
+import { CROSSING, CROSSING_QUALITY, PLACE_KINDS, PLACE_ROWS, placeValue } from './places.js';
 
 const FROM_ZOOM = 14.5;
 const TOLERANCE = 5; // pixels around the pointer
@@ -149,132 +149,24 @@ function sectionCard(section) {
   );
 }
 
-// [label, property, unit] per kind of place; the short names come from the atlas export.
-const PLACE_ROWS = {
-  elevator: [
-    ['doorWidth', 'dw', 'cm'],
-    ['cabinWidth', 'cw', 'cm'],
-    ['cabinLength', 'cl', 'cm'],
-    ['wheelchair', 'wc'],
-    ['connects', 'cf'],
-    ['levels', 'lv'],
-    ['speech', 'sp'],
-    ['tactileWriting', 'tw'],
-    ['access', 'ac'],
-    ['operator', 'op'],
-    ['recorded', 'dt'],
-  ],
-  ramp: [
-    ['length', 'le', 'cm'],
-    ['width', 'wi', 'cm'],
-    ['slope', 'sl', '%'],
-    ['crossSlope', 'cs', '%'],
-    ['connects', 'cn'],
-    ['recorded', 'dt'],
-  ],
-  escalator: [
-    ['direction', 'di'],
-    ['reversible', 'rv'],
-    ['duration', 'du', 's'],
-    ['connects', 'cn'],
-    ['recorded', 'dt'],
-  ],
-  stairs: [
-    ['steps', 'sc'],
-    ['stepHeight', 'sh', 'cm'],
-    ['handrailLeft', 'hl'],
-    ['handrailRight', 'hr'],
-    ['handrailCentre', 'hc'],
-    ['bicycleRamp', 'bg'],
-    ['connects', 'cn'],
-    ['recorded', 'dt'],
-  ],
-  barrier: [
-    ['type', 'bt'],
-    ['type', 'gt'],
-    ['passageWidth', 'wi', 'm'],
-    ['wheelchair', 'wc'],
-    ['access', 'ac'],
-    ['onFoot', 'ft'],
-    ['bicycle', 'bi'],
-    ['locked', 'lk'],
-    ['openingHours', 'oh'],
-    ['operator', 'op'],
-  ],
-  loweredKerb: [
-    ['kerb', 'kb'],
-    ['kerbHeight', 'kh', 'cm'],
-    ['tactilePaving', 'tp'],
-    ['wheelchair', 'wc'],
-    ['surface', 'sf'],
-    ['crossing', 'cr'],
-    ['island', 'is'],
-  ],
-  raisedKerb: [
-    ['kerb', 'kb'],
-    ['kerbHeight', 'kh', 'cm'],
-    ['tactilePaving', 'tp'],
-    ['wheelchair', 'wc'],
-    ['surface', 'sf'],
-  ],
-  bench: [
-    ['backrest', 'br'],
-    ['armrest', 'ar'],
-    ['seats', 'se'],
-    ['wheelchair', 'wc'],
-    ['covered', 'cv'],
-    ['lit', 'li'],
-    ['material', 'ma'],
-    ['surface', 'sf'],
-    ['access', 'ac'],
-    ['openingHours', 'oh'],
-  ],
-  shelter: [
-    ['type', 'ty'],
-    ['bench', 'be'],
-    ['bin', 'bi'],
-    ['wheelchair', 'wc'],
-    ['lit', 'li'],
-    ['tactilePaving', 'tp'],
-    ['departureBoard', 'db'],
-    ['surface', 'sf'],
-    ['covered', 'cv'],
-    ['openingHours', 'oh'],
-  ],
-};
+const placeRows = (name, details) =>
+  PLACE_ROWS[name].map((row) => {
+    const value = placeValue(details, row);
+    return [t(`attribute.${row[0]}`), row[3] ? t(`value.${value}`) : value, row[2]];
+  });
 
 function placeCard({ k: kind, q: quality }, details = {}) {
   const { name } = PLACE_KINDS.find((place) => place.kind === kind);
   const title = t(`place.${name}`);
   if (kind === CROSSING) return crossingCard(title, quality, details);
-  return card(
-    title,
-    PLACE_ROWS[name].map(([label, property, unit]) => [t(`attribute.${label}`), details[property], unit]),
-    atlasSource(),
-  );
+  return card(title, placeRows(name, details), atlasSource());
 }
 
-// Signal crossings are stored as numbers: 1 yes, 2 no, 3 other, anything else unknown.
-const CROSSING_ANSWERS = ['unknown', 'yes', 'no', 'other'];
-const WHEELCHAIR_ANSWERS = ['unknown', 'yes', 'limited', 'no'];
-const KERBS = ['unknown', 'lowered', 'flush', 'raised', 'none'];
-
 function crossingCard(title, quality, details) {
-  const answer = (value, answers = CROSSING_ANSWERS) => t(`value.${answers[value] ?? 'unknown'}`);
   const { name, color } = CROSSING_QUALITY[quality] ?? CROSSING_QUALITY[0];
   return card(
     title,
-    [
-      [t('attribute.sound'), answer(details.a)],
-      [t('attribute.vibration'), answer(details.v)],
-      [t('attribute.tactilePaving'), answer(details.t)],
-      [t('attribute.wheelchair'), answer(details.w, WHEELCHAIR_ANSWERS)],
-      [t('attribute.kerb'), answer(details.c, KERBS)],
-      [t('attribute.button'), answer(details.b)],
-      [t('attribute.island'), details.is],
-      [t('attribute.marking'), details.mk],
-      [t('attribute.lit'), details.li],
-    ],
+    placeRows('crossing', details),
     atlasSource(),
     h('p', { class: 'crossing-quality', vars: { '--color': color } }, t(`crossing.${name}.name`)),
     h('p', { class: 'hint' }, t(`crossing.${name}.rule`)),

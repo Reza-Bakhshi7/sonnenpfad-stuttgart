@@ -13,8 +13,9 @@ authors:
     given-names: 'Mohammadreza'
     affiliation: 'Hochschule für Wirtschaft und Umwelt Nürtingen-Geislingen (HfWU)'
     orcid: 'https://orcid.org/0009-0000-9260-6541'
-version: '0.28.2'
+version: '0.29.0'
 date-released: '2026-12-26'
+doi: 10.5281/zenodo.25661639
 url: 'https://sonnenpfad-stuttgart.de/'
 repository-code: 'https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart'
 license: MIT
