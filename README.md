@@ -80,3 +80,6 @@ To cite the project use [CITATION.cff](CITATION.cff). The archives of the releas
 privacy policy, because they show a postal address; to build the app, clone the repository. Version
 [0.25.4](https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart/releases) is the one shown to experts in December 2026.
 The data set behind it is the [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart).
+
+Generative AI tools helped with the code and the icons. The author tested and adapted the results and is responsible for
+them; the master's thesis documents this use.

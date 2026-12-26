@@ -1,8 +1,9 @@
 # Changelog
 
-## 0.28.2 — unreleased
+## 0.28.2 — 26 December 2026
 
 - Details for citing the project: ORCID, university and a longer description. Release archives leave out the pages with the postal address.
+- The README states that AI tools helped with the code and the icons.
 
 ## 0.28.1 — 26 December 2026
 
