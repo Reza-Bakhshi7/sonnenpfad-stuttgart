@@ -28,7 +28,6 @@ export const TOPICS = {
 const CLASSES = 5;
 // From good to bad, with a light middle so that the order also shows without red and green.
 const JUDGED = ['#17806d', '#7dbf8e', '#f6e08a', '#f0a050', '#c9432f'];
-const AMOUNT = ['#e3edf5', '#b4cfe3', '#7eabcd', '#4581b0', '#1d5080'];
 const SUN = ['#dfe5ea', '#f7edc0', '#f8d973', '#f3b63c', '#d98a12'];
 
 export const isPath = (report, topic) => topic in report.km;
@@ -57,10 +56,10 @@ export const classesOf = (values) =>
     Math.floor((CLASSES * values.filter((other) => other < value).length) / values.length),
   );
 
-export function colorsOf(topic, relative) {
+// The same for shares and plain numbers, so that the switch does not change the meaning of a colour.
+export function colorsOf(topic) {
   const { good } = TOPICS[topic];
   if (!good) return SUN;
-  if (!relative && topic !== 'ranking') return AMOUNT;
   return good === 'low' ? JUDGED : JUDGED.toReversed();
 }
 

@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import './helpers/browser.js';
-import { cityValue, classesOf, placesOf, standOut, TOPICS, valuesOf } from '../src/explore/report-data.js';
+import {
+  cityValue,
+  classesOf,
+  colorsOf,
+  placesOf,
+  standOut,
+  TOPICS,
+  valuesOf,
+} from '../src/explore/report-data.js';
 import { classifier } from '../src/explore/report-houses.js';
 import { themeOf } from '../src/explore/themes.js';
 import { readJson } from './helpers/city.js';
@@ -27,6 +35,15 @@ test('groups and places', () => {
   assert.deepEqual(placesOf([10, 30, 30, 5], 'low'), [2, 3, 3, 1]);
   const { strong, weak } = standOut(report, 0);
   assert(strong.every(({ place }) => place <= 5) && weak.every(({ place }) => place > 18));
+});
+
+test('green is always the good end', () => {
+  const [green, red] = ['#17806d', '#c9432f'];
+  for (const [topic, { good }] of Object.entries(TOPICS)) {
+    if (!good) continue;
+    const colors = colorsOf(topic);
+    assert.deepEqual([colors[0], colors.at(-1)], good === 'low' ? [green, red] : [red, green], topic);
+  }
 });
 
 test('houses use the groups of the districts', () => {

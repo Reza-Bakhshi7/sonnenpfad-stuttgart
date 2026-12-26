@@ -116,7 +116,7 @@ async function colorHouses(rows) {
     grid: report.around,
     topic,
     rows,
-    colors: colorsOf(topic, relative),
+    colors: colorsOf(topic),
     classOf: single
       ? classifier(
           values,
@@ -249,7 +249,7 @@ function format(name, value, isRelative) {
 // What the map, the list and the legend show for each district.
 function current() {
   const values = valuesOf(report, topic, relative);
-  const colors = colorsOf(topic, relative);
+  const colors = colorsOf(topic);
   const classes = classesOf(values);
   // Ranking: place 1 is where most needs doing, as in the published table.
   const ranks = topic === 'ranking' && placesOf(values, 'low');
@@ -302,7 +302,7 @@ function highlight(id) {
 export function reportLegend() {
   if (!isOpen()) return null;
   const rows = current();
-  const colors = colorsOf(topic, relative);
+  const colors = colorsOf(topic);
   const entries = colors.map((color, i) => {
     const members = rows.filter((row) => row.class === i).sort((a, b) => a.value - b.value);
     if (!members.length) return null;
@@ -344,11 +344,19 @@ function slide(rows) {
   );
   const next = step(NAMES, topic, 1);
   const isRanking = topic === 'ranking';
-  const judged = isRanking || (good && relative);
   const sorted = rows.toSorted((a, b) => (isRanking ? a.value - b.value : b.value - a.value));
   const highest = Math.max(...rows.map(({ value }) => value));
   const [few, many] = [sorted.toReversed(), sorted];
-  const [best, worst] = isRanking || good === 'low' ? [few, many] : [many, few];
+  const lowIsGood = isRanking || good === 'low';
+  const [best, worst] = lowIsGood ? [few, many] : [many, few];
+  // Plain numbers also depend on the size of a district, so the words only say "most" and "least".
+  const [bestText, worstText] = isRanking
+    ? ['best', 'first']
+    : good && relative
+      ? ['best', 'worst']
+      : lowIsGood
+        ? ['least', 'most']
+        : ['most', 'least'];
 
   return [
     head(
@@ -376,9 +384,8 @@ function slide(rows) {
     h(
       'div',
       { class: 'report-ends' },
-      judged
-        ? [ends('good', 'report.best', best), ends('bad', isRanking ? 'report.first' : 'report.worst', worst)]
-        : [ends('', 'report.most', many), ends('', 'report.least', few)],
+      ends(good ? 'good' : '', `report.${bestText}`, best),
+      ends(good ? 'bad' : '', `report.${worstText}`, worst),
     ),
     h(
       'ol',
@@ -510,7 +517,7 @@ function topicRow(name, index) {
   const values = valuesOf(report, name, true);
   const place = placesOf(values, good)[index];
   const last = Math.max(...placesOf(values, good));
-  const color = colorsOf(name, true)[classesOf(values)[index]];
+  const color = colorsOf(name)[classesOf(values)[index]];
   return h(
     'li',
     {},
