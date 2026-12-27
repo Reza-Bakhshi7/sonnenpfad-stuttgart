@@ -63,7 +63,7 @@ test('details exist for every place, and only known kinds', () => {
       assert.ok(details[id].src, id);
     }
   }
-  assert.ok(count > 13_000);
+  assert.ok(count > 10_000);
 });
 
 test('the published manifest names no local files', () => {

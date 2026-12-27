@@ -57,8 +57,10 @@
       <button id="sheet-handle" type="button" aria-controls="panel" data-t-label="page.sheet"></button>
 
       <header class="brand">
-        <img src="/app-icons/favicon.svg" alt="" width="36" height="36" />
-        <h1>Sonnenpfad <span>Stuttgart</span></h1>
+        <a href="/" data-home data-t-title="page.home">
+          <img src="/app-icons/favicon.svg" alt="" width="36" height="36" />
+          <h1>Sonnenpfad <span>Stuttgart</span></h1>
+        </a>
         <button class="language-switch" type="button">
           <svg class="icon" aria-hidden="true"><use href="/icons.svg#language" /></svg>
           <span data-t="page.otherLanguage"></span>
@@ -457,6 +459,7 @@
       <img src="/app-icons/favicon.svg" alt="" width="34" height="34" />
     </button>
     <footer id="site-links">
+      <a class="short" href="/" data-home data-t="page.home"></a>
       <button id="open-guide" type="button" data-t="page.guide"></button>
       <button id="open-about" type="button" data-t="page.about"></button>
       <a href="/datenschutz" data-legal data-t="page.privacy"></a>

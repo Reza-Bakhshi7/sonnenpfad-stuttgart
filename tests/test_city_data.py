@@ -67,6 +67,10 @@ class CityData(unittest.TestCase):
         self.assertEqual(1, crossing("no", "no", "no"))
         self.assertEqual(0, crossing("no", None, "no"))
 
+    def test_height_of_kerbs(self):
+        heights = [city.centimetres(value) for value in ("0.03 m", "0.12", "3 cm", None, "flush")]
+        self.assertEqual([3, 12, 3, None, None], heights)
+
     def test_words_become_numbers(self):
         self.assertEqual(2, city.code("Limited", "yes", "limited", "no"))
         self.assertEqual(0, city.code(None, "yes", "no"))

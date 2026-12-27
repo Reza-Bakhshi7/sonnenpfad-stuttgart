@@ -4,9 +4,10 @@
   "dataset": "Pedestrian Atlas Stuttgart",
   "baseline": {
     "release": "v0.7.0",
+    "source_version": "2026-12-27",
     "source_date": "2026-09-15",
     "filename": "Fussgaengeratlas_Stuttgart.gpkg",
-    "sha256": "ccc2e6b3f406e530547da73b7d1f7e02f01ea5ddb0ca3300996398603c34a1e7",
+    "sha256": "c876eddc020cff43d0592d032973027cfc0d52fd520c67e44ad38a1392bbe4f2",
     "crs": 25832,
     "feature_layer_count": 21
   },

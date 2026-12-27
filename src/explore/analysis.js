@@ -280,7 +280,7 @@ export async function exportPlaces(format) {
     // Browsers drop files when more than ten start at the same moment.
     await new Promise((resolve) => setTimeout(resolve, DOWNLOAD_PAUSE));
     save(format, t(`place.${place.name}`), features, placeColumns(place, districtIndex.districts), {
-      source: `Fußgängeratlas Stuttgart, ${state.city.sourceDate}`,
+      source: `Fußgängeratlas Stuttgart, Version ${state.city.sourceVersion} (Datenstand ${state.city.sourceDate})`,
     });
   }
   return missing;

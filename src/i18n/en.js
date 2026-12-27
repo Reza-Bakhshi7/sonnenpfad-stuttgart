@@ -4,6 +4,7 @@ export const en = {
 
   page: {
     toMap: 'Skip to the map',
+    home: 'Start again',
     menu: 'Menu',
     otherLanguage: 'Deutsch',
     guide: 'How to use it',
@@ -350,7 +351,7 @@ export const en = {
     loading: 'Loading details …',
     failed: 'The details could not be loaded. Please click again.',
     nothing: 'Nothing else is recorded about this place.',
-    source: 'Stuttgart Pedestrian Atlas, as of {date}',
+    source: 'Stuttgart Pedestrian Atlas, version {version} (data as of {date})',
     analysisSource: 'Stuttgart Pedestrian Atlas, network of the district analysis',
     stairs: 'Stairs',
     bridge: 'Bridge',

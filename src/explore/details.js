@@ -96,7 +96,10 @@ function card(title, rows, source, ...extra) {
   );
 }
 
-const atlasSource = () => t('details.source', { date: state.city.sourceDate.split('-').reverse().join('.') });
+function atlasSource() {
+  const { sourceVersion: version, sourceDate } = state.city;
+  return t('details.source', { version, date: sourceDate.split('-').reverse().join('.') });
+}
 
 const rounded = (value, digits) =>
   value === null || value === undefined ? null : formatNumber(value, digits);

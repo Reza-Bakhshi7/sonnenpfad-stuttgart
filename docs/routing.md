@@ -48,13 +48,14 @@ route starts.
 ## Signal crossings
 
 The colours follow the pedestrian atlas and count how many of three aids are recorded: sound, vibration, tactile paving.
+Only the 2,031 crossings with traffic signals are shown and count for the routes of blind people.
 
 |               | rule                          | crossings |
 | ------------- | ----------------------------- | --------- |
-| well equipped | two or three aids             | 594       |
-| partly        | one                           | 854       |
+| well equipped | two or three aids             | 593       |
+| partly        | one                           | 553       |
 | none          | all three recorded as missing | 480       |
-| unknown       | everything else               | 2,333     |
+| unknown       | everything else               | 405       |
 
 Crossings, kerbs and barriers are points beside the network and not tied to a path piece, so they are shown but do not
 exclude a path.

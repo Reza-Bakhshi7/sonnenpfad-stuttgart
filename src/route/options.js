@@ -43,6 +43,8 @@ export function savedProfile() {
 
 // `custom` comes from a shared link: { avoidSteps: true, …, slopeMode: 'uphill' }
 export function setUpOptions({ custom = {}, onChange }) {
+  for (const link of document.querySelectorAll('[data-home]'))
+    link.onclick = () => storage.set(SAVED_PROFILE, null);
   select('profile', state.profile);
   select('preference', state.preference);
   select('slope', custom.slopeMode ?? 'none');

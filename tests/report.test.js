@@ -18,14 +18,18 @@ import { readJson } from './helpers/city.js';
 const report = readJson('data/city/planner/report.json');
 const round = (value, digits = 2) => Number(value.toFixed(digits));
 
-test('aids at crossings follow the corrected columns, the ranking as well', () => {
+test('crossings and ranking have the figures of the thesis', () => {
   const total = (topic) => report.count[topic].reduce((a, b) => a + b);
-  assert.deepEqual(['audible', 'vibration', 'tactile'].map(total), [324, 908, 937]);
-  // Wangen, Birkach, Hedelfingen
-  const first = report.districts
-    .toSorted((a, b) => report.ranking[a - 1] - report.ranking[b - 1])
-    .slice(0, 3);
-  assert.deepEqual(first, [21, 7, 11]);
+  assert.deepEqual(['crossings', 'audible', 'vibration', 'tactile'].map(total), [2029, 323, 904, 638]);
+  const places = placesOf(report.ranking, 'low');
+  const names = new Map(
+    readJson('data/city/planner/districts.json').districts.map(({ id, name }) => [name, id]),
+  );
+  const placeOf = (name) => places[report.districts.indexOf(names.get(name))];
+  assert.deepEqual(
+    ['Wangen', 'Birkach', 'Ost', 'Hedelfingen', 'Obertürkheim', 'Untertürkheim', 'Mitte'].map(placeOf),
+    [1, 2, 3, 4, 4, 6, 23],
+  );
 });
 
 test('the browser network and the routing server know the same crossings', () => {
@@ -35,7 +39,7 @@ test('the browser network and the routing server know the same crossings', () =>
   );
   assert.deepEqual(
     [0, 1, 2, 3].map((quality) => counts[quality].length),
-    [2333, 480, 854, 594],
+    [405, 480, 553, 593],
   );
 });
 

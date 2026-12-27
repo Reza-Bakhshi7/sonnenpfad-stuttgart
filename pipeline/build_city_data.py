@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: cut the atlas into 1 km tiles (data/city) for map, themes, places and shade.
 
-  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-date 2026-09-15
+  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-27 --source-date 2026-09-15
 
 The GeoPackage is only read. Coordinates become metres in a local frame: x east and y north of
 ORIGIN. Folders that other scripts fill (routing, planner, boundaries) stay as they are.
@@ -15,6 +15,7 @@ import hashlib
 import json
 import math
 import pathlib
+import re
 import shutil
 import sqlite3
 import statistics
@@ -53,9 +54,8 @@ PLACES = {
     1: (
         "Signalized_Crossings",
         {
+            "ty": ["crossing"],
             "is": ["crossing_island"],
-            "mk": ["crossing_markings"],
-            "kh": ["kerb_height", "height"],
             "li": ["lit"],
             "sf": ["surface"],
         },
@@ -170,9 +170,6 @@ KERB = {
     "tp": ["tactile_paving"],
     "wc": ["wheelchair"],
     "sf": ["surface"],
-    "kh": ["kerb_height", "height"],
-    "cr": ["crossing"],
-    "is": ["crossing_island"],
 }
 PLACES[7], PLACES[8] = ("Lowered_Curbs", KERB), ("Raised_Curbs", KERB)
 
@@ -374,6 +371,12 @@ def attribute(row, columns, limit=100):
     return None
 
 
+def centimetres(value):
+    """OpenStreetMap gives the height of a kerb in metres, sometimes with the unit: "0.03 m", "3 cm"."""
+    found = re.match(r"([\d.]+)\s*(cm)?", text(value))
+    return round(float(found[1]) * (1 if found[2] else 100)) if found else None
+
+
 def crossing_class(row) -> int:
     """Classes of the atlas: 3 = two aids or more, 2 = one, 1 = none for certain, 0 = unknown."""
     aids = [
@@ -387,6 +390,9 @@ def crossing_class(row) -> int:
 def read_places(db):
     for kind, (layer, attributes) in sorted(PLACES.items()):
         for table, row in rows(db, layer):
+            # The layer also holds crossings without signals.
+            if kind == 1 and row["crossing"] != "traffic_signals":
+                continue
             shape = geometry(row["geom"])
             point = local(shape.x, shape.y)
             if not inside(point, PLACE_MARGIN):
@@ -403,6 +409,8 @@ def read_places(db):
                     "b": code(row["button_operated"], "yes", "no"),
                 }
             values = {key: attribute(row, columns) for key, columns in attributes.items()}
+            if kind in (7, 8):
+                values["kh"] = centimetres(row["kerb_height"] or row["height"])
             yield place | {key: value for key, value in values.items() if value is not None}
 
 
@@ -427,7 +435,8 @@ def main():
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("source", type=pathlib.Path)
-    parser.add_argument("--source-date", required=True, help="date of the atlas, shown in the app")
+    parser.add_argument("--source-version", required=True, help="version of the atlas, shown in the app")
+    parser.add_argument("--source-date", required=True, help="date of its data, shown in the app")
     parser.add_argument("--output", type=pathlib.Path, default=ROOT / "data/city")
     parser.add_argument(
         "--heights", type=pathlib.Path, default=ROOT / "build/heights.json", help="for step 3"
@@ -482,6 +491,7 @@ def main():
             "origin": ORIGIN,
             "scale": SCALE,
             "bounds": BOUNDS,
+            "sourceVersion": args.source_version,
             "sourceDate": args.source_date,
             "sourceSha256": hashlib.sha256(args.source.read_bytes()).hexdigest(),
             "grid": GRID,

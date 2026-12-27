@@ -4,6 +4,7 @@ export const de = {
 
   page: {
     toMap: 'Zur Karte springen',
+    home: 'Neu beginnen',
     menu: 'Menü',
     otherLanguage: 'English',
     guide: 'Anleitung',
@@ -358,7 +359,7 @@ export const de = {
     loading: 'Details werden geladen …',
     failed: 'Die Details konnten nicht geladen werden. Klicke bitte noch einmal.',
     nothing: 'Zu diesem Ort sind keine weiteren Angaben erfasst.',
-    source: 'Fußgängeratlas Stuttgart, Stand {date}',
+    source: 'Fußgängeratlas Stuttgart, Version {version} (Datenstand {date})',
     analysisSource: 'Fußgängeratlas Stuttgart, Netz der Bezirksauswertung',
     stairs: 'Treppe',
     bridge: 'Brücke',

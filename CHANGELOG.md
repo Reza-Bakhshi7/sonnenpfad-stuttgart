@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.30.0 — 27 December 2026
+
+- Pedestrian atlas version 2026-12-27 with improved data quality. The data are still those of 15 September 2026, and the app names both dates.
+- Signal crossings: map, download, district report, overall ranking and the routes for blind people use the 2,031 crossings with traffic signals. Crossings without signals are no longer shown and do not change a route.
+- A click on the logo starts the app afresh, on a phone "Neu beginnen" in the menu.
+
 ## 0.29.0 — 26 December 2026
 
 - 3D: the houses are there after sunset, too. Tiles that fail to load are asked for again.
@@ -7,8 +13,7 @@
 - Analysis: a tick limits the download to the length and the attributes of the filters.
 - Analysis: places such as benches or lifts in the chosen area can be added to the map and to the download, one file per kind. The analysis starts without the places switched on before.
 - "Stadt erkunden": show or hide all places at once, and a map without any theme.
-- Fixed: details of signal crossings, kerbs, shelters and barriers stood under the wrong name, for example the button of a signal under "sound". The colours of the signals follow the corrected values.
-- Fixed for the same reason: crossings with sound (324 instead of 1,488) and vibration (908 instead of 324) in the district report, the overall ranking, and the class of crossings in the routes for blind people, on the server and in the browser.
+- Improved data quality of crossings, kerbs, shelters and barriers.
 - Tidier: title of the map menu, names of the profiles, links at the bottom. The project has a DOI.
 
 ## 0.28.2 — 26 December 2026

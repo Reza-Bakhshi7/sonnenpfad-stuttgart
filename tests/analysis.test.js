@@ -18,7 +18,6 @@ import {
   summarize,
 } from '../src/explore/filters.js';
 import { PLACE_KINDS } from '../src/explore/places.js';
-import { correctPlace } from '../scripts/correct-places.js';
 import { readJson } from './helpers/city.js';
 
 const { attributes, districts } = readJson('data/city/planner/districts.json');
@@ -110,7 +109,7 @@ test('the export can be limited to the attributes of the filters', () => {
 
 test('places can be exported', () => {
   const places = readJson('public/city/tiles/places.json');
-  assert.ok(places.length > 13_000);
+  assert.ok(places.length > 10_000);
   const point = { type: 'Point', coordinates: [9.18, 48.77] };
   const columnsOf = (kind) =>
     placeColumns(
@@ -137,12 +136,13 @@ test('places can be exported', () => {
   );
 });
 
-test('signal crossings have the aids of OpenStreetMap, not those of the neighbouring column', () => {
-  const atlas = { is: 'traffic_signals', mk: 'yes', a: 1, v: 2, kh: 'yes', t: 2, b: 0, q: 2 };
-  const { ty, is, b, a, v, q } = correctPlace(1, atlas);
-  assert.deepEqual({ ty, is, b, a, v, q }, { ty: 'traffic_signals', is: 'yes', b: 1, a: 2, v: 1, q: 2 });
-  assert.equal(correctPlace(1, { a: 1, v: 2, kh: 'no', t: 2 }).q, 1);
-  assert.equal(correctPlace(1, { a: 1, v: 0, t: 2 }).q, 0);
+test('crossings are those with traffic signals, with the aids of the atlas', () => {
+  const crossings = Object.entries(readJson('data/city/poi-details.json'))
+    .filter(([id]) => id.startsWith('1:'))
+    .map(([, details]) => details);
+  assert.ok(crossings.every(({ ty }) => ty === 'traffic_signals'));
+  const count = (key) => crossings.filter((details) => details[key] === 1).length;
+  assert.deepEqual([crossings.length, count('a'), count('v'), count('t')], [2031, 323, 905, 639]);
 });
 
 test('a cell never starts a formula', () => {

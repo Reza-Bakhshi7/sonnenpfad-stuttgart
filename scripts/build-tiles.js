@@ -10,7 +10,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { THEMES } from '../src/explore/themes.js';
 import { createProjection, districtAt } from '../src/lib/geo.js';
-import { correctPlace } from './correct-places.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -61,7 +60,7 @@ export function buildTiles(source, target) {
     const details = {};
     const places = tile.pois.map(({ p, k }) => {
       const id = `${k}:${p[0].toFixed(2)}:${p[1].toFixed(2)}`;
-      details[id] = correctPlace(k, placeDetails[id] ?? {});
+      details[id] = placeDetails[id] ?? {};
       const d = districtAt(toLngLat(p), boundaries);
       if (d) allPlaces.push({ p, k, d, id, ...details[id] });
       return { p, k, q: details[id].q, id, d: d ?? undefined };
@@ -98,9 +97,10 @@ export function buildTiles(source, target) {
 
   write('places.json', allPlaces);
 
-  const { origin, scale, bounds, grid, sourceDate } = manifest;
+  const { origin, scale, bounds, grid, sourceVersion, sourceDate } = manifest;
   const published = {
     revision: hash.digest('hex').slice(0, 12),
+    sourceVersion,
     sourceDate,
     origin,
     scale,

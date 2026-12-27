@@ -19,15 +19,11 @@ greater, less, equal or between; categories "only these" or "all but these".
 fall under the ODbL 1.0, © OpenStreetMap contributors. With a tick the file holds only the length and the attributes of the
 filters. The places in the chosen area can be added by kind: they appear on the map and come as one file per kind.
 
-Some columns of the places in the atlas hold the value of a neighbouring OpenStreetMap tag. `scripts/correct-places.js`
-puts them right for map, popup, export and routing, `pipeline/export_district_report.py` for the district report.
-
 ## Report on the districts
 
 Tab **Bezirke**: 20 topics and the overall ranking for the 23 districts, with the figures of the
 [network analysis](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart). Kerbs are left out, because they are not
-recorded everywhere. Crossings with sound and vibration, and with them the overall ranking, differ from the published
-slides, which still use the shifted columns (see above).
+recorded everywhere. Only crossings with traffic signals count, 2,029 in the 23 districts.
 
 - **Districts:** share of the walking network or objects per km², in five groups of about the same size.
 - **Houses:** close up and in 3D every house has the colour for the same figure within 250 m around it. The limits between

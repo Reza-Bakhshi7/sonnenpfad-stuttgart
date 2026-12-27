@@ -33,6 +33,8 @@ export function setLanguage(lang) {
   document.documentElement.lang = lang;
   translatePage();
   for (const link of document.querySelectorAll('[data-legal]')) link.hash = lang === 'en' ? 'en' : '';
+  // Loads the page without the rest of the address, so the app starts afresh.
+  for (const link of document.querySelectorAll('[data-home]')) link.href = lang === 'en' ? '/?lang=en' : '/';
   emit('language');
 }
 

@@ -9,11 +9,11 @@ python -m venv .venv
 .venv/bin/pip install -r pipeline/requirements.txt
 
 python pipeline/validate_source.py  Fussgaengeratlas_Stuttgart.gpkg --strict-baseline
-python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-date 2026-09-15
+python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-27 --source-date 2026-09-15
 python pipeline/generate_terrain.py
 python pipeline/export_planner_data.py --network Netz_Arbeitsbestand_Stadtbezirke.gpkg --districts OpenData_KLGL_GENERALISIERT.gpkg
 python pipeline/export_boundaries.py --atlas Fussgaengeratlas_Stuttgart.gpkg --vg25 DE_VG25.gpkg
-python pipeline/export_district_report.py --results Analyse
+python pipeline/export_district_report.py --results Analyse --atlas Fussgaengeratlas_Stuttgart.gpkg
 npm test
 ```
 
