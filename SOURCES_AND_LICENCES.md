@@ -1,7 +1,7 @@
 # Sources and licences
 
 The [MIT licence](LICENSE) covers the code of this repository. It does not cover the data, the fonts and icons of others
-and the services below. Last change: 25 December 2026.
+and the services below. Last change: 27 December 2026.
 
 ## Data
 

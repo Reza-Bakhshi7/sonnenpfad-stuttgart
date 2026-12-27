@@ -27,7 +27,8 @@ id in `wrangler.jsonc`.
 
 ## Statistics
 
-The app reports what is used, for example "route, wheelchair, shade", never where. It reports from the published site
+The app reports what is used, for example "route, wheelchair, shade", and where only
+roughly: the district of start and destination and the square kilometre shown on the map. It reports from the published site
 only, and not if the browser sends Do Not Track or Global Privacy Control, or after `?zaehlen=aus`.
 
 | Table in D1      | Content                                                                                         |
