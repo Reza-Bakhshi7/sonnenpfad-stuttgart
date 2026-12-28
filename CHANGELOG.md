@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Improved data quality: more buildings for the shade on paths and routes, gradients.
-- Improved data quality of shade, heat, cold and wind on the map, in the analysis and in the district report.
+- Improved data quality of gradients, shade, heat, cold and wind on the map, in the analysis and in the district report.
 - Notice for long detours: a route for a profile that is much longer than the usual walk says so.
 - "Good to know" is a list.
 

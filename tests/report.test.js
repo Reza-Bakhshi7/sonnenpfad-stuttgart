@@ -27,7 +27,7 @@ test('crossings and ranking have the figures of the thesis', () => {
   );
   const placeOf = (name) => places[report.districts.indexOf(names.get(name))];
   assert.deepEqual(
-    ['Wangen', 'Birkach', 'Ost', 'Hedelfingen', 'Untertürkheim', 'Plieningen', 'Mitte'].map(placeOf),
+    ['Wangen', 'Birkach', 'Ost', 'Hedelfingen', 'Untertürkheim', 'Obertürkheim', 'Mitte'].map(placeOf),
     [1, 2, 3, 4, 5, 6, 23],
   );
 });
@@ -45,10 +45,10 @@ test('the browser network and the routing server know the same crossings', () =>
 
 test('the report has the published figures of the network analysis', () => {
   assert.equal(round(report.networkKm.reduce((a, b) => a + b)), 4305.45);
-  assert.equal(round(cityValue(report, 'slope', true)), 15.76);
-  assert.equal(round(cityValue(report, 'shadeSummer', true)), 59.17);
+  assert.equal(round(cityValue(report, 'slope', true)), 15.85);
+  assert.equal(round(cityValue(report, 'shadeSummer', true)), 59.31);
   assert.equal(round(cityValue(report, 'noise', true)), 18.99);
-  assert.equal(round(cityValue(report, 'wind', true)), 12.06);
+  assert.equal(round(cityValue(report, 'wind', true)), 11.81);
   for (const topic of Object.keys(TOPICS))
     assert.equal(valuesOf(report, topic, true).filter(Number.isFinite).length, 23, topic);
 });
