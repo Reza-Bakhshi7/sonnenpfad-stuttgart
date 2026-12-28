@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.31.0 — 29 December 2026
 
 - Pedestrian atlas version 2026-12-29 with improved data quality. The data are still those of 15 September 2026.
 - Improved data quality: buildings for the shade on paths and routes, gradients on routes, hills of the 3D map.
