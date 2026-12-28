@@ -146,6 +146,9 @@ export const de = {
       escalators: 'Rolltreppe',
       steps: 'Treppe',
     },
+    detour:
+      'Großer Umweg: Passend zu deinem Profil sind es {own}, der übliche Fußweg hat {usual}. Er hat Stellen, die für dich ungünstig sind, zum Beispiel Steigungen oder Treppen.',
+    detourShort: 'Großer Umweg: Der übliche Fußweg hat {usual}, ist für dein Profil aber ungünstig.',
     far: 'Start oder Ziel liegt {metres} m vom nächsten erfassten Weg entfernt, zum Beispiel wegen einer Baustelle oder Gleisen. Die gepunktete Linie zeigt nur die Richtung.',
     farShort: 'Start oder Ziel liegt {metres} m vom nächsten Weg entfernt.',
     missing: { surface: 'Belag', slope: 'Steigung', wheelchair: 'Rollstuhleignung' },

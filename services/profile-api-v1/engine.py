@@ -705,8 +705,7 @@ def get_engine():
         if _ENGINE is None:
             with contextlib.closing(core.connect()) as connection:
                 engine = load_engine(connection)
-            # Read now, so that no visitor has to wait for it. Not earlier: while the network is
-            # being built, the service is close to its memory limit.
+            # Read now, so that no visitor has to wait for it.
             store = engine.shade_store
             for key in store.available if store else ():
                 store.tile(key)

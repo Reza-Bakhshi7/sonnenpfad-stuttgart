@@ -1,5 +1,6 @@
 // Finds routes away from the main thread. Asks the routing server first and calculates on
 // the device if the server is switched off, unreachable or busy.
+import { isLongDetour } from '../engine/detour.js';
 import { loadNetwork, tilesAlong } from '../engine/network.js';
 import { buildAdjacency, buildComponents, findBestRoute, findRoute } from '../engine/routing.js';
 import { buildRequest, requestRoute, supportsRequest } from '../engine/server-route.js';
@@ -33,6 +34,7 @@ self.onmessage = async ({ data }) => {
   const { signal } = (running = new AbortController());
   try {
     const answer = (await askServer(data, signal)) ?? (await calculate(data));
+    if (!signal.aborted) answer.route.detour = await findDetour(data, answer, signal);
     if (!signal.aborted) self.postMessage({ id: data.id, ...answer });
   } catch (error) {
     if (signal.aborted) return;
@@ -40,6 +42,23 @@ self.onmessage = async ({ data }) => {
     self.postMessage({ id: data.id, route: { error: 'failed' } });
   }
 };
+
+// How long the usual walking route is, if the one for this profile is much longer.
+async function findDetour(data, { route, direct }, signal) {
+  if (!direct || data.options.mobilityProfile === 'standard') return null;
+  const [a, b] = [data.start, data.end].map(projection.toLocal);
+  // No route is shorter than the straight line, so most routes need no second search.
+  if (!isLongDetour(direct.length, Math.hypot(b[0] - a[0], b[1] - a[1]))) return null;
+  const usual = { ...data, options: { mobilityProfile: 'standard', preference: 'balanced' } };
+  try {
+    const answer = await (route.source === 'server' ? askServer(usual, signal) : calculate(usual));
+    const length = answer?.route.length;
+    return isLongDetour(direct.length, length) ? { own: direct.length, usual: length } : null;
+  } catch (error) {
+    if (!signal.aborted) console.warn('Usual walking route:', error); // the route stands without it
+    return null;
+  }
+}
 
 function serverCapabilities() {
   capabilities ??= fetch(new URL('capabilities', server), {

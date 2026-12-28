@@ -144,6 +144,9 @@ export const en = {
       escalators: 'escalator',
       steps: 'stairs',
     },
+    detour:
+      'Long detour: a route that suits your profile is {own}, the usual walking route is {usual}. It has places that are difficult for you, for example slopes or stairs.',
+    detourShort: 'Long detour: the usual walking route is {usual} but does not suit your profile well.',
     far: 'Start or destination is {metres} m away from the nearest recorded path, for example because of a building site or railway tracks. The dotted line only shows the direction.',
     farShort: 'Start or destination is {metres} m away from the nearest path.',
     missing: { surface: 'surface', slope: 'gradient', wheelchair: 'wheelchair suitability' },

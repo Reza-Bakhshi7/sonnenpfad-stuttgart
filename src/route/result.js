@@ -63,6 +63,13 @@ export function collectNotices(route, profile, phone) {
     const criteria = route.relaxed.map((name) => t(`notice.relaxed.${name}`)).join(', ');
     notes.push(t('notice.bestPossible', { criteria }));
   }
+  if (route.detour)
+    notes.push(
+      t(phone ? 'notice.detourShort' : 'notice.detour', {
+        own: formatKilometres(route.detour.own),
+        usual: formatKilometres(route.detour.usual),
+      }),
+    );
   const gap = Math.max(...route.snapDistances.filter(Number.isFinite), 0);
   if (gap > FAR_FROM_PATH)
     notes.push(t(phone ? 'notice.farShort' : 'notice.far', { metres: formatNumber(gap) }));

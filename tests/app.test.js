@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import './helpers/browser.js';
 import { groupDays, listDays } from '../src/admin/periods.js';
+import { isLongDetour } from '../src/engine/detour.js';
 import { berlinToDate, berlinTime, formatClock, hasLeaves, isDate } from '../src/lib/time.js';
 import { usageAllowed } from '../src/lib/usage.js';
 import { parentTile } from '../src/map/aerial.js';
 import { neededLayers, tilesInView } from '../src/map/tiles.js';
 import { findTurns } from '../src/route/directions.js';
 import { heightAt, locate, measureLine, pointAt } from '../src/route/line.js';
+import { collectNotices } from '../src/route/result.js';
 import { describePlace, parseQuery, refineResults } from '../src/route/search.js';
 import { readAddress } from '../src/route/share.js';
 
@@ -76,6 +78,21 @@ test('directions name real turns only', () => {
 const place = (properties, coordinates = [9.18, 48.77]) => ({
   geometry: { type: 'Point', coordinates },
   properties: { city: 'Stuttgart', ...properties },
+});
+
+test('a long detour is mentioned, a small one is not', () => {
+  assert.equal(isLongDetour(12_139, 4349), true);
+  assert.equal(isLongDetour(6400, 4349), false); // less than half as long again
+  assert.equal(isLongDetour(700, 300), false); // twice as long, but only 400 m
+  assert.equal(isLongDetour(5000, undefined), false);
+
+  const route = { relaxed: [], snapDistances: [0, 0], known: { surface: 1, slope: 1, wheelchair: 1 } };
+  const detour = { own: 12_139, usual: 4349 };
+  for (const phone of [false, true]) {
+    assert.deepEqual(collectNotices({ ...route, detour: null }, 'wheelchair', phone).notes, []);
+    const [note] = collectNotices({ ...route, detour }, 'wheelchair', phone).notes;
+    assert.match(note, /4[.,]3/);
+  }
 });
 
 test('place search finds addresses and merges doubles', () => {
