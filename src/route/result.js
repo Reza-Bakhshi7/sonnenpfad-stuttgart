@@ -105,16 +105,11 @@ function showNotices(route) {
   box.classList.toggle('unsuitable', route.relaxed.length > 0);
   box.replaceChildren(
     h('h3', {}, t(route.relaxed.length ? 'notice.titleUnsuitable' : 'notice.title')),
-    ...(facts.length
-      ? [
-          h(
-            'ul',
-            { class: 'facts' },
-            facts.map((fact) => h('li', {}, fact)),
-          ),
-        ]
-      : []),
-    ...notes.map((note) => h('p', {}, note)),
+    h(
+      'ul',
+      {},
+      [...facts, ...notes].map((note) => h('li', {}, note)),
+    ),
   );
 }
 
