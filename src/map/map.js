@@ -63,7 +63,7 @@ export function createMap() {
 // credit also covers the buildings, roofs and trees, which only appear together with them.
 const terrainSource = () => ({
   type: 'raster-dem',
-  tiles: [`${location.origin}/dem/{z}/{x}/{y}.png`],
+  tiles: [`${location.origin}/dem/{z}/{x}/{y}.png?v=${state.city.revision}`],
   tileSize: 256,
   minzoom: 12,
   maxzoom: 14,
