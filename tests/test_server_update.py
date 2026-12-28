@@ -82,7 +82,7 @@ class UpdaterTests(unittest.TestCase):
             self.systemctl(),
             [["systemctl", "daemon-reload"], ["systemctl", "restart", "sonnenpfad-profile-v2.service"]],
         )
-        self.assertIn("MemoryMax=1G\nCPUQuota=100%", self.unit.read_text())
+        self.assertIn("MemoryMax=1536M\nCPUQuota=100%", self.unit.read_text())
         self.assertIn("--limit-concurrency 32 --backlog 16", self.unit.read_text())
         self.assertIn(self.module.UNIT_MARKER, self.unit.read_text())
         self.assertTrue(

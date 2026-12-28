@@ -12,7 +12,7 @@ from sonnenpfad_profile_rules import relaxation_tiers, resolved_options
 
 import engine
 
-VERSION = "0.3.1"
+VERSION = "0.3.2"
 MAX_BODY = 16384
 # Two routes compute at once (two CPU cores); further requests wait briefly instead of failing.
 SLOTS = 2

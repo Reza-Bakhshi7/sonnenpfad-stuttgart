@@ -145,7 +145,10 @@ class Engine:
             first, last = self.coords[self.offsets[:-1]], self.coords[self.offsets[1:] - 1]
             grid = shade_store.meta["grid"]
             cells = np.floor((first + last) / 2 / grid).astype(int)
-            self.tile = np.array([f"{cx}_{cy}" for cx, cy in cells.tolist()], dtype=object)
+            # Edges per shade tile, in ascending order
+            self.tile_edges = collections.defaultdict(list)
+            for i, (cx, cy) in enumerate(cells.tolist()):
+                self.tile_edges[f"{cx}_{cy}"].append(i)
         self.shade_cache = collections.OrderedDict()
         self.cache_lock = threading.Lock()  # two routes may run at once
         self.edge_id = np.array(ids, dtype=np.int64)
@@ -234,8 +237,8 @@ FROM normalized n JOIN routing.atlas_network a ON a.fid=n.atlas_fid"""
         footprints = shadows.Footprints.combine([t[0] for t in tiles])
         crowns = shadows.tree_crowns([tree for t in tiles for tree in t[1]], altitude, azimuth, leaf_on)
         if edges is None:
-            edges = np.flatnonzero(np.isin(self.tile, keys))
-        edges = np.asarray(sorted(set(int(e) for e in edges)), dtype=int)
+            edges = [i for key in keys for i in self.tile_edges.get(key, ())]
+        edges = np.unique(np.asarray(edges, dtype=int))
         result = np.zeros(len(self.length))
         result[edges] = shadows.edge_shades(
             self.coords, self.offsets, edges, self.covered, footprints, crowns, altitude, azimuth
@@ -701,5 +704,11 @@ def get_engine():
     with _LOCK:
         if _ENGINE is None:
             with contextlib.closing(core.connect()) as connection:
-                _ENGINE = load_engine(connection)
+                engine = load_engine(connection)
+            # Read now, so that no visitor has to wait for it. Not earlier: while the network is
+            # being built, the service is close to its memory limit.
+            store = engine.shade_store
+            for key in store.available if store else ():
+                store.tile(key)
+            _ENGINE = engine
         return _ENGINE

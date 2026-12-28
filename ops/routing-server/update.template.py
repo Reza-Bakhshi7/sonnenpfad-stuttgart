@@ -28,7 +28,7 @@ UNIT = Path("/etc/systemd/system/sonnenpfad-profile-v2.service")
 UNIT_NAME = "sonnenpfad-profile-v2.service"
 UNIT_MARKER = "WorkingDirectory=/opt/sonnenpfad-profile-test/api-stage2"
 # The graph and the shade tiles stay in memory.
-UNIT_LIMITS = {"MemoryMax": "1G", "CPUQuota": "100%"}
+UNIT_LIMITS = {"MemoryMax": "1536M", "CPUQuota": "100%"}
 # Connections may queue in the app (SLOTS/QUEUE_SECONDS) instead of uvicorn's plain-text 503.
 UNIT_CONCURRENCY = "--limit-concurrency 32"
 

@@ -7,7 +7,6 @@ it towards the sun, of length height * cot(altitude), meets the footprint. Tree 
 the browser's 16-point ellipses.
 """
 
-import collections
 import json
 import math
 import threading
@@ -60,7 +59,7 @@ def tree_crowns(trees, altitude, azimuth, leaf_on=True, steps=16):
 
 
 class Footprints:
-    """Building footprints of a set of shade tiles, with one spatial index."""
+    """Building footprints of a set of shade tiles."""
 
     def __init__(self, buildings=(), polygons=None, heights=None):
         if polygons is None:
@@ -75,22 +74,6 @@ class Footprints:
         self.polygons = np.array(polygons, dtype=object)
         self.heights = np.array(heights, dtype=float)
         shapely.prepare(self.polygons)
-        self._bands = None
-
-    def bands(self, limits=(8, 15, 25, 40, 70)):
-        """(member indices, spatial index) per height band, built once."""
-        if self._bands is None:
-            edges = (0,) + limits + (math.inf,)
-            self._bands = []
-            for low, high in zip(edges, edges[1:]):
-                members = (
-                    np.flatnonzero((self.heights > low) & (self.heights <= high))
-                    if low
-                    else np.flatnonzero(self.heights <= high)
-                )
-                if len(members):
-                    self._bands.append((members, shapely.STRtree(self.polygons[members])))
-        return self._bands
 
     @classmethod
     def combine(cls, parts):
@@ -106,59 +89,79 @@ class Footprints:
 class ShadeTiles:
     """Shade tiles from shade_tiles.zip, parsed on demand (pipeline/server/export_shade_tiles.py)."""
 
-    def __init__(self, path, cache=48):
+    def __init__(self, path):
         import zipfile
 
         self.archive = zipfile.ZipFile(path)
         self.meta = json.loads(self.archive.read("meta.json"))
         self.available = set(self.meta["tiles"])
-        self.cache, self.size = collections.OrderedDict(), cache
+        self.cache = {}
         self.lock = threading.Lock()  # concurrent routes share the archive and cache
 
     def tile(self, key):
         with self.lock:
-            if key in self.cache:
-                self.cache.move_to_end(key)
-                return self.cache[key]
-            data = json.loads(self.archive.read(key + ".json"))
-            value = (Footprints(data.get("buildings", [])), data.get("trees", []))
-            self.cache[key] = value
-            while len(self.cache) > self.size:
-                self.cache.popitem(last=False)
-            return value
+            if key not in self.cache:
+                data = json.loads(self.archive.read(key + ".json"))
+                self.cache[key] = (Footprints(data.get("buildings", [])), data.get("trees", []))
+            return self.cache[key]
 
     def local(self, lon, lat):
         origin, scale = self.meta["origin"], self.meta["scale"]
         return (np.asarray(lon) - origin[0]) * scale[0], (np.asarray(lat) - origin[1]) * scale[1]
 
 
-def shaded_points(points, footprints, crowns, altitude, azimuth):
-    """Boolean per sample point: inside a building shadow or a crown shadow."""
+def bounds_of(polygons, turn):
+    """Lower and upper corner of every polygon in the turned frame."""
+    xy, owner = shapely.get_coordinates(polygons, return_index=True)
+    first = np.flatnonzero(np.diff(owner, prepend=-1))
+    xy = turn(xy)
+    return np.minimum.reduceat(xy, first), np.maximum.reduceat(xy, first)
+
+
+def shaded_points(points, owners, footprints, crowns, altitude, azimuth):
+    """Boolean per sample point: inside a building shadow or a crown shadow.
+
+    `owners` (ascending) names the edge of each point. Whole edges are matched with the bounding
+    boxes of the shadows first, in a frame turned towards the sun, where those boxes are tight.
+    Only the few remaining pairs need the exact test.
+    """
     hit = np.zeros(len(points), dtype=bool)
     if altitude <= 2 or not len(points):
         return hit
     a, t = azimuth * RAD, 1 / math.tan(altitude * RAD)
-    towards = np.array([math.sin(a), math.cos(a)]) * t  # per metre of height, towards the sun
-    # Height bands keep the search segment short: one tower must not lengthen every query.
-    for members, tree in footprints.bands():
-        open_points = np.flatnonzero(~hit)
-        if not len(open_points):
-            break
-        reach = points[open_points] + towards * footprints.heights[members].max()
-        candidates = tree.query(
-            shapely.linestrings(np.stack([points[open_points], reach], axis=1)), predicate="intersects"
-        )
-        if candidates.shape[1]:
-            pi, bi = open_points[candidates[0]], members[candidates[1]]
-            exact = shapely.linestrings(
-                np.stack([points[pi], points[pi] + towards * footprints.heights[bi, None]], axis=1)
-            )
-            hit[pi[shapely.intersects(exact, footprints.polygons[bi])]] = True
+    sun = np.array([math.sin(a), math.cos(a)])
+
+    def turn(xy):
+        return np.column_stack([xy @ sun, xy @ np.array([sun[1], -sun[0]])])
+
+    turned = turn(points)
+    first = np.flatnonzero(np.diff(owners, prepend=-1))
+    counts = np.diff(first, append=len(points))
+    edges = shapely.box(*np.minimum.reduceat(turned, first).T, *np.maximum.reduceat(turned, first).T)
+
+    def near(low, high):
+        """(point, box) pairs with the point inside the box, without points already in the shade."""
+        low, high = low - 1e-6, high + 1e-6  # rounding must not lose a point on the border
+        edge, box = shapely.STRtree(shapely.box(*low.T, *high.T)).query(edges)
+        n = counts[edge]
+        point, box = np.repeat(first[edge], n) + repeat_ranges(n), np.repeat(box, n)
+        inside = ((turned[point] >= low[box]) & (turned[point] <= high[box])).all(axis=1)
+        inside &= ~hit[point]
+        return point[inside], box[inside]
+
     if len(crowns):
-        rest = np.flatnonzero(~hit)
-        if len(rest):
-            inside = shapely.STRtree(crowns).query(shapely.points(points[rest]), predicate="within")
-            hit[rest[inside[0]]] = True
+        shapely.prepare(crowns)
+        point, crown = near(*bounds_of(crowns, turn))
+        hit[point[shapely.contains_xy(crowns[crown], *points[point].T)]] = True
+    if len(footprints.polygons):
+        reach = footprints.heights * t
+        low, high = bounds_of(footprints.polygons, turn)
+        low[:, 0] -= reach
+        point, building = near(low, high)
+        towards_sun = points[point] + sun * reach[building, None]
+        lines = shapely.linestrings(np.stack([points[point], towards_sun], axis=1))
+        # The prepared geometry has to come first, otherwise the test is several times slower.
+        hit[point[shapely.intersects(footprints.polygons[building], lines)]] = True
     return hit
 
 
@@ -189,7 +192,7 @@ def edge_shades(coords, offsets, edges, covered, footprints, crowns, altitude, a
     if altitude <= 0:
         return np.ones(len(edges))
     points, weights, owners = sample_edges(coords, offsets, edges)
-    hit = shaded_points(points, footprints, crowns, altitude, azimuth)
+    hit = shaded_points(points, owners, footprints, crowns, altitude, azimuth)
     total = np.bincount(owners, weights, minlength=len(edges))
     shaded = np.bincount(owners, weights * hit, minlength=len(edges))
     fraction = np.divide(shaded, total, out=np.zeros(len(edges)), where=total > 0)
