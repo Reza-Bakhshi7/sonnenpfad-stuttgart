@@ -4,10 +4,10 @@
   "dataset": "Pedestrian Atlas Stuttgart",
   "baseline": {
     "release": "v0.7.0",
-    "source_version": "2026-12-27",
+    "source_version": "2026-12-29",
     "source_date": "2026-09-15",
     "filename": "Fussgaengeratlas_Stuttgart.gpkg",
-    "sha256": "c876eddc020cff43d0592d032973027cfc0d52fd520c67e44ad38a1392bbe4f2",
+    "sha256": "f0ecfae2354ec640f88cecd1db1f2da69d72ddd2a13c024a3ac61b2c6fc8cb74",
     "crs": 25832,
     "feature_layer_count": 21
   },
@@ -50,7 +50,7 @@
       "name": "Buildings",
       "role": "shadow_obstacles",
       "geometry": "MULTIPOLYGON",
-      "baseline_count": 105521,
+      "baseline_count": 122877,
       "required_fields": ["fid", "geom", "atlas_id", "hoehe_m"],
       "provenance": "OpenStreetMap building footprints with heights from OSM tags or LGL nDOM1 estimates",
       "license_status": "ODbL 1.0; LGL dl-de/by-2-0"

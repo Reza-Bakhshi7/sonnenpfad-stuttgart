@@ -65,16 +65,12 @@ test('houses shade the paths in every district', () => {
   assert.ok(Math.min(...Object.values(houses)) > 70, JSON.stringify(houses));
 });
 
-test('no gradient without heights in the network', () => {
+test('every path in the network has a height of this city', () => {
   const { edges, edgeStride } = readJson('data/city/routing/routing.json');
   const bytes = Buffer.concat(edges.map((file) => readBytes(`data/city/${file}`)));
-  let unknown = 0;
   for (let at = 0; at < bytes.length; at += edgeStride)
-    if (Number.isNaN(bytes.readFloatLE(at + 20) + bytes.readFloatLE(at + 24))) {
-      unknown++;
-      assert.ok(Number.isNaN(bytes.readFloatLE(at + 16)));
-    }
-  assert.ok(unknown > 100);
+    for (const height of [bytes.readFloatLE(at + 20), bytes.readFloatLE(at + 24)])
+      assert.ok(height > 200 && height < 550, `${at / edgeStride}: ${height}`);
 });
 
 test('details exist for every place, and only known kinds', () => {

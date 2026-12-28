@@ -11,7 +11,7 @@
   ],
   "samples": 224121,
   "minElevation": 207.0,
-  "maxElevation": 532.6,
+  "maxElevation": 548.9,
   "method": "8-neighbour inverse-distance interpolation of network endpoint elevations",
   "tiles": {
     "12": {

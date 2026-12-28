@@ -1,13 +1,13 @@
 # Sources and licences
 
 The [MIT licence](LICENSE) covers the code of this repository. It does not cover the data, the fonts and icons of others
-and the services below. Last change: 27 December 2026.
+and the services below. Last change: 29 December 2026.
 
 ## Data
 
 Paths, places, buildings and trees come from the
 [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart) (Mohammadreza Bakhshi,
-version 2026-12-27, data of 15 September 2026), whose
+version 2026-12-29, data of 15 September 2026), whose
 [SOURCES_AND_RIGHTS.md](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart/blob/main/SOURCES_AND_RIGHTS.md)
 documents the origin in detail. Everything in `data/`, `public/dem/`, `public/city3d/` and the data files in
 `services/profile-api-v1/` was made from these sources:

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Improved data quality: more buildings for the shade on paths and routes, gradients.
+- Pedestrian atlas version 2026-12-29 with improved data quality. The data are still those of 15 September 2026.
+- Improved data quality: buildings for the shade on paths and routes, gradients on routes, hills of the 3D map.
 - Improved data quality of gradients, shade, heat, cold and wind on the map, in the analysis and in the district report.
 - Notice for long detours: a route for a profile that is much longer than the usual walk says so.
 - "Good to know" is a list.
