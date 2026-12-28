@@ -9,6 +9,7 @@ python -m venv .venv
 .venv/bin/pip install -r pipeline/requirements.txt
 
 python pipeline/validate_source.py  Fussgaengeratlas_Stuttgart.gpkg --strict-baseline
+python pipeline/city3d/outlines.py
 python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-27 --source-date 2026-09-15
 python pipeline/generate_terrain.py
 python pipeline/export_planner_data.py --network Netz_Arbeitsbestand_Stadtbezirke.gpkg --districts OpenData_KLGL_GENERALISIERT.gpkg
@@ -19,7 +20,9 @@ npm test
 
 1. **validate_source** checks layers, fields, geometry types and ids against `data_catalog.json`. `--strict-baseline`
    also demands exactly the released file; leave it out for a new edition of the atlas.
-2. **build_city_data** writes `data/city`: paths with their themes, places, buildings and trees in 1 km tiles.
+2. **build_city_data** writes `data/city`: paths with their themes, places, buildings and trees in 1 km tiles. Official
+   buildings that are not in the atlas are added for the shade; `city3d/outlines.py` gets them from the 3D models
+   ([data needed](city3d/README.md)).
 3. **generate_terrain** draws the hills of the 3D map (`public/dem`) from the heights of the paths.
 4. **export_planner_data** writes the network of the analysis.
 5. **export_boundaries** writes the outlines of city and state.
@@ -35,7 +38,8 @@ that app and routing server have in common ([docs/routing-server.md](../docs/rou
 - Coordinates in `data/city` are metres, x east and y north of 9.18° E, 48.777° N.
 - Paths closed to pedestrians, motorways, construction sites and indoor paths are left out.
 - A building without a height gets 9 m, a tree without a height 8 m.
-- Missing heights of a path come from its neighbours. If there are none, the path has no uphill direction.
+- Missing heights of a path come from its neighbours. If there are none, the path has no uphill direction. The gradient
+  of such a path is unknown, never 0.
 
 ## Files in `data/city`
 

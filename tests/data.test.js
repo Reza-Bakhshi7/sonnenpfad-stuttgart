@@ -5,6 +5,7 @@ import test from 'node:test';
 import { inflateRawSync } from 'node:zlib';
 import { decodeBuildings, decodeOverview, decodeTrees } from '../src/map/city3d/decode.js';
 import { PLACE_KINDS } from '../src/explore/places.js';
+import { createProjection, districtAt } from '../src/lib/geo.js';
 import { readBytes, readJson, root } from './helpers/city.js';
 
 const filesIn = (folder) =>
@@ -48,6 +49,32 @@ test('every path piece of the source reaches the map with its flags', () => {
   }
   assert.ok(seen.every((times) => times === 1));
   assert.ok(downhill > 1000);
+});
+
+test('houses shade the paths in every district', () => {
+  const { boundaries } = readJson('data/city/planner/districts.json');
+  const { toLngLat } = createProjection(source);
+  const houses = {};
+  for (const key of source.tiles)
+    readJson(`data/city/shade/${key}.json`).buildings.forEach(({ r }, i) => {
+      if (i % 10) return;
+      const district = districtAt(toLngLat(r[0][0]), boundaries);
+      if (district) houses[district] = (houses[district] ?? 0) + 1;
+    });
+  assert.equal(Object.keys(houses).length, 23);
+  assert.ok(Math.min(...Object.values(houses)) > 70, JSON.stringify(houses));
+});
+
+test('no gradient without heights in the network', () => {
+  const { edges, edgeStride } = readJson('data/city/routing/routing.json');
+  const bytes = Buffer.concat(edges.map((file) => readBytes(`data/city/${file}`)));
+  let unknown = 0;
+  for (let at = 0; at < bytes.length; at += edgeStride)
+    if (Number.isNaN(bytes.readFloatLE(at + 20) + bytes.readFloatLE(at + 24))) {
+      unknown++;
+      assert.ok(Number.isNaN(bytes.readFloatLE(at + 16)));
+    }
+  assert.ok(unknown > 100);
 });
 
 test('details exist for every place, and only known kinds', () => {

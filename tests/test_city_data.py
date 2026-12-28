@@ -48,6 +48,14 @@ class CityData(unittest.TestCase):
         self.assertEqual(1, gap["direction"])
         self.assertEqual(0, lonely["direction"])
 
+    def test_official_buildings_fill_gaps(self):
+        def house(x, width=10):
+            return {"r": [[[x, 0], [x + width, 0], [x + width, 10], [x, 10], [x, 0]]], "h": 9}
+
+        neighbour, same, missing = house(10), house(1), house(50)
+        found = list(city.missing_buildings([house(0)], [neighbour, same, missing]))
+        self.assertEqual([neighbour, missing], found)
+
     def test_heights_between_the_vertices(self):
         bent = path([[0, 0], [30, 0], [30, 0], [30, 10]], [200, 204])
         self.assertEqual([[200, 203], [203, 204]], [ends for _, ends in city.pieces(bent)])

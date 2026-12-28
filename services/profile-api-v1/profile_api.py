@@ -226,7 +226,7 @@ WITH __EDGES__, raw AS (
    WHEN highway IN ('primary','secondary','tertiary','trunk','primary_link','secondary_link','tertiary_link','trunk_link') THEN 3
    ELSE 0 END AS way,
   CASE WHEN slope_pct IS NULL OR slope_pct IN ('NaN'::float8,'Infinity'::float8,'-Infinity'::float8) THEN NULL
-   WHEN ABS(slope_pct)=0 THEN 0.0
+   WHEN ABS(slope_pct)=0 AND elev_start>=100 AND elev_end>=100 THEN 0.0
    WHEN elev_start>=100 AND elev_end>=100
     AND elev_start NOT IN ('NaN'::float8,'Infinity'::float8,'-Infinity'::float8)
     AND elev_end NOT IN ('NaN'::float8,'Infinity'::float8,'-Infinity'::float8)

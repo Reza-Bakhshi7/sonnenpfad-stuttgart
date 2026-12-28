@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Improved data quality: more buildings for the shade on paths and routes, gradients.
+- Notice for long detours: a route for a profile that is much longer than the usual walk says so.
+- "Good to know" is a list.
+
 ## 0.30.0 — 27 December 2026
 
 - Pedestrian atlas version 2026-12-27 with improved data quality. The data are still those of 15 September 2026, and the app names both dates.

@@ -21,7 +21,7 @@ import sqlite3
 import statistics
 
 from pyproj import Transformer
-from shapely import wkb
+from shapely import Polygon, STRtree, wkb
 from validate_source import LAYER_ALIASES, quoted
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -32,6 +32,9 @@ GRID = 1000
 
 # How far beyond the city limits things still matter: long shadows, places next to a path.
 BUILDING_MARGIN, TREE_MARGIN, PLACE_MARGIN = 350, 150, 250
+
+# An official building counts as missing if less than this share of it is in the atlas.
+MOSTLY_MISSING = 0.2
 
 NOT_WALKABLE = {"motorway", "motorway_link", "trunk", "trunk_link", "construction", "proposed"}
 TRUE = {"t", "yes", "true", "1"}
@@ -276,6 +279,9 @@ def read_paths(db):
         for point, z in zip((line[0], line[-1]), ends):
             if z is not None:
                 heights[tuple(point)].append(z)
+        themes = theme_values(row)
+        if None in ends:
+            themes[0] = None  # without both heights the gradient is unknown, not 0
         escalator = text(tags_of(row["osm_tags_current"]).get("conveying")) in {
             "yes",
             "forward",
@@ -286,11 +292,11 @@ def read_paths(db):
             {
                 "line": line,
                 "ends": ends,
-                "slope": round(abs(number(row["slope_pct"])), 3),
+                "slope": None if None in ends else round(abs(number(row["slope_pct"])), 3),
                 # Only this column says reliably whether a path is a staircase.
                 "stairs": text(row["fclass_display"] or row["fclass"]) == "steps" and not escalator,
                 "structure": (text(row["bridge"]) in TRUE) | (text(row["tunnel"]) in TRUE) << 1,
-                "themes": theme_values(row),
+                "themes": themes,
             }
         )
     fill_heights(paths, heights)
@@ -342,6 +348,21 @@ def read_buildings(db):
                 "r": [ring(part.coords) for part in (polygon.exterior, *polygon.interiors)],
                 "h": round(height if height > 0 else 9, 1),
             }
+
+
+def missing_buildings(buildings, official):
+    """The official buildings that are not in the atlas."""
+
+    def outline(building):
+        return Polygon(building["r"][0]).buffer(0)
+
+    known = list(map(outline, buildings))
+    index = STRtree(known)
+    for building in official:
+        shape = outline(building)
+        covered = sum(shape.intersection(known[i]).area for i in index.query(shape))
+        if covered < MOSTLY_MISSING * shape.area:
+            yield building
 
 
 def read_trees(db):
@@ -441,6 +462,12 @@ def main():
     parser.add_argument(
         "--heights", type=pathlib.Path, default=ROOT / "build/heights.json", help="for step 3"
     )
+    parser.add_argument(
+        "--official-buildings",
+        type=pathlib.Path,
+        default=ROOT / "build/official-buildings.json",
+        help="from city3d/outlines.py",
+    )
     args = parser.parse_args()
 
     db = sqlite3.connect(f"file:{args.source.resolve().as_posix()}?mode=ro&immutable=1", uri=True)
@@ -463,7 +490,9 @@ def main():
             stairs.append(path["stairs"])
             structures.append(path["structure"])
             samples += [[*point, z] for point, z in zip(line, ends)]
-    for building in read_buildings(db):
+    buildings = list(read_buildings(db))
+    official = json.loads(args.official_buildings.read_text(encoding="utf-8"))
+    for building in [*buildings, *missing_buildings(buildings, official)]:
         tiles[tile_of(middle(building["r"][0]))]["shade"]["buildings"].append(building)
     for tree in read_trees(db):
         tiles[tile_of(tree["p"])]["shade"]["trees"].append(tree)

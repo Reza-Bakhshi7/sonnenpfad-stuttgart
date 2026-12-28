@@ -25,6 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 # Above this gradient a non-stair value is a terrain-model error (e.g. 200 m paths at 200 %);
 # the value is dropped and the piece counts as "value missing".
 SLOPE_CAP = 30.0
+# Lower heights are gaps in the terrain model; the gradient calculated from them is dropped, too.
+LOWEST_HEIGHT = 100
 STAIRS_CLASS = "05_Treppen"
 TO_WGS84 = Transformer.from_crs(25832, 4326, always_xy=True)
 
@@ -282,7 +284,8 @@ def read_values(row):
     numbers = {key: number(row[column], digits) for key, column, _, digits, *_ in NUMERIC if column}
     if numbers["slope"] is not None:
         numbers["slope"] = abs(numbers["slope"])
-        if numbers["slope"] > SLOPE_CAP and not stairs:
+        no_height = any((number(row[end]) or 0) < LOWEST_HEIGHT for end in ("elev_start", "elev_end"))
+        if no_height or (numbers["slope"] > SLOPE_CAP and not stairs):
             numbers["slope"] = None
     if numbers["width"] is not None and numbers["width"] <= 0:
         numbers["width"] = None

@@ -19,10 +19,11 @@ python rasters.py     # everything onto one local grid of metres
 python buildings.py   # walls and roofs, and simple blocks for the distance
 python trees.py       # single trees from the surface model
 python roofs.py       # the aerial photo, cut out along the roofs
+python outlines.py    # outlines and heights of buildings for the shade on paths (only needs raw/lod2)
 ```
 
 `rasters.py` needs GDAL on the PATH. The formats are described at the top of each script; the browser reads them in
 `src/map/city3d/decode.js`.
 
-Shadows on the map and routes do not use these files but the simpler buildings and trees in `data/city/shade`, on which
-the routing server is based as well.
+Shadows on the map and routes do not use the files of the 3D view but the simpler buildings and trees in
+`data/city/shade`, on which the routing server is based as well.
