@@ -42,7 +42,7 @@
  ],
  "snapGrid": 500,
  "source": {
-  "graph": "routing.walk_edges + gap_supplement (Stage 2)",
+  "graph": "routing.walk_edges + gap_supplement",
   "serverEdges": 221995,
   "routingReference": "2026-08-30T20:21:06Z"
  }

@@ -1,4 +1,4 @@
-"""Step 4: the aerial photo of the roofs (DOP20).
+"""Step 5: the aerial photo of the roofs (DOP20).
 
 Output public/city3d/roofs/<tile>_<0..3>.avif, a quarter of a tile (south-west, south-east,
 north-west, north-east) plus 12 m on each side, 0.4 m per pixel. Only roofs are kept: the rest

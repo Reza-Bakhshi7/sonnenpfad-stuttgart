@@ -1,4 +1,4 @@
-"""Step 3: single trees from the 1 m surface model (nDOM1), coloured from the aerial photo.
+"""Step 4: single trees from the 1 m surface model (nDOM1), coloured from the aerial photo.
 
 A tree is a local maximum of the smoothed height above ground outside buildings and water.
 Outside forests it also has to be green in the aerial photo, so that lamp posts, cranes and

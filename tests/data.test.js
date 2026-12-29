@@ -65,12 +65,15 @@ test('houses shade the paths in every district', () => {
   assert.ok(Math.min(...Object.values(houses)) > 70, JSON.stringify(houses));
 });
 
-test('every path in the network has a height of this city', () => {
+test('every path in the network has a height of this city, and rises with its gradient', () => {
   const { edges, edgeStride } = readJson('data/city/routing/routing.json');
   const bytes = Buffer.concat(edges.map((file) => readBytes(`data/city/${file}`)));
-  for (let at = 0; at < bytes.length; at += edgeStride)
-    for (const height of [bytes.readFloatLE(at + 20), bytes.readFloatLE(at + 24)])
+  for (let at = 0; at < bytes.length; at += edgeStride) {
+    const [gradient, start, end] = [16, 20, 24].map((offset) => bytes.readFloatLE(at + offset));
+    for (const height of [start, end])
       assert.ok(height > 200 && height < 550, `${at / edgeStride}: ${height}`);
+    assert.ok(!(gradient * (end - start) < -1e-3), `${at / edgeStride}: ${gradient} %, ${start} to ${end}`);
+  }
 });
 
 test('details exist for every place, and only known kinds', () => {

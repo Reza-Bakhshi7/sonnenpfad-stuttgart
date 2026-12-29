@@ -1,4 +1,4 @@
-"""Step 2: 3D building models LoD2 (CityGML) -> compact tiles.
+"""Step 3: 3D building models LoD2 (CityGML) -> compact tiles.
 
 Output public/city3d/buildings/<tile>.tile  walls and roofs of every building of a tile
        public/city3d/overview.tile          one simple block per building for the distance

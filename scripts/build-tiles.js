@@ -47,6 +47,11 @@ export function buildTiles(source, target) {
   const around = path.join(source, 'planner/around');
   for (const file of fs.readdirSync(around)) hash.update(fs.readFileSync(path.join(around, file)));
 
+  // New hills in public/dem need new addresses, too.
+  const hills = path.join(root, 'public/dem');
+  for (const file of fs.readdirSync(hills, { recursive: true }).sort())
+    if (file.endsWith('.png')) hash.update(fs.readFileSync(path.join(hills, file)));
+
   const themes = Object.entries(THEMES);
   const tiles = {};
   const allPlaces = []; // for the export, only within the city

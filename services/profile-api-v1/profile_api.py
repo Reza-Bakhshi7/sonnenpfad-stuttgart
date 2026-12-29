@@ -239,6 +239,16 @@ WITH __EDGES__, raw AS (
 """
 
 
+def atlas_position(edge, atlas):
+    """SQL: whether an edge runs along its atlas line, and where it begins and ends on it (0 to 1).
+
+    Measured from the middle of the edge. Its ends can lie twice on a line that loops back onto itself.
+    """
+    a, b = (f"ST_LineLocatePoint({atlas},ST_LineInterpolatePoint({edge},{f}))" for f in (0.49, 0.51))
+    half = f"sign({b}-{a})*ST_Length({edge})/ST_Length({atlas})/2"
+    return f"{a}<={b}", *(f"GREATEST(0,LEAST(1,({a}+{b})/2{s}{half}))" for s in "-+")
+
+
 def weighted_sql(options):
     allowed, multiplier = policy_sql(options)
     return (
@@ -346,23 +356,25 @@ def geometry_rows(cursor, virtual, path):
         + values_sql(virtual)
         + """),
 parts AS (
- SELECT e.id,e.id AS parent_id,e.source,e.target,e.atlas_fid,e.geom
+ SELECT e.id,e.id AS parent_id,e.source,e.target,e.atlas_fid,e.geom,e.geom AS edge_geom,0.0 AS f0,1.0 AS f1
  FROM all_edges e WHERE e.id=ANY(%s)
  UNION ALL
- SELECT v.id,e.id,v.source,v.target,e.atlas_fid,ST_LineSubstring(e.geom,v.f0,v.f1)
+ SELECT v.id,e.id,v.source,v.target,e.atlas_fid,ST_LineSubstring(e.geom,v.f0,v.f1),e.geom,v.f0,v.f1
  FROM virtual v JOIN all_edges e ON e.id=v.parent_id WHERE v.id=ANY(%s)
 )
 SELECT p.id,p.parent_id,p.source,p.target,p.atlas_fid,ST_Length(p.geom) AS length_m,
  ST_AsGeoJSON(ST_Transform(p.geom,4326),9)::jsonb AS geometry,
- ST_LineLocatePoint(a.geom,ST_StartPoint(p.geom)) AS atlas_f0,
- ST_LineLocatePoint(a.geom,ST_EndPoint(p.geom)) AS atlas_f1,
+ g.t0+(g.t1-g.t0)*p.f0 AS atlas_f0,g.t0+(g.t1-g.t0)*p.f1 AS atlas_f1,
  jsonb_build_object('atlas_id',a.atlas_id,'name',a.name,'display_name',a.display_name,
  'fclass',a.fclass,'fclass_display',a.fclass_display,'elev_start',a.elev_start,'elev_end',a.elev_end,
  'slope_pct',a.slope_pct,'surface',a.surface,'surface_class',a.surface_class,
  'width',a.width,'wheelchair',a.wheelchair,'bridge',a.bridge,'tunnel',a.tunnel,
  'osm_tags_current',a.osm_tags_current,'routing_osm_tags',a.routing_osm_tags) AS atlas_attributes
-FROM parts p LEFT JOIN routing.atlas_network a ON a.fid=p.atlas_fid"""
+FROM parts p LEFT JOIN routing.atlas_network a ON a.fid=p.atlas_fid
+CROSS JOIN LATERAL (SELECT __T0__ AS t0,__T1__ AS t1) g"""
     )
+    _, t0, t1 = atlas_position("p.edge_geom", "a.geom")
+    query = query.replace("__T0__", t0).replace("__T1__", t1)
     cursor.execute(query, (ids, ids))
     records = {int(row["id"]): dict(row) for row in cursor.fetchall()}
     if len(records) != len(set(ids)) or any(records[i]["atlas_f0"] is None for i in ids):

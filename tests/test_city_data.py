@@ -56,9 +56,9 @@ class CityData(unittest.TestCase):
         found = list(city.missing_buildings([house(0)], [neighbour, same, missing]))
         self.assertEqual([neighbour, missing], found)
 
-    def test_heights_between_the_vertices(self):
+    def test_pieces_between_the_vertices(self):
         bent = path([[0, 0], [30, 0], [30, 0], [30, 10]], [200, 204])
-        self.assertEqual([[200, 203], [203, 204]], [ends for _, ends in city.pieces(bent)])
+        self.assertEqual([[[0, 0], [30, 0]], [[30, 0], [30, 10]]], list(city.pieces(bent)))
 
     def test_equipment_of_crossings(self):
         def crossing(sound, vibration, paving):

@@ -319,16 +319,10 @@ def fill_heights(paths, heights):
 
 
 def pieces(path):
-    """Straight pieces between the vertices of a path, with interpolated heights."""
-    line, (z0, z1) = path["line"], path["ends"]
-    total, travelled = sum(map(math.dist, line, line[1:])), 0
-    for start, end in zip(line, line[1:]):
-        length = math.dist(start, end)
-        if length < 0.01:
-            continue
-        shares = travelled / total, (travelled + length) / total
-        yield [start, end], [round(z0 + (z1 - z0) * share, 2) for share in shares]
-        travelled += length
+    """Straight pieces between the vertices of a path."""
+    for start, end in zip(path["line"], path["line"][1:]):
+        if math.dist(start, end) >= 0.01:
+            yield [start, end]
 
 
 # --- obstacles and places ------------------------------------------------------------------
@@ -460,9 +454,6 @@ def main():
     parser.add_argument("--source-date", required=True, help="date of its data, shown in the app")
     parser.add_argument("--output", type=pathlib.Path, default=ROOT / "data/city")
     parser.add_argument(
-        "--heights", type=pathlib.Path, default=ROOT / "build/heights.json", help="for step 3"
-    )
-    parser.add_argument(
         "--official-buildings",
         type=pathlib.Path,
         default=ROOT / "build/official-buildings.json",
@@ -479,9 +470,9 @@ def main():
             "shade": {"buildings": [], "trees": []},
         }
     )
-    directions, stairs, structures, samples = bytearray(), bytearray(), bytearray(), []
+    directions, stairs, structures = bytearray(), bytearray(), bytearray()
     for path in read_paths(db):
-        for line, ends in pieces(path):
+        for line in pieces(path):
             tile = tiles[tile_of(middle(line))]["display"]
             tile["lines"].append(line)
             tile["edgeIds"].append(len(stairs))
@@ -489,7 +480,6 @@ def main():
             directions.append(path["direction"] & 0xFF)
             stairs.append(path["stairs"])
             structures.append(path["structure"])
-            samples += [[*point, z] for point, z in zip(line, ends)]
     buildings = list(read_buildings(db))
     official = json.loads(args.official_buildings.read_text(encoding="utf-8"))
     for building in [*buildings, *missing_buildings(buildings, official)]:
@@ -511,7 +501,6 @@ def main():
     (out / "slope-directions.bin").write_bytes(directions)
     (out / "step-flags.bin").write_bytes(stairs)
     (out / "structure-flags.bin").write_bytes(structures)
-    write_json(args.heights, {"origin": ORIGIN, "scale": SCALE, "bounds": BOUNDS, "samples": samples})
 
     write_json(
         out / "manifest.json",

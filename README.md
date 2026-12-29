@@ -61,7 +61,8 @@ Sonnenpfad came out of a master's thesis. It is not a validated navigation, acce
 - Shade is geometry: flat ground, vertical walls, round tree crowns, leaves from April to October. Hills, awnings and
   clouds cast no shadow. Below 2° of solar altitude no shade is calculated.
 - One route uses the sun of one moment, not of the time at which you reach each street.
-- Heights along the paths come from the 1 m terrain model. The hills of the 3D map are drawn from these path heights.
+- Heights along the paths and the ground of the 3D map come from the 1 m terrain model. The ground is drawn in steps of
+  about 6 m.
 - Summer and winter values for shade, heat and wind are model results for typical days, not measurements.
 - Façades in 3D are drawn by rules and do not show the real windows.
 

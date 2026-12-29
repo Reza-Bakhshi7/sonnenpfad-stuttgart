@@ -205,7 +205,9 @@ class Engine:
             + """
 SELECT n.id,n.source,n.target,n.cost,n.reverse_cost,n.length_m,n.steps,n.escalator,n.surface,n.wheelchair,n.way,n.sf,
  sign(COALESCE(n.elev_end-n.elev_start,0)),
- ST_LineLocatePoint(n.atlas_geom,ST_StartPoint(n.geom))<=ST_LineLocatePoint(n.atlas_geom,ST_EndPoint(n.geom)),
+ """
+            + core.atlas_position("n.geom", "n.atlas_geom")[0]
+            + """,
  a.handrail,a.tactile_paving,a.width,
  lower(COALESCE(a.covered_current,''))='yes' OR lower(COALESCE(a.tunnel,'')) IN ('t','yes','true','1'),
  ST_X(ST_LineInterpolatePoint(n.geom,.5)),ST_Y(ST_LineInterpolatePoint(n.geom,.5)),
@@ -518,22 +520,26 @@ def route_segments(cursor, engine, parts, requested=None):
         "(%d,%d,%r,%r)" % (seq, edge, float(t0), float(t1))
         for seq, (edge, (_, t0, t1)) in enumerate(zip(ids, parts))
     )
+    _, atlas_t0, atlas_t1 = core.atlas_position("s.edge", "a.geom")
     cursor.execute(
         "WITH "
         + edges.replace("%", "%%")
         + """, parts(seq,id,t0,t1) AS (VALUES """
         + values
         + """),
-pieces AS (SELECT p.seq,p.id,e.atlas_fid,CASE WHEN p.t0<=p.t1 THEN ST_LineSubstring(e.geom,p.t0,p.t1)
+pieces AS (SELECT p.*,e.atlas_fid,e.geom AS edge,CASE WHEN p.t0<=p.t1 THEN ST_LineSubstring(e.geom,p.t0,p.t1)
   ELSE ST_Reverse(ST_LineSubstring(e.geom,p.t1,p.t0)) END AS g FROM parts p JOIN all_edges e ON e.id=p.id)
 SELECT s.seq,s.id,s.atlas_fid,ST_Length(s.g) AS length_m,ST_AsGeoJSON(ST_Transform(s.g,4326),9)::jsonb AS geometry,
- ST_LineLocatePoint(a.geom,ST_StartPoint(s.g)) AS atlas_t0,ST_LineLocatePoint(a.geom,ST_EndPoint(s.g)) AS atlas_t1,
+ g.a+(g.b-g.a)*s.t0 AS atlas_t0,g.a+(g.b-g.a)*s.t1 AS atlas_t1,
  jsonb_build_object('atlas_id',a.atlas_id,'name',a.name,'display_name',a.display_name,
  'fclass',a.fclass,'fclass_display',a.fclass_display,'elev_start',a.elev_start,'elev_end',a.elev_end,
  'slope_pct',a.slope_pct,'surface',a.surface,'surface_class',a.surface_class,
  'width',a.width,'wheelchair',a.wheelchair,'bridge',a.bridge,'tunnel',a.tunnel,
  'osm_tags_current',a.osm_tags_current,'routing_osm_tags',a.routing_osm_tags) AS atlas_attributes
-FROM pieces s JOIN routing.atlas_network a ON a.fid=s.atlas_fid ORDER BY s.seq"""
+FROM pieces s JOIN routing.atlas_network a ON a.fid=s.atlas_fid
+CROSS JOIN LATERAL (SELECT """
+        + f"{atlas_t0} AS a,{atlas_t1} AS b"
+        + """) g ORDER BY s.seq"""
     )
     rows = [dict(row) for row in cursor.fetchall()]
     if len(rows) != len(parts):

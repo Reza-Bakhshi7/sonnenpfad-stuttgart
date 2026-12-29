@@ -59,8 +59,8 @@ export function createMap() {
   });
 }
 
-// Hills drawn from path heights (pipeline/generate_terrain.py), which come from the DGM1. The
-// credit also covers the buildings, roofs and trees, which only appear together with them.
+// Ground from the terrain model DGM1 (pipeline/city3d/terrain.py). The credit also covers the
+// buildings, roofs and trees, which only appear together with it.
 const terrainSource = () => ({
   type: 'raster-dem',
   tiles: [`${location.origin}/dem/{z}/{x}/{y}.png?v=${state.city.revision}`],
