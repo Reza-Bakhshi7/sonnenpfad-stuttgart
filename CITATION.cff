@@ -13,8 +13,8 @@ authors:
     given-names: 'Mohammadreza'
     affiliation: 'Hochschule für Wirtschaft und Umwelt Nürtingen-Geislingen (HfWU)'
     orcid: 'https://orcid.org/0009-0000-9260-6541'
-version: '0.31.0'
-date-released: '2026-12-29'
+version: '0.32.0'
+date-released: '2026-12-30'
 doi: 10.5281/zenodo.25661639
 url: 'https://sonnenpfad-stuttgart.de/'
 repository-code: 'https://github.com/Reza-Bakhshi7/sonnenpfad-stuttgart'
@@ -34,7 +34,7 @@ references:
     authors:
       - family-names: 'Bakhshi'
         given-names: 'Mohammadreza'
-    version: '2026-12-29'
+    version: '2026-12-30'
     url: 'https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart'
     repository-code: 'https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart'
     license: ODbL-1.0

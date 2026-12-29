@@ -29,7 +29,7 @@ def request(url, body=None):
 
 def main():
     status, health = request(BASE + "health")
-    assert status == 200 and health["api_version"] == "0.3.4"
+    assert status == 200 and health["api_version"] == "0.3.5"
     status, caps = request(BASE + "capabilities")
     assert (
         status == 200

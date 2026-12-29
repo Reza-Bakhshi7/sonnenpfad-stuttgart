@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0 — 30 December 2026
+
+- Pedestrian atlas version 2026-12-30 with improved data quality. The data are still those of 15 September 2026.
+- Shade on routes and on the map is calculated from the crowns of all trees and from surveyed heights of buildings.
+- Improved data quality of surfaces, shade, heat and cold on the map, on routes, in the analysis and in the district report.
+- The gradient on a route says up or down in walking direction on looping paths, too. The ground of the 3D map comes from the terrain model.
+
 ## 0.31.0 — 29 December 2026
 
 - Pedestrian atlas version 2026-12-29 with improved data quality. The data are still those of 15 September 2026.
