@@ -26,8 +26,9 @@ CHUNK, SNAP_GRID, SNAP_KEYS = 524288, 500, 200
 
 FORWARD, ATLAS_T0, ATLAS_T1 = core.atlas_position("n.geom", "n.atlas_geom")
 QUERY = (
-    core.NORMALIZED.replace("__EDGES__", core.edges_cte(), 1)
-    + """
+    (
+        core.NORMALIZED.replace("__EDGES__", core.edges_cte(), 1)
+        + """
 SELECT n.id,n.source,n.target,n.cost,n.reverse_cost,n.length_m,n.steps,n.escalator,n.surface,n.wheelchair,n.way,n.sf,
  sign(COALESCE(n.elev_end-n.elev_start,0)),
  __FORWARD__,
@@ -39,7 +40,11 @@ SELECT n.id,n.source,n.target,n.cost,n.reverse_cost,n.length_m,n.steps,n.escalat
  (SELECT array_agg(ST_Y(ST_Transform(d.geom,4326)) ORDER BY d.path) FROM ST_DumpPoints(n.geom) d),
  __ATLAS_T0__,__ATLAS_T1__
 FROM normalized n JOIN routing.atlas_network a ON a.fid=n.atlas_fid ORDER BY n.id"""
-).replace("__FORWARD__", FORWARD).replace("__ATLAS_T0__", ATLAS_T0).replace("__ATLAS_T1__", ATLAS_T1)
+    )
+    .replace("__FORWARD__", FORWARD)
+    .replace("__ATLAS_T0__", ATLAS_T0)
+    .replace("__ATLAS_T1__", ATLAS_T1)
+)
 
 
 def valid_height(value):
@@ -143,10 +148,7 @@ def main():
         w = engine.number_or_nan(width)
         for j, piece in enumerate(pieces):
             a, b = ids[j], ids[j + 1]
-            z = [
-                elev_start + (elev_end - elev_start) * ts[j + m] if heights else math.nan
-                for m in (0, 1)
-            ]
+            z = [elev_start + (elev_end - elev_start) * ts[j + m] if heights else math.nan for m in (0, 1)]
             index = len(edges)
             edges.append(
                 EDGE.pack(

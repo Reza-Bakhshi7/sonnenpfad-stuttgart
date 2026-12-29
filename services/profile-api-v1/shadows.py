@@ -81,7 +81,10 @@ class Crowns:
         if not leaf_on:  # bare trees give no shade, and conifers are rare
             near = np.zeros(len(points), dtype=bool)
             for i in np.arange(0, steps + self.BLOCK, self.BLOCK):
-                block = [((at + i * way) / self.BLOCK).astype(np.int32) for at, way in ((row, down), (column, right))]
+                block = [
+                    ((at + i * way) / self.BLOCK).astype(np.int32)
+                    for at, way in ((row, down), (column, right))
+                ]
                 near |= self.conifers[block[0], block[1]]
             still_open, column, row = still_open[near], column[near], row[near]
         i = 0.5

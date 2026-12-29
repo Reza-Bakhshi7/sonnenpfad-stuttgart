@@ -59,7 +59,9 @@ def main():
             folder.mkdir(parents=True, exist_ok=True)
             for row in range(limits[2], limits[3] + 1):
                 x, y = (column - limits[0]) * SIZE, (row - limits[2]) * SIZE
-                Image.fromarray(picture[y : y + SIZE, x : x + SIZE]).save(folder / f"{row}.png", optimize=True)
+                Image.fromarray(picture[y : y + SIZE, x : x + SIZE]).save(
+                    folder / f"{row}.png", optimize=True
+                )
         print(f"zoom {zoom}: {picture.shape[1]} x {picture.shape[0]} pixels")
 
 

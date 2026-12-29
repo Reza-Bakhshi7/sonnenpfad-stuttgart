@@ -68,7 +68,14 @@ class BrowserParity(unittest.TestCase):
 
         footprints = Footprints.combine([store.tile(key) for key in store.available])
         whole_city = edge_shades(
-            engine.coords, engine.offsets, range(3), engine.covered, footprints, store.crowns, altitude, azimuth
+            engine.coords,
+            engine.offsets,
+            range(3),
+            engine.covered,
+            footprints,
+            store.crowns,
+            altitude,
+            azimuth,
         )
         self.assertGreater(altitude, 30)
         self.assertGreater(shares[:2].min(), 0)
