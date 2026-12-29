@@ -10,7 +10,8 @@ python -m venv .venv
 
 python pipeline/validate_source.py  Fussgaengeratlas_Stuttgart.gpkg --strict-baseline
 python pipeline/city3d/outlines.py
-python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-29 --source-date 2026-09-15
+python pipeline/build_city_data.py  Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-30 --source-date 2026-09-15
+python pipeline/city3d/canopy.py
 python pipeline/export_planner_data.py --network Netz_Arbeitsbestand_Stadtbezirke.gpkg --districts OpenData_KLGL_GENERALISIERT.gpkg
 python pipeline/export_boundaries.py --atlas Fussgaengeratlas_Stuttgart.gpkg --vg25 DE_VG25.gpkg
 python pipeline/export_district_report.py --results Analyse --atlas Fussgaengeratlas_Stuttgart.gpkg
@@ -35,7 +36,9 @@ that app and routing server have in common ([docs/routing-server.md](../docs/rou
 - All sources are opened read-only.
 - Coordinates in `data/city` are metres, x east and y north of 9.18° E, 48.777° N.
 - Paths closed to pedestrians, motorways, construction sites and indoor paths are left out.
-- A building without a height gets 9 m, a tree without a height 8 m.
+- Buildings have the height of the official 3D models. One that is missing there keeps the height of the atlas, or 9 m.
+- The shade of trees comes from their crowns in the surface model (`city3d/canopy.py`). The trees of the atlas are only
+  shown and counted.
 - Missing heights of a path come from its neighbours. If there are none, the path has no uphill direction. The gradient
   of such a path is unknown, never 0.
 

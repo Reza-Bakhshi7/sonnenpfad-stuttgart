@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: cut the atlas into 1 km tiles (data/city) for map, themes, places and shade.
 
-  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-29 --source-date 2026-09-15
+  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-30 --source-date 2026-09-15
 
 The GeoPackage is only read. Coordinates become metres in a local frame: x east and y north of
 ORIGIN. Folders that other scripts fill (routing, planner, boundaries) stay as they are.
@@ -344,19 +344,28 @@ def read_buildings(db):
             }
 
 
-def missing_buildings(buildings, official):
-    """The official buildings that are not in the atlas."""
+def add_official(buildings, official):
+    """Sets the surveyed heights and adds the official buildings that are not in the atlas."""
 
     def outline(building):
         return Polygon(building["r"][0]).buffer(0)
 
     known = list(map(outline, buildings))
     index = STRtree(known)
+    parts, missing = collections.defaultdict(list), []
     for building in official:
-        shape = outline(building)
-        covered = sum(shape.intersection(known[i]).area for i in index.query(shape))
+        shape, covered = outline(building), 0
+        for i in index.query(shape):
+            area = shape.intersection(known[i]).area
+            parts[i].append((area, building["h"]))
+            covered += area
         if covered < MOSTLY_MISSING * shape.area:
-            yield building
+            missing.append(building)
+    for i, found in parts.items():
+        total = sum(area for area, _ in found)
+        if total >= MOSTLY_MISSING * known[i].area:
+            buildings[i]["h"] = round(sum(area * height for area, height in found) / total, 1)
+    return buildings + missing
 
 
 def read_trees(db):
@@ -482,7 +491,7 @@ def main():
             structures.append(path["structure"])
     buildings = list(read_buildings(db))
     official = json.loads(args.official_buildings.read_text(encoding="utf-8"))
-    for building in [*buildings, *missing_buildings(buildings, official)]:
+    for building in add_official(buildings, official):
         tiles[tile_of(middle(building["r"][0]))]["shade"]["buildings"].append(building)
     for tree in read_trees(db):
         tiles[tile_of(tree["p"])]["shade"]["trees"].append(tree)

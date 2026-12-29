@@ -31,7 +31,7 @@ After a change of `routing.walk_edges`, run on the server, in the folder of the 
   that belongs to another graph (`gap_supplement_stale`).
 - `export_server_network.py`: the copy of the graph for the browser (`data/city/routing`).
 
-After new buildings, trees or places, run on your computer `export_shade_tiles.py`, `export_poi_points.js` and
+After new buildings, tree crowns or places, run on your computer `export_shade_tiles.py`, `export_poi_points.js` and
 `make_shade_fixture.js`. All five are in [pipeline/server](../pipeline/server).
 
 ## Shade

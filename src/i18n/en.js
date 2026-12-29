@@ -482,7 +482,7 @@ export const en = {
     },
     notes: {
       ranking: 'The rank sums up all topics and shows where a closer look pays off first.',
-      surface: 'The surface of 43 % of the paths is not recorded.',
+      surface: 'The surface of 15 % of the paths is not recorded.',
       objects: 'This counts what the data contain. There may be more on site.',
     },
     topics: {

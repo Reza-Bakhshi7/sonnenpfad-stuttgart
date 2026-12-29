@@ -3,13 +3,13 @@
 Same sun formula, same obstacles (city shade tiles), same 4 m edge sampling, in the app's
 local metre frame. A building's browser shadow (roof projection plus swept walls) is the
 footprint swept along the shadow vector, so a point is shaded exactly when the segment from
-it towards the sun, of length height * cot(altitude), meets the footprint. Tree crowns are
-the browser's 16-point ellipses.
+it towards the sun, of length height * cot(altitude), meets the footprint.
 """
 
 import json
 import math
 import threading
+import zlib
 
 import numpy as np
 import shapely
@@ -39,23 +39,65 @@ def sun_position(epoch_ms, lat=48.777, lon=9.18):
     return altitude / RAD, azimuth / RAD
 
 
-def tree_crowns(trees, altitude, azimuth, leaf_on=True, steps=16):
-    """Browser crown ellipses as shapely polygons (makeShadows, tree branch)."""
-    trees = [t for t in trees if leaf_on or t.get("evergreen")]
-    if not trees or altitude <= 2:
-        return np.array([], dtype=object)
-    a, t = azimuth * RAD, 1 / math.tan(altitude * RAD)
-    p = np.array([tree["p"] for tree in trees], dtype=float)
-    r = np.array([tree["r"] for tree in trees], dtype=float)
-    h = np.array([tree["h"] for tree in trees], dtype=float)
-    cy = np.maximum(r, h - r)
-    dx, dy = -math.sin(a) * cy * t, -math.cos(a) * cy * t
-    major = r / math.sin(altitude * RAD)
-    u = 2 * math.pi * np.arange(steps + 1) / steps
-    along, cross = major[:, None] * np.cos(u), r[:, None] * np.sin(u)
-    x = p[:, 0, None] + dx[:, None] + along * math.sin(a) + cross * math.cos(a)
-    y = p[:, 1, None] + dy[:, None] + along * math.cos(a) - cross * math.sin(a)
-    return shapely.polygons(np.stack([x, y], axis=-1))
+class Crowns:
+    """Heights of the tree crowns on a 2 m grid (pipeline/city3d/canopy.py), joined from tiles of 1 km.
+
+    A cell holds the height in metres, plus 128 for conifers. A crown begins at a quarter of its height.
+    """
+
+    CELL, CELLS, CONIFER, BASE, REACH = 2, 500, 128, 0.25, 300
+    BORDER = 300  # empty cells around the tiles, so that no ray leaves the grid
+    BLOCK = 20  # cells
+
+    def __init__(self, tiles):
+        keys = [tuple(map(int, key.split("_"))) for key in tiles]
+        west, north = min(x for x, _ in keys), max(y for _, y in keys) + 1
+        columns, rows = max(x for x, _ in keys) + 1 - west, north - min(y for _, y in keys)
+        n = self.CELLS
+        self.left, self.top = west * n - self.BORDER, north * n + self.BORDER
+        self.grid = np.zeros((rows * n + 2 * self.BORDER, columns * n + 2 * self.BORDER), np.uint8)
+        for (x, y), tile in zip(keys, tiles.values()):
+            row, column = self.top - (y + 1) * n, x * n - self.left
+            self.grid[row : row + n, column : column + n] = np.frombuffer(tile, np.uint8).reshape(n, n)
+        self.tallest = int((self.grid % self.CONIFER).max())
+        # Blocks with a conifer in them or next to them
+        b = self.BLOCK
+        blocks = (self.grid >= self.CONIFER).reshape(len(self.grid) // b, b, -1, b).any(axis=(1, 3))
+        self.conifers = np.zeros_like(blocks)
+        for y, x in np.ndindex(3, 3):
+            self.conifers |= np.roll(blocks, (y - 1, x - 1), axis=(0, 1))
+
+    def shade(self, points, altitude, azimuth, leaf_on=True):
+        """Boolean per point: a crown stands between it and the sun."""
+        hit = np.zeros(len(points), dtype=bool)
+        if altitude <= 2:
+            return hit
+        rise = self.CELL * math.tan(altitude * RAD)
+        right, down = math.sin(azimuth * RAD), -math.cos(azimuth * RAD)
+        column = points[:, 0] / self.CELL - self.left
+        row = self.top - points[:, 1] / self.CELL
+        width, heights, lowest = self.grid.shape[1], self.grid.ravel(), 1 if leaf_on else self.CONIFER
+        still_open, steps = np.arange(len(points)), min(self.REACH / self.CELL, self.tallest / rise)
+        if not leaf_on:  # bare trees give no shade, and conifers are rare
+            near = np.zeros(len(points), dtype=bool)
+            for i in np.arange(0, steps + self.BLOCK, self.BLOCK):
+                block = [((at + i * way) / self.BLOCK).astype(np.int32) for at, way in ((row, down), (column, right))]
+                near |= self.conifers[block[0], block[1]]
+            still_open, column, row = still_open[near], column[near], row[near]
+        i = 0.5
+        while i < steps and len(still_open):
+            cell = (row + i * down).astype(np.int32) * width + (column + i * right).astype(np.int32)
+            value = heights.take(cell, mode="clip")
+            crown = np.flatnonzero(value >= lowest)
+            height = value[crown] % self.CONIFER
+            found = crown[(i * rise < height) & (i * rise >= height * self.BASE)]
+            if len(found):
+                hit[still_open[found]] = True
+                keep = np.ones(len(still_open), dtype=bool)
+                keep[found] = False
+                still_open, column, row = still_open[keep], column[keep], row[keep]
+            i += 1
+        return hit
 
 
 class Footprints:
@@ -95,6 +137,9 @@ class ShadeTiles:
         self.archive = zipfile.ZipFile(path)
         self.meta = json.loads(self.archive.read("meta.json"))
         self.available = set(self.meta["tiles"])
+        self.crowns = Crowns(
+            {key: zlib.decompress(self.archive.read(key + ".tile"), -15) for key in self.meta["tiles"]}
+        )
         self.cache = {}
         self.lock = threading.Lock()  # concurrent routes share the archive and cache
 
@@ -102,7 +147,7 @@ class ShadeTiles:
         with self.lock:
             if key not in self.cache:
                 data = json.loads(self.archive.read(key + ".json"))
-                self.cache[key] = (Footprints(data.get("buildings", [])), data.get("trees", []))
+                self.cache[key] = Footprints(data["buildings"])
             return self.cache[key]
 
     def local(self, lon, lat):
@@ -118,8 +163,8 @@ def bounds_of(polygons, turn):
     return np.minimum.reduceat(xy, first), np.maximum.reduceat(xy, first)
 
 
-def shaded_points(points, owners, footprints, crowns, altitude, azimuth):
-    """Boolean per sample point: inside a building shadow or a crown shadow.
+def shaded_points(points, owners, footprints, altitude, azimuth):
+    """Boolean per sample point: inside the shadow of a building.
 
     `owners` (ascending) names the edge of each point. Whole edges are matched with the bounding
     boxes of the shadows first, in a frame turned towards the sun, where those boxes are tight.
@@ -140,19 +185,14 @@ def shaded_points(points, owners, footprints, crowns, altitude, azimuth):
     edges = shapely.box(*np.minimum.reduceat(turned, first).T, *np.maximum.reduceat(turned, first).T)
 
     def near(low, high):
-        """(point, box) pairs with the point inside the box, without points already in the shade."""
+        """(point, box) pairs with the point inside the box."""
         low, high = low - 1e-6, high + 1e-6  # rounding must not lose a point on the border
         edge, box = shapely.STRtree(shapely.box(*low.T, *high.T)).query(edges)
         n = counts[edge]
         point, box = np.repeat(first[edge], n) + repeat_ranges(n), np.repeat(box, n)
         inside = ((turned[point] >= low[box]) & (turned[point] <= high[box])).all(axis=1)
-        inside &= ~hit[point]
         return point[inside], box[inside]
 
-    if len(crowns):
-        shapely.prepare(crowns)
-        point, crown = near(*bounds_of(crowns, turn))
-        hit[point[shapely.contains_xy(crowns[crown], *points[point].T)]] = True
     if len(footprints.polygons):
         reach = footprints.heights * t
         low, high = bounds_of(footprints.polygons, turn)
@@ -186,13 +226,15 @@ def sample_edges(coords, offsets, edges):
     return points, (length / n)[segment], segment_owner[segment]
 
 
-def edge_shades(coords, offsets, edges, covered, footprints, crowns, altitude, azimuth):
+def edge_shades(coords, offsets, edges, covered, footprints, crowns, altitude, azimuth, leaf_on=True):
     """Shaded length fraction per edge, like edgeShades (covered edges and night count as 1)."""
     edges = np.asarray(edges, dtype=int)
     if altitude <= 0:
         return np.ones(len(edges))
     points, weights, owners = sample_edges(coords, offsets, edges)
-    hit = shaded_points(points, owners, footprints, crowns, altitude, azimuth)
+    hit = crowns.shade(points, altitude, azimuth, leaf_on)
+    rest = np.flatnonzero(~hit)
+    hit[rest] = shaded_points(points[rest], owners[rest], footprints, altitude, azimuth)
     total = np.bincount(owners, weights, minlength=len(edges))
     shaded = np.bincount(owners, weights * hit, minlength=len(edges))
     fraction = np.divide(shaded, total, out=np.zeros(len(edges)), where=total > 0)

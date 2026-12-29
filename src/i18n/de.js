@@ -490,7 +490,7 @@ export const de = {
     },
     notes: {
       ranking: 'Der Rang fasst alle Themen zusammen und sagt, wo sich ein genauer Blick zuerst lohnt.',
-      surface: 'Bei 43 % der Wege ist der Belag nicht erfasst.',
+      surface: 'Bei 15 % der Wege ist der Belag nicht erfasst.',
       objects: 'Gezählt ist, was in den Daten erfasst ist. Vor Ort kann es mehr sein.',
     },
     topics: {

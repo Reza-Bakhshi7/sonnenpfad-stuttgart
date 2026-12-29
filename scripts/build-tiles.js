@@ -2,8 +2,8 @@
 //
 // The pipeline stores everything about a 1 km tile in one file. The browser needs very
 // different parts of it at different times, so each tile is split: line geometry, one file
-// per line theme, tree positions, place symbols, details for popups, and the buildings and
-// trees for shadows.
+// per line theme, tree positions, place symbols, details for popups, and the buildings
+// for shadows.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -81,7 +81,7 @@ export function buildTiles(source, target) {
     const crowns = trees.map(({ p, r, h, evergreen }) => ({ p, r, h, evergreen: evergreen || undefined }));
     write(`trees/${key}.json`, crowns);
     write(`places/${key}.json`, places);
-    write(`obstacles/${key}.json`, { buildings, trees: crowns });
+    write(`obstacles/${key}.json`, { buildings });
     write(`details/${key}.json`, {
       places: details,
       lines: Object.fromEntries(

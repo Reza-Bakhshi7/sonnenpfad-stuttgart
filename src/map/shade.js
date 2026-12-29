@@ -79,16 +79,12 @@ async function refresh() {
     limit: range().tiles,
     bearing: map.getBearing(),
   });
-  const signature = [state.view3d, ...keys.toSorted()].join();
+  const signature = keys.toSorted().join();
   let obstacles;
   if (signature !== obstacleTiles) {
     const tiles = await Promise.all(keys.map((key) => cityFile(`tiles/obstacles/${key}.json`)));
     if (id !== latest) return;
-    obstacles = {
-      buildings: tiles.flatMap((tile) => tile.buildings),
-      trees: state.view3d ? [] : tiles.flatMap((tile) => tile.trees),
-      measuredTrees: state.view3d ? keys : [], // the shadows belong to the trees that are shown
-    };
+    obstacles = { buildings: tiles.flatMap((tile) => tile.buildings), keys };
     obstacleTiles = signature;
   }
 

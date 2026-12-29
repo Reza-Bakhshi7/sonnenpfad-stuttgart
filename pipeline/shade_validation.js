@@ -4,14 +4,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import zlib from 'node:zlib';
 import { LOW_SUN } from '../src/config.js';
-import { castShadows, shadowIndex } from '../src/engine/shadows.js';
+import { shadeModel } from '../src/engine/shadows.js';
 import { sunPosition } from '../src/engine/sun.js';
 import { createProjection } from '../src/lib/geo.js';
 import { berlinTime, hasLeaves } from '../src/lib/time.js';
 
 const CITY = path.resolve(import.meta.dirname, '../data/city');
 const COLUMNS = ['time', 'lat', 'lon', 'accuracy_m', 'observation'];
+const CANOPY = path.resolve(import.meta.dirname, '../public/city3d/canopy');
 const readCity = (file) => JSON.parse(fs.readFileSync(path.join(CITY, file), 'utf8'));
 
 export function parseObservations(text) {
@@ -47,13 +49,17 @@ export function modelledShade({ time, lat, lon, accuracy }) {
   const key = `${Math.floor(x / manifest.grid)}_${Math.floor(y / manifest.grid)}`;
   if (sun.altitude <= LOW_SUN || !manifest.tiles.includes(key)) return { sun, model: 'none' };
 
-  const shadows = castShadows(readCity(`shade/${key}.json`), sun, hasLeaves(berlinTime(time).date));
+  const obstacles = {
+    buildings: readCity(`shade/${key}.json`).buildings,
+    crowns: new Map([[key, zlib.inflateRawSync(fs.readFileSync(path.join(CANOPY, `${key}.tile`)))]]),
+  };
+  const inShade = shadeModel(obstacles, sun, hasLeaves(berlinTime(time).date));
   const radius = Math.min(15, Math.max(3, accuracy || 3));
   const circle = Array.from({ length: 8 }, (_, i) => [
     x + radius * Math.cos((i * Math.PI) / 4),
     y + radius * Math.sin((i * Math.PI) / 4),
   ]);
-  const share = [[x, y], ...circle].filter(shadowIndex(shadows)).length / 9;
+  const share = [[x, y], ...circle].filter(inShade).length / 9;
   return { sun, share, model: share >= 0.8 ? 'shade' : share <= 0.2 ? 'sun' : 'edge' };
 }
 

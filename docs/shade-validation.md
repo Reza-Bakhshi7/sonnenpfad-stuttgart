@@ -25,4 +25,4 @@ For each observation the script takes the spot and eight points around it, as fa
 The report gives the agreement and Cohen's kappa for the clear cases. Half shade, edges and a sun below 2° are listed but
 not counted.
 
-Not in the model: hills, awnings, scaffolding, parked cars. Tree heights and crowns are estimates.
+Not in the model: hills, awnings, scaffolding, parked cars. Tree crowns come from the surface model of the state survey office on a grid of 2 m.

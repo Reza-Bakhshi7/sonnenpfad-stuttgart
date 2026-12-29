@@ -1,15 +1,21 @@
 import { LOW_SUN } from '../config.js';
+import { crownShade } from './shadows.js';
 
 const SHADOW = '#24364f';
+const CROWN_PIXEL = 2; // metres, as fine as the data of the crowns
 
-// Paints the shadows of buildings and trees. project(x, y) turns local metres into pixels.
-export function drawShadows(context, { buildings, trees }, sun, leaves, project) {
-  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+// Paints the shadows of buildings and trees. view: { west, south, east, north } in local metres
+export function drawShadows(context, { buildings, crowns }, sun, leaves, view) {
+  const { width, height } = context.canvas;
+  context.clearRect(0, 0, width, height);
   if (sun.altitude <= LOW_SUN) return;
   const azimuth = (sun.azimuth * Math.PI) / 180;
   const altitude = (sun.altitude * Math.PI) / 180;
   const east = -Math.sin(azimuth) / Math.tan(altitude);
   const north = -Math.cos(azimuth) / Math.tan(altitude);
+  const scaleX = width / (view.east - view.west);
+  const scaleY = height / (view.north - view.south);
+  const project = (x, y) => [(x - view.west) * scaleX, (view.north - y) * scaleY];
   context.fillStyle = SHADOW;
 
   const polygon = (points) => {
@@ -17,9 +23,9 @@ export function drawShadows(context, { buildings, trees }, sun, leaves, project)
     context.closePath();
   };
 
-  for (const { r: rings, h: height } of buildings) {
-    const dx = east * height;
-    const dy = north * height;
+  for (const { r: rings, h } of buildings) {
+    const dx = east * h;
+    const dy = north * h;
     context.beginPath();
     for (const ring of rings) polygon(ring.map(([x, y]) => project(x + dx, y + dy)));
     context.fill('evenodd');
@@ -33,35 +39,15 @@ export function drawShadows(context, { buildings, trees }, sun, leaves, project)
       }
   }
 
-  for (const tree of trees) {
-    if (!leaves && !tree.evergreen) continue;
-    const centre = Math.max(tree.r, tree.h - tree.r);
-    const [x, y] = [tree.p[0] + east * centre, tree.p[1] + north * centre];
-    const long = tree.r / Math.sin(altitude);
-    context.beginPath();
-    polygon(
-      Array.from({ length: 32 }, (_, i) => {
-        const along = long * Math.cos((i * Math.PI) / 16);
-        const across = tree.r * Math.sin((i * Math.PI) / 16);
-        return project(
-          x + along * Math.sin(azimuth) + across * Math.cos(azimuth),
-          y + along * Math.cos(azimuth) - across * Math.sin(azimuth),
-        );
-      }),
-    );
-    context.fill();
-    // The trunk connects the shadow with the tree.
-    const [side, front] = [Math.cos(azimuth) * 0.25, -Math.sin(azimuth) * 0.25];
-    const [footX, footY] = tree.p;
-    context.beginPath();
-    polygon([
-      project(footX - side, footY - front),
-      project(footX + side, footY + front),
-      project(x + side, y + front),
-      project(x - side, y - front),
-    ]);
-    context.fill();
-  }
+  const step = Math.max(CROWN_PIXEL, 1 / scaleX);
+  const crownPicture = drawCrowns(crownShade(crowns, sun, leaves), view, step);
+  context.drawImage(
+    crownPicture,
+    0,
+    0,
+    crownPicture.width * step * scaleX,
+    crownPicture.height * step * scaleY,
+  );
 
   // The picture shows shade on the ground, not on the roofs.
   context.globalCompositeOperation = 'destination-out';
@@ -71,6 +57,22 @@ export function drawShadows(context, { buildings, trees }, sun, leaves, project)
     context.fill('evenodd');
   }
   context.globalCompositeOperation = 'source-over';
+}
+
+// One test per pixel of a small picture, which drawShadows enlarges.
+function drawCrowns(behindCrown, { west, south, east, north }, step) {
+  const picture = new OffscreenCanvas(Math.ceil((east - west) / step), Math.ceil((north - south) / step));
+  const context = picture.getContext('2d');
+  context.fillStyle = SHADOW;
+  context.fillRect(0, 0, 1, 1);
+  const [colour] = new Uint32Array(context.getImageData(0, 0, 1, 1).data.buffer);
+  const image = context.createImageData(picture.width, picture.height);
+  const pixels = new Uint32Array(image.data.buffer);
+  for (let row = 0, i = 0; row < picture.height; row++)
+    for (let column = 0; column < picture.width; column++, i++)
+      if (behindCrown([west + (column + 0.5) * step, north - (row + 0.5) * step])) pixels[i] = colour;
+  context.putImageData(image, 0, 0);
+  return picture;
 }
 
 // Clouds soften the shadows on the map: 0.22 under a closed cover, 0.38 in full sun.

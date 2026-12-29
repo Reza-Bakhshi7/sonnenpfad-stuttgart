@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compare, modelledShade, parseObservations } from '../pipeline/shade_validation.js';
-import { castShadows, shadedShares, shadowIndex } from '../src/engine/shadows.js';
+import { castShadows, shadedShares, shadeModel } from '../src/engine/shadows.js';
 import { sunPosition } from '../src/engine/sun.js';
 import { createProjection } from '../src/lib/geo.js';
 import { readJson } from './helpers/city.js';
@@ -29,30 +29,48 @@ test('the sun stands where it should', () => {
 });
 
 test('a house shades the ground behind it', () => {
-  const inShade = shadowIndex(castShadows({ buildings: [HOUSE], trees: [] }, fromSouth));
+  const inShade = shadeModel({ buildings: [HOUSE], crowns: new Map() }, fromSouth);
   assert.ok(inShade([5, 15]));
   assert.ok(!inShade([5, 25]));
   assert.ok(!inShade([5, -5]));
 });
 
 test('bare trees give no shade, evergreen ones do', () => {
-  const tree = { p: [0, 0], h: 10, r: 3 };
-  const count = (trees, leaves) => castShadows({ buildings: [], trees }, fromSouth, leaves).length;
-  assert.ok(count([tree], true) > 0);
-  assert.equal(count([tree], false), 0);
-  assert.ok(count([{ ...tree, evergreen: true }], false) > 0);
+  const cell = (height) => {
+    const tile = new Uint8Array(500 * 500);
+    tile[499 * 500 + 250] = height; // from [500, 0] to [502, 2] in tile 0_0
+    return shadeModel({ buildings: [], crowns: new Map([['0_0', tile]]) }, fromSouth, cell.leaves);
+  };
+  cell.leaves = true;
+  assert.ok(cell(10)([501, 6]));
+  assert.ok(!cell(10)([501, 2.5]), 'light falls below the crown');
+  assert.ok(!cell(10)([501, 14]));
+  assert.ok(!cell(10)([505, 6]));
+  cell.leaves = false;
+  assert.ok(!cell(10)([501, 6]));
+  assert.ok(cell(10 + 128)([501, 6]));
+});
+
+test('crowns shade across the border of a tile', () => {
+  const tile = new Uint8Array(500 * 500);
+  tile[250] = 10; // northern edge of tile 0_-1
+  const crowns = new Map([
+    ['0_-1', tile],
+    ['0_0', null],
+  ]);
+  assert.ok(shadeModel({ buildings: [], crowns }, fromSouth)([501, 4]));
 });
 
 test('the share along a path; at night and in tunnels everything is dark', () => {
-  const shadows = castShadows({ buildings: [HOUSE], trees: [] }, fromSouth);
+  const inShade = shadeModel({ buildings: [HOUSE], crowns: new Map() }, fromSouth);
   const path = [
     [5, 10],
     [5, 30],
   ];
-  const [open, tunnel] = shadedShares([{ c: path }, { c: path, covered: true }], shadows);
+  const [open, tunnel] = shadedShares([{ c: path }, { c: path, covered: true }], inShade);
   assert.ok(open > 0.35 && open < 0.65);
   assert.equal(tunnel, 1);
-  assert.deepEqual([...shadedShares([{ c: path }], [], true)], [1]);
+  assert.deepEqual([...shadedShares([{ c: path }], () => false, true)], [1]);
 });
 
 test('validation: the shadow of the tallest house in the centre is found', () => {
@@ -60,7 +78,7 @@ test('validation: the shadow of the tallest house in the centre is found', () =>
   const { buildings } = readJson('data/city/shade/0_0.json');
   const tallest = buildings.reduce((a, b) => (b.h > a.h ? b : a));
   const time = new Date('2026-12-15T11:00:00Z');
-  const [roof] = castShadows({ buildings: [tallest], trees: [] }, sunPosition(time));
+  const [roof] = castShadows([tallest], sunPosition(time));
   const ring = Array.isArray(roof[0][0]) ? roof[0] : roof;
   const corners = ring.slice(0, -1);
   const middle = [0, 1].map((axis) => corners.reduce((sum, p) => sum + p[axis], 0) / corners.length);

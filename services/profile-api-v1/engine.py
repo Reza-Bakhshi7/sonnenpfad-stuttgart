@@ -235,15 +235,21 @@ FROM normalized n JOIN routing.atlas_network a ON a.fid=n.atlas_fid"""
         with self.cache_lock:
             if cache_key in self.shade_cache:
                 return self.shade_cache[cache_key], (altitude, azimuth)
-        tiles = [store.tile(key) for key in keys]
-        footprints = shadows.Footprints.combine([t[0] for t in tiles])
-        crowns = shadows.tree_crowns([tree for t in tiles for tree in t[1]], altitude, azimuth, leaf_on)
+        footprints = shadows.Footprints.combine([store.tile(key) for key in keys])
         if edges is None:
             edges = [i for key in keys for i in self.tile_edges.get(key, ())]
         edges = np.unique(np.asarray(edges, dtype=int))
         result = np.zeros(len(self.length))
         result[edges] = shadows.edge_shades(
-            self.coords, self.offsets, edges, self.covered, footprints, crowns, altitude, azimuth
+            self.coords,
+            self.offsets,
+            edges,
+            self.covered,
+            footprints,
+            store.crowns,
+            altitude,
+            azimuth,
+            leaf_on,
         )
         with self.cache_lock:
             self.shade_cache[cache_key] = result

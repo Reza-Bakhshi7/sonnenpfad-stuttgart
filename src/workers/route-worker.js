@@ -4,9 +4,10 @@ import { isLongDetour } from '../engine/detour.js';
 import { loadNetwork, tilesAlong } from '../engine/network.js';
 import { buildAdjacency, buildComponents, findBestRoute, findRoute } from '../engine/routing.js';
 import { buildRequest, requestRoute, supportsRequest } from '../engine/server-route.js';
-import { castShadows, shadedShares } from '../engine/shadows.js';
+import { shadedShares, shadeModel } from '../engine/shadows.js';
 import { sunPosition } from '../engine/sun.js';
 import { createProjection } from '../lib/geo.js';
+import { unpack } from '../map/city3d/files.js';
 
 const SERVER_TIMEOUT = 15_000;
 const SERVER_RETRY = 60_000;
@@ -150,11 +151,10 @@ async function shadesAlong({ edges }, a, b, time, leaves) {
   const loaded = await Promise.all(keys.map(obstacleTile));
   const centre = projection.toLngLat([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
   const sun = sunPosition(new Date(time), centre[1], centre[0]);
-  const polygons = castShadows(
-    { buildings: loaded.flatMap((tile) => tile.buildings), trees: loaded.flatMap((tile) => tile.trees) },
-    sun,
-    leaves,
-  );
+  const obstacles = {
+    buildings: loaded.flatMap((tile) => tile.buildings),
+    crowns: new Map(keys.map((key, i) => [key, loaded[i].crowns])),
+  };
 
   const corridor = new Set(keys);
   const shades = new Float32Array(edges.length);
@@ -166,7 +166,7 @@ async function shadesAlong({ edges }, a, b, time, leaves) {
   });
   shadedShares(
     indices.map((index) => edges[index]),
-    polygons,
+    shadeModel(obstacles, sun, leaves),
     sun.altitude <= 0,
   ).forEach((share, i) => (shades[indices[i]] = share));
   shadeCache = { signature, shades };
@@ -175,9 +175,12 @@ async function shadesAlong({ edges }, a, b, time, leaves) {
 
 async function obstacleTile(key) {
   if (!obstacleTiles.has(key)) {
-    const response = await fetch(new URL(`tiles/obstacles/${key}.json?v=${city.revision}`, base));
+    const [response, crowns] = await Promise.all([
+      fetch(new URL(`tiles/obstacles/${key}.json?v=${city.revision}`, base)),
+      unpack(`canopy/${key}.tile`),
+    ]);
     if (!response.ok) throw new Error(`Obstacles ${key}: ${response.status}`);
-    obstacleTiles.set(key, await response.json());
+    obstacleTiles.set(key, { ...(await response.json()), crowns });
     if (obstacleTiles.size > MAX_TILES) obstacleTiles.delete(obstacleTiles.keys().next().value);
   }
   return obstacleTiles.get(key);

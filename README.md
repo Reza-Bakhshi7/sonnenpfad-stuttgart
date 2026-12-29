@@ -58,8 +58,8 @@ Sonnenpfad came out of a master's thesis. It is not a validated navigation, acce
 
 - The accessibility data come mostly from OpenStreetMap. Many paths have no value for surface, width or wheelchair
   suitability. Unknown stays usable and is reported, it is never treated as accessible.
-- Shade is geometry: flat ground, vertical walls, round tree crowns, leaves from April to October. Hills, awnings and
-  clouds cast no shadow. Below 2° of solar altitude no shade is calculated.
+- Shade is geometry: flat ground, vertical walls, tree crowns on a grid of 2 m from the surface model, leaves from April
+  to October. Hills, awnings and clouds cast no shadow. Below 2° of solar altitude no shade is calculated.
 - One route uses the sun of one moment, not of the time at which you reach each street.
 - Heights along the paths and the ground of the 3D map come from the 1 m terrain model. The ground is drawn in steps of
   about 6 m.

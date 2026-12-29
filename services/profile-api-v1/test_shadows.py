@@ -1,12 +1,14 @@
 """The Python shadow port must reproduce the browser core on a real city tile (shade_fixture.json)."""
 
+import base64
 import json
 import pathlib
 import unittest
+import zlib
 
 import numpy as np
 import shapely
-from shadows import Footprints, ShadeTiles, corridor_tiles, edge_shades, sun_position, tree_crowns
+from shadows import Crowns, Footprints, ShadeTiles, corridor_tiles, edge_shades, sun_position
 from test_engine import row
 
 from engine import SHADE_PATH, Engine
@@ -21,7 +23,8 @@ class BrowserParity(unittest.TestCase):
         cls.coords = np.array([p for line in lines for p in line["c"]], dtype=float)
         cls.offsets = np.cumsum([0] + [len(line["c"]) for line in lines])
         cls.covered = np.array([line["covered"] for line in lines])
-        cls.footprints = Footprints(FIXTURE["obstacles"]["buildings"])
+        cls.footprints = Footprints(FIXTURE["buildings"])
+        cls.crowns = Crowns({FIXTURE["tile"]: zlib.decompress(base64.b64decode(FIXTURE["crowns"]), -15)})
 
     def test_sun_position_is_identical(self):
         for case in FIXTURE["cases"]:
@@ -32,16 +35,16 @@ class BrowserParity(unittest.TestCase):
     def test_edge_shades_match_browser(self):
         for case in FIXTURE["cases"]:
             altitude, azimuth = case["sun"]["altitude"], case["sun"]["azimuth"]
-            crowns = tree_crowns(FIXTURE["obstacles"]["trees"], altitude, azimuth, case["leafOn"])
             actual = edge_shades(
                 self.coords,
                 self.offsets,
                 range(len(FIXTURE["lines"])),
                 self.covered,
                 self.footprints,
-                crowns,
+                self.crowns,
                 altitude,
                 azimuth,
+                case["leafOn"],
             )
             expected = np.array(case["shades"])
             difference = np.abs(actual - expected)
@@ -63,11 +66,9 @@ class BrowserParity(unittest.TestCase):
         noon = 1784109600000  # 15 July 2026, 12:00 in Stuttgart
         shares, (altitude, azimuth) = engine.shades(start, end, noon, True)
 
-        tiles = [store.tile(key) for key in store.available]
-        footprints = Footprints.combine([tile[0] for tile in tiles])
-        crowns = tree_crowns([tree for tile in tiles for tree in tile[1]], altitude, azimuth)
+        footprints = Footprints.combine([store.tile(key) for key in store.available])
         whole_city = edge_shades(
-            engine.coords, engine.offsets, range(3), engine.covered, footprints, crowns, altitude, azimuth
+            engine.coords, engine.offsets, range(3), engine.covered, footprints, store.crowns, altitude, azimuth
         )
         self.assertGreater(altitude, 30)
         self.assertGreater(shares[:2].min(), 0)
