@@ -44,11 +44,11 @@ test('the browser network and the routing server know the same crossings', () =>
 });
 
 test('the report has the published figures of the network analysis', () => {
-  assert.equal(round(report.networkKm.reduce((a, b) => a + b)), 4305.45);
-  assert.equal(round(cityValue(report, 'slope', true)), 15.85);
-  assert.equal(round(cityValue(report, 'shadeSummer', true)), 26.95);
-  assert.equal(round(cityValue(report, 'noise', true)), 18.99);
-  assert.equal(round(cityValue(report, 'wind', true)), 11.81);
+  assert.equal(round(report.networkKm.reduce((a, b) => a + b)), 4228.71);
+  assert.equal(round(cityValue(report, 'slope', true)), 15.89);
+  assert.equal(round(cityValue(report, 'shadeSummer', true)), 26.74);
+  assert.equal(round(cityValue(report, 'noise', true)), 18.6);
+  assert.equal(round(cityValue(report, 'wind', true)), 11.83);
   for (const topic of Object.keys(TOPICS))
     assert.equal(valuesOf(report, topic, true).filter(Number.isFinite).length, 23, topic);
 });

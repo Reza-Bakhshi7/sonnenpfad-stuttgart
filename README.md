@@ -17,7 +17,7 @@ erfolgte mit punktueller Unterstützung aus dem MobiData-BW-Team während seiner
   rules. Shade is calculated for the chosen day and time from buildings and trees. If no route meets all requirements,
   the app shows the best one and marks the pieces that do not fit.
 - **Navigation** on the phone, with shade in real time.
-- **Map and analysis** on the computer: gradient, surface, shade, heat, noise and wind of 4,300 km of paths, ten kinds of
+- **Map and analysis** on the computer: gradient, surface, shade, heat, noise and wind of 4,200 km of paths, ten kinds of
   places, filters, CSV and GeoJSON export of paths and places.
 - **3D city** with 159,000 surveyed buildings and 720,000 trees.
 

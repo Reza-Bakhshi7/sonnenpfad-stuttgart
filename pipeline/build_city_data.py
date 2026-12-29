@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 2: cut the atlas into 1 km tiles (data/city) for map, themes, places and shade.
 
-  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-30 --source-date 2026-09-15
+  python pipeline/build_city_data.py Fussgaengeratlas_Stuttgart.gpkg --source-version 2026-12-31 --source-date 2026-09-15
 
 The GeoPackage is only read. Coordinates become metres in a local frame: x east and y north of
 ORIGIN. Folders that other scripts fill (routing, planner, boundaries) stay as they are.

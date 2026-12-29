@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.1 — 31 December 2026
+
+- Pedestrian atlas version 2026-12-31 with improved data quality of the analysis and the district report. The data are still those of 15 September 2026.
+
 ## 0.32.0 — 30 December 2026
 
 - Pedestrian atlas version 2026-12-30 with improved data quality. The data are still those of 15 September 2026.

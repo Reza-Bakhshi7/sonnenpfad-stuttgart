@@ -7,7 +7,7 @@ and the services below. Last change: 30 December 2026.
 
 Paths, places, buildings and trees come from the
 [Fußgängeratlas Stuttgart](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart) (Mohammadreza Bakhshi,
-version 2026-12-30, data of 15 September 2026), whose
+version 2026-12-31, data of 15 September 2026), whose
 [SOURCES_AND_RIGHTS.md](https://github.com/Reza-Bakhshi7/fussgaengeratlas-stuttgart/blob/main/SOURCES_AND_RIGHTS.md)
 documents the origin in detail. Everything in `data/`, `public/dem/`, `public/city3d/` and the data files in
 `services/profile-api-v1/` was made from these sources:
